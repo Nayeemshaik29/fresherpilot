@@ -30,7 +30,23 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run build
+      # Staging first (preview alias staging.fresherpilot.pages.dev, talks to the staging API), then production.
+      - name: Build for staging
+        if: ${{ vars.VITE_STAGING_API_BASE_URL != '' }}
+        run: |
+          npm run build
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_STAGING_API_BASE_URL }}
+      - uses: cloudflare/wrangler-action@v3
+        if: ${{ vars.VITE_STAGING_API_BASE_URL != '' }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          command: pages deploy dist --project-name=fresherpilot --branch=staging
+      - name: Build for production
+        run: npm run build
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       - uses: cloudflare/wrangler-action@v3
