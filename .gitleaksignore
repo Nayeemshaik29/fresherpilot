@@ -1,0 +1,3 @@
+# Reviewed false positives (fingerprint = commit:file:rule:line).
+# Dummy base64("secret-secret-...") JWT secret in a test; the test now generates a random key at runtime.
+909fc24cb0b5dbcdcad769364ad55f58281ae482:backend/src/test/java/in/fresherpilot/notify/NotificationIntegrationTest.java:generic-api-key:44

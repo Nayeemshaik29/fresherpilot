@@ -40,9 +40,16 @@ import in.fresherpilot.queue.TaskWorker;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-@TestPropertySource(properties = { "app.auth.dev-login=true", "app.auth.frontend-url=http://app.test",
-		"app.auth.jwt-secret=c2VjcmV0LXNlY3JldC1zZWNyZXQtc2VjcmV0LXNlY3JldC0xMjM0NTY3OA==" })
+@TestPropertySource(properties = { "app.auth.dev-login=true", "app.auth.frontend-url=http://app.test" })
 class NotificationIntegrationTest {
+
+	/** A real (random) JWT secret so unsubscribe-link signatures are derived from it, as in production. */
+	@org.springframework.test.context.DynamicPropertySource
+	static void jwtSecret(org.springframework.test.context.DynamicPropertyRegistry registry) {
+		byte[] key = new byte[32];
+		new java.security.SecureRandom().nextBytes(key);
+		registry.add("app.auth.jwt-secret", () -> Base64.getEncoder().encodeToString(key));
+	}
 
 	static final String FCM = "https://fcm.googleapis.com/fcm/send/abc123";
 
