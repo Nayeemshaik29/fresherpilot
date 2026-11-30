@@ -1,14 +1,16 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Brand scale (indigo). System font stack: no web-font download on slow 4G. */
 @theme {
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
 }
 
 :root {
@@ -20,19 +22,95 @@
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+
+  /* shadcn/ui tokens (radix-nova), primary = brand indigo */
+  --radius: 0.75rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.034 264.665);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.034 264.665);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.034 264.665);
+  --primary: oklch(0.511 0.262 276.966);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.962 0.018 272.314);
+  --secondary-foreground: oklch(0.359 0.144 278.697);
+  --muted: oklch(0.967 0.003 264.542);
+  --muted-foreground: oklch(0.446 0.03 256.802);
+  --accent: oklch(0.962 0.018 272.314);
+  --accent-foreground: oklch(0.359 0.144 278.697);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.928 0.006 264.531);
+  --input: oklch(0.872 0.01 258.338);
+  --ring: oklch(0.585 0.233 277.117);
 }
 
-html,
-body {
-  @apply bg-white text-slate-900 dark:bg-[#0b0b14] dark:text-slate-100;
-  overscroll-behavior-y: none;
+.dark {
+  --background: oklch(0.165 0.015 280);
+  --foreground: oklch(0.967 0.003 264.542);
+  --card: oklch(0.205 0.02 280);
+  --card-foreground: oklch(0.967 0.003 264.542);
+  --popover: oklch(0.205 0.02 280);
+  --popover-foreground: oklch(0.967 0.003 264.542);
+  --primary: oklch(0.673 0.182 276.935);
+  --primary-foreground: oklch(0.165 0.015 280);
+  --secondary: oklch(0.257 0.09 281.288);
+  --secondary-foreground: oklch(0.93 0.034 272.788);
+  --muted: oklch(0.26 0.02 280);
+  --muted-foreground: oklch(0.75 0.02 264);
+  --accent: oklch(0.257 0.09 281.288);
+  --accent-foreground: oklch(0.93 0.034 272.788);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.673 0.182 276.935);
 }
 
-/* 16px+ inputs stop iOS Safari auto-zoom on focus. */
-input,
-select,
-textarea {
-  font-size: max(16px, 1rem);
+@theme inline {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overscroll-behavior-y: none;
+  }
+  /* 16px+ inputs stop iOS Safari auto-zoom on focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
 }
 
 .pt-safe {
