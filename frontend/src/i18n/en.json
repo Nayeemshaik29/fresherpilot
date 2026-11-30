@@ -50,7 +50,8 @@
     "devCta": "Sign in (dev)",
     "error_unverified_email": "Your Google email isn't verified. Verify it with Google and try again.",
     "error_google_failed": "Google sign-in didn't finish. Please try again.",
-    "callbackFailed": "Sign-in didn't finish. Please try again."
+    "callbackFailed": "Sign-in didn't finish. Please try again.",
+    "privacyLink": "How we use your data"
   },
   "onboarding": {
     "step1": "Step 1 of 2",
@@ -59,7 +60,7 @@
     "uploadBody": "PDF only, up to 2 MB. We read the text to fill your profile. We don't keep the PDF file.",
     "chooseFile": "Choose PDF",
     "changeFile": "Change file",
-    "consent": "I agree that FresherPilot can read my resume with AI to build my profile.",
+    "consent": "I agree that FresherPilot can read my resume to build my profile.",
     "upload": "Read my resume",
     "uploading": "Reading your resume… this can take up to 30 seconds.",
     "skip": "Fill in by hand instead",
@@ -127,7 +128,7 @@
     "not_pdf": "This file is not a PDF. Please upload your resume as a PDF.",
     "file_too_large": "File is larger than 2 MB.",
     "consent_required": "Please tick the box to let us read your resume.",
-    "rate_limited": "You've used today's free AI limit. Please try again tomorrow.",
+    "rate_limited": "Too many requests. Please wait a moment and try again.",
     "unauthorized": "Your session ended. Please sign in again.",
     "scam_blocked": "We blocked replying to this email because it looks like a job scam.",
     "risk_ack_required": "Please tick the box to confirm you checked the warning signs.",
@@ -135,7 +136,10 @@
     "gmail_unavailable": "Gmail connection isn't set up on this server yet.",
     "email_unavailable": "Email digests aren't set up on this server yet.",
     "push_unavailable": "Notifications aren't set up on this server yet.",
-    "bad_push_endpoint": "This browser's push service isn't supported."
+    "bad_push_endpoint": "This browser's push service isn't supported.",
+    "payload_too_large": "That's too much text. Please shorten it.",
+    "age_required": "FresherPilot is for people aged 18 or older.",
+    "confirm_required": "Type DELETE to confirm."
   },
   "jobs": {
     "title": "Jobs",
@@ -356,5 +360,35 @@
     "emailConsent": "Email me the digest at {{email}}. I can unsubscribe any time.",
     "emailServerOff": "Email digests aren't set up on this server yet.",
     "hour": "Send it at"
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "version": "Version {{version}}",
+    "inShort": "In short",
+    "backHome": "Home",
+    "contactTitle": "Contact and grievances",
+    "contactBody": "Questions, corrections or complaints: email our grievance officer at",
+    "contactPending": "Grievance officer contact details will be published here before the public launch."
+  },
+  "consent": {
+    "title": "Before we start",
+    "body": "Please read how FresherPilot uses your data. We don't process anything until you agree.",
+    "readFull": "Read the full privacy notice",
+    "adult": "I am 18 years or older.",
+    "agree": "I have read the privacy notice and I agree to FresherPilot using my data as described.",
+    "accept": "Agree and continue",
+    "decline": "I don't agree, delete my account",
+    "declineConfirm": "This deletes your account straight away. Continue?"
+  },
+  "yourData": {
+    "title": "Your data",
+    "body": "Download everything we store about you, or delete your account.",
+    "policy": "Privacy notice",
+    "download": "Download my data",
+    "signOutEverywhere": "Sign out on all devices",
+    "delete": "Delete my account",
+    "deleteWarning": "This permanently deletes your profile, jobs, applications, learning progress and stored emails, and disconnects Gmail. It can't be undone.",
+    "typeDelete": "Type DELETE to confirm",
+    "deleteForever": "Delete forever"
   }
 }

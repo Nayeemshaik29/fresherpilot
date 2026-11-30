@@ -1,0 +1,80 @@
+/**
+ * The privacy notice (India DPDP Act 2023), in simple English. Keep in sync with what the code actually does, and bump
+ * PRIVACY_VERSION in the backend (UserGate) for material changes so every user re-accepts.
+ */
+export const PRIVACY_VERSION = '2026-12-01'
+
+/** Set VITE_PRIVACY_CONTACT to the grievance officer's email before public launch. */
+export const PRIVACY_CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) || null
+
+export interface NoticeSection {
+  title: string
+  points: string[]
+}
+
+export const NOTICE_SUMMARY: string[] = [
+  'We use your resume, profile and (if you connect it) your job emails only to find jobs, show skill gaps and help you reply. We never sell your data or show ads.',
+  'Your resume and emails are read by rules on our own server. They are sent to an AI service only if that service has agreed not to use them to train its models.',
+  'Gmail and email digests are optional. Nothing is ever sent from your Gmail without you tapping Send.',
+  'You can download all your data or delete your account at any time from your Profile.',
+  'FresherPilot is for people aged 18 or older.',
+]
+
+export const NOTICE_SECTIONS: NoticeSection[] = [
+  {
+    title: 'What we collect',
+    points: [
+      'From Google sign-in: your name, email address and profile photo.',
+      'The text of the resume you upload (we do not keep the PDF file) and the profile you confirm: skills, education, projects, preferred cities and roles.',
+      'Your job matches, saved jobs, application board and notes, and your learning progress.',
+      'Only if you connect Gmail: job-related emails from the last 2 weeks (sender, subject and up to 4,000 characters of text) and an encrypted access token. Personal emails are skipped and never stored.',
+      'Only if you turn them on: your notification settings and a technical push address for your device.',
+      'A log of actions in your account (for example "resume uploaded" or "email sent"), without email or resume content, for security.',
+    ],
+  },
+  {
+    title: 'Why we use it',
+    points: [
+      'To match you with jobs and explain why they fit.',
+      'To show which skills employers want that you do not have yet, and suggest free courses.',
+      'To sort recruiter emails, warn you about job scams and draft replies that you can edit and send.',
+      'To send your daily digest, if you turn it on.',
+      'We do not sell your data, use it for advertising, or let anyone else use it for their own purposes.',
+    ],
+  },
+  {
+    title: 'AI and other services we use',
+    points: [
+      'Job descriptions and your skill list may be sent to an AI service (Google Gemini, with Groq as a backup) to explain job matches.',
+      'Your resume text and emails are sent to an AI service only when it is a paid service that does not use the data to train or improve its models. Otherwise our own rules on our server do the work.',
+      'Scam warnings never use AI. They come from fixed rules.',
+      'Gmail data is used only to provide the inbox features you see, in line with the Google API Services User Data Policy, including its Limited Use requirements. It is not used for ads or to train AI models.',
+      'Our servers and database run on cloud providers (for example Oracle Cloud and Neon). Emails are sent with Brevo or Resend if you turn on email digests.',
+    ],
+  },
+  {
+    title: 'How long we keep it',
+    points: [
+      'Job emails: 60 days. Job listings: 30 days after they disappear from the source.',
+      'Your profile, applications and learning progress: until you delete your account.',
+      'When you delete your account we delete everything above straight away and revoke our Gmail access with Google. The security log keeps only that an account was deleted, with nothing that identifies you.',
+    ],
+  },
+  {
+    title: 'Your rights (DPDP Act 2023)',
+    points: [
+      'Access: download a copy of all your data from Profile → Your data.',
+      'Correction: edit your profile at any time.',
+      'Erasure: delete your account from Profile → Your data. This is permanent.',
+      'Withdraw consent: disconnect Gmail, turn off digests, or delete your account at any time.',
+      'Grievance: contact us using the details below. If you are not satisfied, you can complain to the Data Protection Board of India.',
+    ],
+  },
+  {
+    title: 'Security',
+    points: [
+      'All connections use HTTPS. Gmail tokens are encrypted. We never ask for, or store, your Gmail, Naukri or LinkedIn password.',
+      'Only you can see your data. We limit how often requests can be made to protect your account.',
+    ],
+  },
+]

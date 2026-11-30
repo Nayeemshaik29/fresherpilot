@@ -3,12 +3,14 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
+import { ConsentPage } from './pages/ConsentPage'
 import { EmailPage } from './pages/EmailPage'
 import { HomePage } from './pages/HomePage'
 import { InboxPage } from './pages/InboxPage'
 import { JobsPage } from './pages/JobsPage'
 import { LearnPage } from './pages/LearnPage'
 import { OnboardingPage } from './pages/OnboardingPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RoadmapPage } from './pages/RoadmapPage'
 import { SignInPage } from './pages/SignInPage'
@@ -25,6 +27,8 @@ export function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="signin" element={<SignInPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
+        <Route path="consent" element={<RequireAuth><ConsentPage /></RequireAuth>} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="jobs" element={<JobsPage />} />
         <Route path="jobs/applications" element={<TrackerPage />} />

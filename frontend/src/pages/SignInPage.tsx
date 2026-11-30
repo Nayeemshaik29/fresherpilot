@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { ShieldCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -52,6 +52,8 @@ export function SignInPage() {
       </p>
 
       {providers.data?.devLogin && <DevLogin />}
+
+      <Link to="/privacy" className="text-center text-sm text-muted-foreground underline">{t('signin.privacyLink')}</Link>
     </div>
   )
 }

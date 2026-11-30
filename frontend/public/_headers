@@ -1,13 +1,18 @@
-# Cloudflare Pages response headers. TODO(Phase 7): narrow connect-src to the real API origin.
+# Cloudflare Pages response headers. __API_ORIGIN__ is replaced at build time with the origin of VITE_API_BASE_URL
+# (see vite.config.ts), so the app can only talk to itself and our API.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), geolocation=(), microphone=(self)
+  Permissions-Policy: camera=(), geolocation=(), microphone=(self), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com; connect-src 'self' __API_ORIGIN__; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
 /sw.js
+  Cache-Control: no-cache
+
+/push-sw.js
   Cache-Control: no-cache
 
 /assets/*

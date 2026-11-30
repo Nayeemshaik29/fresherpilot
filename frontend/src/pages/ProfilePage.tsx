@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '@/components/Card'
 import { NotificationSettings } from '@/components/NotificationSettings'
+import { YourData } from '@/components/YourData'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { setToken, useToken } from '@/lib/auth'
@@ -97,6 +98,8 @@ export function ProfilePage() {
       {token && me.data && <NotificationSettings email={me.data.email} />}
 
       <ThemePicker />
+
+      {token && me.data && <YourData />}
 
       {token && (
         <Button variant="ghost" className="w-full text-destructive" onClick={signOut}>

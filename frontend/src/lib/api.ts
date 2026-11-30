@@ -37,6 +37,8 @@ async function request<T>(method: string, path: string, body?: BodyInit, json = 
       /* not JSON */
     }
     if (res.status === 401) code = 'unauthorized'
+    // Privacy notice not (or no longer) accepted: the server refuses everything until it is.
+    if (code === 'privacy_consent_required' && !window.location.pathname.startsWith('/consent')) window.location.assign('/consent')
     throw new ApiError(res.status, code, message)
   }
   if (res.status === 204 || res.status === 202) return undefined as T
@@ -77,6 +79,8 @@ export interface Me {
   avatarUrl: string | null
   aiConsent: boolean
   profileStatus: ProfileStatus
+  consentRequired: boolean
+  privacyVersion: string
 }
 
 export interface Project {

@@ -6,7 +6,7 @@ import { useApplications } from '@/lib/tracker'
 export function JobsNav() {
   const { t } = useTranslation()
   const apps = useApplications()
-  const active = (apps.data ?? []).filter((a) => a.stage !== 'REJECTED' && a.stage !== 'SAVED').length
+  const active = (Array.isArray(apps.data) ? apps.data : []).filter((a) => a.stage !== 'REJECTED' && a.stage !== 'SAVED').length
   const cls = ({ isActive }: { isActive: boolean }) =>
     `flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold ${isActive ? 'bg-background shadow-sm' : 'text-muted-foreground'}`
   return (

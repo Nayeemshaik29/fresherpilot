@@ -103,7 +103,7 @@ class RateLimitFilter extends OncePerRequestFilter {
 		}
 		if (userId != null && !CONSENT_FREE.matcher(path).matches() && !("DELETE".equals(req.getMethod()) && "/api/me".equals(path))
 				&& !gate.hasConsented(userId)) {
-			problem(res, 403, "consent_required", "Please review and accept the privacy notice to continue.", 0);
+			problem(res, 403, "privacy_consent_required", "Please review and accept the privacy notice to continue.", 0);
 			return;
 		}
 		chain.doFilter(req, res);

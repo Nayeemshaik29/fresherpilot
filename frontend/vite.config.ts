@@ -2,11 +2,28 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/** Writes the API origin into dist/_headers so the production CSP allows only 'self' + our API. */
+function cspApiOrigin(): Plugin {
+  return {
+    name: 'csp-api-origin',
+    apply: 'build',
+    closeBundle() {
+      const file = 'dist/_headers'
+      if (!existsSync(file)) return
+      const base = process.env.VITE_API_BASE_URL
+      const origin = base ? new URL(base).origin : ''
+      writeFileSync(file, readFileSync(file, 'utf8').replace(/ ?__API_ORIGIN__/g, origin ? ` ${origin}` : ''))
+    },
+  }
+}
 
 export default defineConfig({
   plugins: [
+    cspApiOrigin(),
     react(),
     tailwindcss(),
     VitePWA({

@@ -47,7 +47,7 @@ class PrivacyAndHardeningTest {
 			.andExpect(jsonPath("$.consentRequired").value(true))
 			.andExpect(jsonPath("$.privacyVersion").value(UserGate.PRIVACY_VERSION));
 		mvc.perform(put("/api/profile").header("Authorization", s.token()).contentType(MediaType.APPLICATION_JSON).content(PROFILE))
-			.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("consent_required"));
+			.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("privacy_consent_required"));
 		mvc.perform(get("/api/jobs/feed").header("Authorization", s.token())).andExpect(status().isForbidden());
 
 		consent(s, "2020-01-01", true).andExpect(jsonPath("$.code").value("privacy_version_mismatch"));

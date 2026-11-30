@@ -18,7 +18,7 @@ export function AuthCallbackPage() {
     setToken(token)
     api
       .get<Me>('/api/me')
-      .then((me) => navigate(me.profileStatus === 'CONFIRMED' ? '/' : '/onboarding', { replace: true }))
+      .then((me) => navigate(me.consentRequired ? '/consent' : me.profileStatus === 'CONFIRMED' ? '/' : '/onboarding', { replace: true }))
       .catch(() => setFailed(true))
   }, [token, navigate])
 
