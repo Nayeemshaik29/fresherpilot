@@ -1,6 +1,7 @@
 # Cloudflare Pages response headers. __API_ORIGIN__ is replaced at build time with the origin of VITE_API_BASE_URL
 # (see vite.config.ts), so the app can only talk to itself and our API.
 /*
+  ! Access-Control-Allow-Origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

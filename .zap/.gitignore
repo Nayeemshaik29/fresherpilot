@@ -1,0 +1,4 @@
+# ZAP writes reports/config here during scans
+*
+!rules.tsv
+!.gitignore

@@ -1,0 +1,13 @@
+# OWASP ZAP baseline rule overrides: <rule id>	<IGNORE|WARN|FAIL>	(reason)
+# Anything not listed uses ZAP's default (WARN). CI fails on any FAIL, and if ZAP can't reach the target.
+10020	FAIL	(Anti-clickjacking header missing)
+10021	FAIL	(X-Content-Type-Options missing)
+10035	FAIL	(Strict-Transport-Security missing)
+10038	FAIL	(Content Security Policy missing)
+10098	FAIL	(Cross-domain misconfiguration: we strip Cloudflare's default Access-Control-Allow-Origin: *)
+10055	WARN	(CSP style-src 'unsafe-inline': accepted trade-off for React style attributes; scripts are 'self' only)
+10027	IGNORE	(Suspicious comments: third-party library comments inside minified bundles)
+90004	IGNORE	(COEP/CORP for cross-origin isolation: not needed; require-corp would break Google profile photos)
+10096	IGNORE	(Timestamp disclosure: content hashes in asset names)
+10049	IGNORE	(Storable/non-storable content: informational)
+10109	IGNORE	(Modern web application: informational)

@@ -50,6 +50,9 @@ app:
       client-secret: ${GOOGLE_CLIENT_SECRET:}
   scheduling:
     enabled: ${APP_SCHEDULING_ENABLED:true}
+  rate-limit:
+    per-user-per-minute: ${APP_RATE_LIMIT_PER_USER_PER_MINUTE:300}
+    per-ip-per-minute: ${APP_RATE_LIMIT_PER_IP_PER_MINUTE:120}
   queue:
     poll-interval: 5s
   jobs:

@@ -44,4 +44,102 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
-  # Phase 6 adds: Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline vs staging.
+  # Dependencies (Maven + npm) and the backend container image. Fails on fixable HIGH/CRITICAL vulnerabilities.
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      # Trivy reads the resolved ~/.m2 instead of hammering Maven Central (which rate-limits scanners).
+      - name: Resolve Maven dependencies
+        run: cd backend && ./mvnw -B -q dependency:go-offline
+      - name: Trivy dependency scan
+        run: >
+          docker run --rm -v "$PWD:/src:ro" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:0.76.1
+          fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --offline-scan --exit-code 1 /src
+      - name: Build backend image
+        run: docker build -f infra/backend.Dockerfile -t fresherpilot-backend:scan .
+      - name: Trivy image scan
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.1
+          image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fresherpilot-backend:scan
+
+  # OWASP Dependency-Check (NVD). Needs a free NVD API key (secret NVD_API_KEY); skipped without one.
+  dependency-check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Skip notice
+        if: env.NVD_API_KEY == ''
+        run: echo "::notice::NVD_API_KEY secret not set; skipping OWASP Dependency-Check (see docs/runbook.md)."
+      - uses: actions/setup-java@v5
+        if: env.NVD_API_KEY != ''
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/cache@v4
+        if: env.NVD_API_KEY != ''
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: nvd-${{ github.run_id }}
+          restore-keys: nvd-
+      - name: Dependency-Check (fails on CVSS >= 7)
+        if: env.NVD_API_KEY != ''
+        run: cd backend && ./mvnw -B -Pdependency-check -DskipTests -DnvdApiKey="$NVD_API_KEY" verify
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always() && env.NVD_API_KEY != '' && hashFiles('backend/target/dependency-check-report.sarif') != ''
+        with:
+          sarif_file: backend/target/dependency-check-report.sarif
+          category: dependency-check
+
+  # OWASP ZAP baseline (passive) against the real stack: backend in Docker + the built PWA served by Cloudflare's
+  # own Pages emulator, so production headers from _headers are what gets scanned. Phase 7 points it at staging.
+  zap-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start backend + database
+        run: |
+          docker compose -f infra/docker-compose.yml --profile full up -d --build
+          for _ in $(seq 1 60); do curl -sf http://localhost:8080/api/health && break; sleep 2; done
+      - name: Build and serve the PWA like Cloudflare Pages
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          nohup npx --yes wrangler@4.169.1 pages dev dist --port 8788 --ip 127.0.0.1 > /tmp/wrangler.log 2>&1 &
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 2; done
+          curl -sfI http://127.0.0.1:8788/ | grep -i content-security-policy
+      - name: ZAP baseline
+        run: |
+          set -o pipefail
+          scan() {  # $1 = target URL; fails on FAIL rules, ZAP errors, or if the target itself couldn't be reached
+            work=$(mktemp -d) && chmod 777 "$work" && cp .zap/rules.tsv "$work/"
+            docker run --rm --network host -v "$work:/zap/wrk:rw" zaproxy/zap-stable:2.17.1 \
+              zap-baseline.py -t "$1" -c rules.tsv -I -m 2 -r report.html | tee "$work/out.log"
+            if grep -q "error accessing URL $1 " "$work/out.log"; then echo "::error::ZAP could not reach $1"; exit 1; fi
+            cp "$work/report.html" "zap-$(echo "$1" | tr -c 'a-z0-9' '_').html"
+          }
+          scan http://127.0.0.1:8788/
+          scan http://localhost:8080/api/health
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-reports
+          path: zap-*.html
+          retention-days: 14
