@@ -48,8 +48,35 @@ app:
     google:
       client-id: ${GOOGLE_CLIENT_ID:}
       client-secret: ${GOOGLE_CLIENT_SECRET:}
+  scheduling:
+    enabled: ${APP_SCHEDULING_ENABLED:true}
+  queue:
+    poll-interval: 5s
+  jobs:
+    ingest-cron: ${JOBS_INGEST_CRON:0 30 5 * * *}      # 05:30 IST daily
+    ingest-on-startup: ${JOBS_INGEST_ON_STARTUP:false}
+    retention-days: 30
+    max-matches-per-user: 200
+    sources:
+      greenhouse:
+        enabled: true
+        boards: hackerrank,groww,druva,rubrik,databricks,gitlab,mongodb,elastic,coinbase
+      lever:
+        enabled: true
+        companies: cred,meesho,zeta,paytm
+      # Remotive's terms forbid showing its jobs behind a sign-up; our feed needs sign-in, so it stays off.
+      remotive:
+        enabled: ${REMOTIVE_ENABLED:false}
+      adzuna:
+        app-id: ${ADZUNA_APP_ID:}
+        app-key: ${ADZUNA_APP_KEY:}
+        queries: fresher software developer,graduate engineer trainee,junior java developer,junior python developer,fresher data analyst,junior frontend developer
+      jooble:
+        api-key: ${JOOBLE_API_KEY:}
+        queries: fresher software developer,junior developer,graduate trainee IT
   llm:
     timeout: 30s
+    embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
     daily-requests-per-user: ${LLM_DAILY_REQUESTS_PER_USER:15}
     daily-tokens-per-user: ${LLM_DAILY_TOKENS_PER_USER:60000}
     gemini:

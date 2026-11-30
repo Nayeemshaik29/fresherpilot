@@ -5,8 +5,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,13 +30,22 @@ public class ProfileService {
 
 	private final AuditService audit;
 
+	private final ApplicationEventPublisher events;
+
 	ProfileService(ProfileRepository profiles, PdfTextExtractor pdf, ResumeParser parser, UserService users,
-			AuditService audit) {
+			AuditService audit, ApplicationEventPublisher events) {
 		this.profiles = profiles;
 		this.pdf = pdf;
 		this.parser = parser;
 		this.users = users;
 		this.audit = audit;
+		this.events = events;
+	}
+
+	/** The saved (CONFIRMED) profile, used by job matching. Drafts are ignored. */
+	@Transactional(readOnly = true)
+	public Optional<ProfileData> findConfirmed(UUID userId) {
+		return profiles.findById(userId).filter(p -> p.getStatus() == Profile.Status.CONFIRMED).map(Profile::toData);
 	}
 
 	/** NONE, DRAFT or CONFIRMED. */
@@ -70,6 +81,7 @@ public class ProfileService {
 		p.confirm(ProfileNormalizer.normalize(data));
 		profiles.save(p);
 		audit.record(userId, "PROFILE_CONFIRMED", null);
+		events.publishEvent(new ProfileConfirmedEvent(userId));
 		return view(p);
 	}
 

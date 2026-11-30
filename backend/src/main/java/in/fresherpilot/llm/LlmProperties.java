@@ -9,8 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * gets a daily request + token budget.
  */
 @ConfigurationProperties("app.llm")
-public record LlmProperties(Provider gemini, Provider groq, Duration timeout, int dailyRequestsPerUser,
-		int dailyTokensPerUser) {
+public record LlmProperties(Provider gemini, Provider groq, String embeddingModel, Duration timeout,
+		int dailyRequestsPerUser, int dailyTokensPerUser) {
 
 	public record Provider(String apiKey, String model, String baseUrl) {
 

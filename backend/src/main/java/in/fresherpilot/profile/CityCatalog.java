@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /** Indian IT hubs with common alternate spellings, so "Bangalore" and "Bengaluru" are one city. */
-final class CityCatalog {
+public final class CityCatalog {
 
 	private static final Map<String, String> ALIASES = new LinkedHashMap<>();
 
@@ -41,6 +41,12 @@ final class CityCatalog {
 	private CityCatalog() {
 	}
 
+	/** All spellings (lowercase) that map to this canonical city, including the canonical name itself. */
+	public static List<String> spellingsOf(String canonical) {
+		String c = canonical(canonical);
+		return ALIASES.entrySet().stream().filter(e -> e.getValue().equals(c)).map(Map.Entry::getKey).toList();
+	}
+
 	private static void add(String canonical, String... aliases) {
 		ALIASES.put(canonical.toLowerCase(Locale.ROOT), canonical);
 		for (String a : aliases) {
@@ -48,11 +54,11 @@ final class CityCatalog {
 		}
 	}
 
-	static String canonical(String city) {
+	public static String canonical(String city) {
 		return ALIASES.getOrDefault(city.strip().toLowerCase(Locale.ROOT), city.strip());
 	}
 
-	static List<String> findIn(String text) {
+	public static List<String> findIn(String text) {
 		String lower = text.toLowerCase(Locale.ROOT);
 		Set<String> found = new LinkedHashSet<>();
 		ALIASES.forEach((alias, canon) -> {
