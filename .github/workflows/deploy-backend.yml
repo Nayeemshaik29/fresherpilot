@@ -114,7 +114,7 @@ jobs:
           }
           scan "${{ vars.STAGING_API_URL }}/api/health"
           if [ -n "${{ vars.STAGING_WEB_URL }}" ]; then scan "${{ vars.STAGING_WEB_URL }}/"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: zap-staging-reports
