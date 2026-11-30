@@ -14,10 +14,15 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
 
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  forward-headers-strategy: framework   # correct https redirect URIs behind Caddy
   error:
     include-stacktrace: never
 
@@ -34,5 +39,24 @@ management:
 
 app:
   version: ${APP_VERSION:dev}
-  cors:
+  auth:
+    jwt-secret: ${JWT_SECRET:}
+    token-ttl: ${JWT_TTL:7d}
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    dev-login: ${APP_AUTH_DEV_LOGIN:false}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+  llm:
+    timeout: 30s
+    daily-requests-per-user: ${LLM_DAILY_REQUESTS_PER_USER:15}
+    daily-tokens-per-user: ${LLM_DAILY_TOKENS_PER_USER:60000}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-flash-lite-latest}
+      base-url: https://generativelanguage.googleapis.com/v1beta
+    groq:
+      api-key: ${GROQ_API_KEY:}
+      model: ${GROQ_MODEL:openai/gpt-oss-120b}
+      base-url: https://api.groq.com/openai/v1
