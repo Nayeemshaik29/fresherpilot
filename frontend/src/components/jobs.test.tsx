@@ -67,12 +67,17 @@ describe('JobCard', () => {
   })
 })
 
+/** Job feed for /api/jobs/feed, empty list for the tracker count in the Jobs header. */
+function feedOnly(body: unknown) {
+  return vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url === '/api/applications' ? [] : body) }))
+}
+
 describe('JobsPage', () => {
   const feed = (over: Partial<JobFeed>): JobFeed => ({ state: 'READY', items: [], hasMore: false, matchedAt: null, ...over })
 
   it('asks to finish the profile when there is none', async () => {
     setToken('a.b.c')
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => feed({ state: 'NO_PROFILE' }) }))
+    vi.stubGlobal('fetch', feedOnly(feed({ state: 'NO_PROFILE' })))
     wrap(<JobsPage />)
     expect(await screen.findByText(/Save your profile first/)).toBeInTheDocument()
   })
@@ -82,7 +87,7 @@ describe('JobsPage', () => {
     const fetchSpy = vi.fn().mockImplementation(async (url: string) => ({
       ok: true,
       status: 200,
-      json: async () => (url.includes('filter=saved') ? feed({}) : feed({ items: [job(), job({ id: 2, title: 'Frontend Intern', remote: true })] })),
+      json: async () => (url === '/api/applications' ? [] : url.includes('filter=saved') ? feed({}) : feed({ items: [job(), job({ id: 2, title: 'Frontend Intern', remote: true })] })),
     }))
     vi.stubGlobal('fetch', fetchSpy)
     wrap(<JobsPage />)
@@ -95,7 +100,7 @@ describe('JobsPage', () => {
 
   it('shows a progress note while matching', async () => {
     setToken('a.b.c')
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => feed({ state: 'MATCHING' }) }))
+    vi.stubGlobal('fetch', feedOnly(feed({ state: 'MATCHING' })))
     wrap(<JobsPage />)
     expect(await screen.findByText(/Finding jobs that match/)).toBeInTheDocument()
   })

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '@/components/Card'
 import { JobCard, JobCardSkeleton } from '@/components/JobCard'
+import { JobsNav } from '@/components/JobsNav'
 import { Button } from '@/components/ui/button'
 import type { JobFilter } from '@/lib/api'
 import { useToken } from '@/lib/auth'
@@ -33,6 +34,7 @@ export function JobsPage() {
         <h1 className="text-2xl font-bold">{t('jobs.title')}</h1>
         <RefreshButton />
       </header>
+      <JobsNav />
       <div role="tablist" aria-label={t('jobs.filters')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {FILTERS.map((f) => (
           <button

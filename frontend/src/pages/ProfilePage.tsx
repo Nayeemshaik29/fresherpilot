@@ -2,8 +2,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { LogOut, Pencil, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '@/components/Card'
+import { NotificationSettings } from '@/components/NotificationSettings'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { setToken, useToken } from '@/lib/auth'
@@ -18,6 +19,8 @@ export function ProfilePage() {
   const hasProfile = me.data ? me.data.profileStatus !== 'NONE' : false
   const profile = useProfile(Boolean(token) && hasProfile)
   const p = profile.data?.profile
+  const [params] = useSearchParams()
+  const unsubscribed = params.get('unsubscribed')
 
   const signOut = () => {
     setToken(null)
@@ -85,6 +88,13 @@ export function ProfilePage() {
           </div>
         </section>
       )}
+
+      {unsubscribed && (
+        <p role="status" className="rounded-xl bg-secondary p-3 text-sm text-secondary-foreground">
+          {unsubscribed === '1' ? t('profile.unsubscribed') : t('profile.unsubscribeFailed')}
+        </p>
+      )}
+      {token && me.data && <NotificationSettings email={me.data.email} />}
 
       <ThemePicker />
 

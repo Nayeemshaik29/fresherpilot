@@ -12,6 +12,7 @@ import { OnboardingPage } from './pages/OnboardingPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RoadmapPage } from './pages/RoadmapPage'
 import { SignInPage } from './pages/SignInPage'
+import { TrackerPage } from './pages/TrackerPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } },
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="jobs" element={<JobsPage />} />
+        <Route path="jobs/applications" element={<TrackerPage />} />
         <Route path="learn" element={<LearnPage />} />
         <Route path="learn/:id" element={<RoadmapPage />} />
         <Route path="inbox" element={<InboxPage />} />

@@ -47,8 +47,9 @@ export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, data: unknown) => request<T>('POST', path, JSON.stringify(data)),
   put: <T>(path: string, data: unknown) => request<T>('PUT', path, JSON.stringify(data)),
+  patch: <T>(path: string, data: unknown) => request<T>('PATCH', path, JSON.stringify(data)),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, form, false),
-  del: (path: string) => request<void>('DELETE', path),
+  del: (path: string, data?: unknown) => request<void>('DELETE', path, data === undefined ? undefined : JSON.stringify(data)),
 }
 
 /** Kept for existing callers. */

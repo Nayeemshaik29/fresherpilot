@@ -118,7 +118,9 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "unsubscribed": "You're unsubscribed from digest emails.",
+    "unsubscribeFailed": "That unsubscribe link didn't work. Turn email off below instead."
   },
   "errors": {
     "network": "You seem to be offline. Check your connection and try again.",
@@ -130,7 +132,10 @@
     "scam_blocked": "We blocked replying to this email because it looks like a job scam.",
     "risk_ack_required": "Please tick the box to confirm you checked the warning signs.",
     "gmail_not_connected": "Connect Gmail first.",
-    "gmail_unavailable": "Gmail connection isn't set up on this server yet."
+    "gmail_unavailable": "Gmail connection isn't set up on this server yet.",
+    "email_unavailable": "Email digests aren't set up on this server yet.",
+    "push_unavailable": "Notifications aren't set up on this server yet.",
+    "bad_push_endpoint": "This browser's push service isn't supported."
   },
   "jobs": {
     "title": "Jobs",
@@ -160,7 +165,13 @@
     "empty_all": "No matching jobs yet. New jobs arrive every morning. Adding more skills to your profile helps.",
     "empty_saved": "You haven't saved any jobs. Tap the bookmark on a job to save it.",
     "empty_remote": "No remote jobs match you right now.",
-    "empty_cities": "No jobs in your preferred cities right now. Add more cities in your profile."
+    "empty_cities": "No jobs in your preferred cities right now. Add more cities in your profile.",
+    "sections": "Jobs sections",
+    "findJobs": "Find jobs",
+    "myApplications": "My applications",
+    "didApply": "Did you apply?",
+    "trackIt": "Yes, track it",
+    "tracked": "Added to My applications"
   },
   "learn": {
     "title": "Learn",
@@ -297,5 +308,53 @@
     "iosStep3": "Tap \"Add\". Open FresherPilot from your home screen.",
     "iosNotSafari": "Open this page in Safari to install the app.",
     "dismiss": "Not now"
+  },
+  "tracker": {
+    "hint": "Cards move by themselves when recruiters email you.",
+    "add": "Add",
+    "addCta": "Add application",
+    "board": "Application board",
+    "empty": "No applications yet. Save a job or tap \"Did you apply?\" after applying.",
+    "stage_SAVED": "Saved",
+    "stage_APPLIED": "Applied",
+    "stage_ASSESSMENT": "Assessment",
+    "stage_INTERVIEW": "Interview",
+    "stage_OFFER": "Offer",
+    "stage_REJECTED": "Rejected",
+    "fromEmail": "from email",
+    "since": "moved {{when}}",
+    "moveTo": "Move to {{stage}}",
+    "noPrev": "Already at the first stage",
+    "noNext": "Already at the last stage",
+    "stageLabel": "Stage",
+    "openPosting": "Open job posting",
+    "notes": "Notes",
+    "notesHint": "e.g. interview on Friday 11am, HR: Priya",
+    "timeline": "History",
+    "viaEmail": "via email \"{{subject}}\"",
+    "delete": "Remove",
+    "deleteConfirm": "Remove this application from your board?",
+    "company": "Company",
+    "role": "Role",
+    "link": "Job link (optional)"
+  },
+  "notify": {
+    "title": "Daily digest",
+    "body": "One short message a day: new jobs, emails to reply to, scam alerts and your learning step.",
+    "push": "Notifications on this phone",
+    "pushOn": "Turn on notifications",
+    "pushOff": "Turn off",
+    "test": "Send me a test",
+    "testSent_one": "Sent to {{count}} device.",
+    "testSent_other": "Sent to {{count}} devices.",
+    "pushServerOff": "Notifications aren't set up on this server yet.",
+    "pushUnsupported": "This browser doesn't support notifications. Use email instead.",
+    "pushDenied": "Notifications are blocked for this site. Allow them in your browser settings, or use email.",
+    "pushDeniedNow": "Notifications weren't allowed. You can use email instead.",
+    "iosInstallFirst": "On iPhone, notifications work only after you add FresherPilot to your Home Screen. Install it from the Home tab, open it from your Home Screen, then come back here.",
+    "email": "Email",
+    "emailConsent": "Email me the digest at {{email}}. I can unsubscribe any time.",
+    "emailServerOff": "Email digests aren't set up on this server yet.",
+    "hour": "Send it at"
   }
 }

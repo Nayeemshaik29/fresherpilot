@@ -30,6 +30,8 @@ export default defineConfig({
         // Inline the Workbox runtime: handlers register synchronously, and a broken precache list fails loudly
         // (with the default async loader, an error left an 'activated' SW that cached nothing).
         inlineWorkboxRuntime: true,
+        // Push + notification-click handlers (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         navigateFallback: '/index.html',
         // Never answer API or OAuth navigations with the cached app shell.
         navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//, /^\/login\/oauth2\//],

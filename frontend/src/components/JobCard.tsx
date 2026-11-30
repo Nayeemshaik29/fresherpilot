@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { JobCard as Job } from '@/lib/api'
 import { timeAgo, useJobDetail, useSetJobStatus } from '@/lib/jobs'
+import { useCreateApplication } from '@/lib/tracker'
 
 function scoreTone(score: number) {
   if (score >= 70) return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
@@ -17,6 +18,8 @@ export function JobCard({ job }: { job: Job }) {
   const [open, setOpen] = useState(false)
   const detail = useJobDetail(job.id, open)
   const setStatus = useSetJobStatus()
+  const track = useCreateApplication()
+  const [askApplied, setAskApplied] = useState(false)
   const saved = job.status === 'SAVED'
   const posted = timeAgo(job.postedAt, i18n.language)
   const titleId = `job-${job.id}-title`
@@ -63,7 +66,7 @@ export function JobCard({ job }: { job: Job }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild className="flex-1">
-          <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">
+          <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setAskApplied(true)}>
             {t('jobs.apply')}
             <ExternalLink aria-hidden />
           </a>
@@ -82,6 +85,13 @@ export function JobCard({ job }: { job: Job }) {
         </Button>
       </div>
 
+      {askApplied && !track.isSuccess && (
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-secondary p-2 pl-3 text-sm text-secondary-foreground">
+          <span>{t('jobs.didApply')}</span>
+          <Button size="sm" disabled={track.isPending} onClick={() => track.mutate({ jobId: job.id, stage: 'APPLIED' })}>{t('jobs.trackIt')}</Button>
+        </div>
+      )}
+      {track.isSuccess && <p role="status" className="text-sm text-primary">{t('jobs.tracked')}</p>}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>{job.sourceLabel}</span>
         <button
