@@ -2,10 +2,14 @@ package in.fresherpilot.common;
 
 import java.util.stream.Collectors;
 
+import jakarta.servlet.ServletException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -54,6 +58,21 @@ class ApiExceptionHandler {
 			.map(f -> f.getField() + ": " + f.getDefaultMessage())
 			.collect(Collectors.joining("; "));
 		return problem(HttpStatus.BAD_REQUEST, "validation_failed", msg);
+	}
+
+	/** Spring's own HTTP errors (unknown route, wrong method, wrong media type, ResponseStatusException) keep their status. */
+	@ExceptionHandler({ ErrorResponseException.class, ServletException.class })
+	ProblemDetail framework(Exception e) {
+		HttpStatus status = e instanceof ErrorResponse er ? HttpStatus.resolve(er.getStatusCode().value()) : null;
+		if (status == null || status.is5xxServerError()) {
+			return unexpected(e);
+		}
+		return switch (status) {
+			case NOT_FOUND -> problem(status, "not_found", "Not found.");
+			case METHOD_NOT_ALLOWED -> problem(status, "method_not_allowed", "This method is not allowed here.");
+			case UNSUPPORTED_MEDIA_TYPE -> problem(status, "unsupported_media_type", "Unsupported content type.");
+			default -> problem(status, "bad_request", "The request is not valid.");
+		};
 	}
 
 	@ExceptionHandler(Exception.class)

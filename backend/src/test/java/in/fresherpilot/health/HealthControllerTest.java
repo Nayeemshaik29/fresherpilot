@@ -1,5 +1,6 @@
 package in.fresherpilot.health;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,6 +27,14 @@ class HealthControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("UP"))
 			.andExpect(jsonPath("$.version").value("test"));
+	}
+
+	/** Framework HTTP errors keep their status instead of becoming a 500 (which would also page Sentry). */
+	@Test
+	void wrongMethodIs405NotServerError() throws Exception {
+		mvc.perform(delete("/api/health"))
+			.andExpect(status().isMethodNotAllowed())
+			.andExpect(jsonPath("$.code").value("method_not_allowed"));
 	}
 
 }
