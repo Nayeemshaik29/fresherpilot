@@ -3,11 +3,12 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
+import { EmailPage } from './pages/EmailPage'
 import { HomePage } from './pages/HomePage'
+import { InboxPage } from './pages/InboxPage'
 import { JobsPage } from './pages/JobsPage'
 import { LearnPage } from './pages/LearnPage'
 import { OnboardingPage } from './pages/OnboardingPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RoadmapPage } from './pages/RoadmapPage'
 import { SignInPage } from './pages/SignInPage'
@@ -27,7 +28,8 @@ export function AppRoutes() {
         <Route path="jobs" element={<JobsPage />} />
         <Route path="learn" element={<LearnPage />} />
         <Route path="learn/:id" element={<RoadmapPage />} />
-        <Route path="inbox" element={<PlaceholderPage section="inbox" />} />
+        <Route path="inbox" element={<InboxPage />} />
+        <Route path="inbox/:id" element={<RequireAuth><EmailPage /></RequireAuth>} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<HomePage />} />
       </Route>

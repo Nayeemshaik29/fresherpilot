@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Card, EmptyState } from '@/components/Card'
+import { EmailsCard } from '@/components/EmailsCard'
 import { SkillGapCard, TodayTaskCard } from '@/components/HomeLearnCards'
 import { InstallBanner } from '@/components/InstallBanner'
 import { TopJobs } from '@/components/TopJobs'
@@ -49,7 +49,7 @@ export function HomePage() {
 
       <InstallBanner />
       <TopJobs enabled={ready} />
-      <Card title={t('home.emails')}><EmptyState text={t('home.emailsEmpty')} /></Card>
+      <EmailsCard enabled={ready} />
       <TodayTaskCard enabled={ready} />
       <SkillGapCard enabled={ready} />
     </div>
