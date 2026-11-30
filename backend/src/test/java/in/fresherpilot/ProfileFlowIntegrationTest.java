@@ -125,6 +125,11 @@ class ProfileFlowIntegrationTest {
 			.andExpect(jsonPath("$.code").value("validation_failed"));
 
 		mvc.perform(put("/api/profile").header("Authorization", "Bearer " + token)
+			.contentType(MediaType.APPLICATION_JSON).content("{not json"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("bad_request"));
+
+		mvc.perform(put("/api/profile").header("Authorization", "Bearer " + token)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"fullName":"Ravi K","experienceLevel":"FRESHER","skills":["java","Docker","docker"],

@@ -43,6 +43,11 @@ class ApiExceptionHandler {
 		return problem(HttpStatus.BAD_REQUEST, "missing_file", "Please choose a PDF file.");
 	}
 
+	@ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+	ProblemDetail unreadable() {
+		return problem(HttpStatus.BAD_REQUEST, "bad_request", "The request body is missing or not valid JSON.");
+	}
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	ProblemDetail invalid(MethodArgumentNotValidException e) {
 		String msg = e.getBindingResult().getFieldErrors().stream()
