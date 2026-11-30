@@ -232,7 +232,7 @@ class JobsFlowIntegrationTest {
 
 	private String signIn() throws Exception {
 		String body = mvc.perform(post("/api/auth/dev-login").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"email\":\"jobs-" + System.nanoTime() + "@example.com\",\"name\":\"Ravi\"}"))
+			.content("{\"email\":\"jobs-" + System.nanoTime() + "@example.com\",\"name\":\"Ravi\",\"acceptPrivacy\":true}"))
 			.andReturn().getResponse().getContentAsString();
 		return "Bearer " + JsonPath.read(body, "$.token");
 	}

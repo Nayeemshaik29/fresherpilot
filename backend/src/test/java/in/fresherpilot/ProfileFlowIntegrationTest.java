@@ -63,7 +63,7 @@ class ProfileFlowIntegrationTest {
 	void signIn() throws Exception {
 		String email = "fresher-" + UUID.randomUUID() + "@example.com";
 		String body = mvc.perform(post("/api/auth/dev-login").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"email\":\"" + email + "\",\"name\":\"Ravi Kumar\"}"))
+			.content("{\"email\":\"" + email + "\",\"name\":\"Ravi Kumar\",\"acceptPrivacy\":true}"))
 			.andExpect(status().isOk())
 			.andReturn().getResponse().getContentAsString();
 		token = JsonPath.read(body, "$.token");

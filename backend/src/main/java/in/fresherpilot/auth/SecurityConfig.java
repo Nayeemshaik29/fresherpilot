@@ -48,7 +48,9 @@ class SecurityConfig {
 
 	@Bean
 	@Order(2)
-	SecurityFilterChain apiChain(HttpSecurity http, JwtService jwt) throws Exception {
+	SecurityFilterChain apiChain(HttpSecurity http, JwtService jwt, UserGate gate,
+			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-user-per-minute:300}") int perUser,
+			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-ip-per-minute:120}") int perIp) throws Exception {
 		http.cors(Customizer.withDefaults())
 			// CSRF off by design: this chain is STATELESS and authenticates only via the Authorization: Bearer header,
 			// which browsers never attach automatically. No cookie or session authenticates any /api request, so a
@@ -62,7 +64,14 @@ class SecurityConfig {
 				.requestMatchers("/api/**").authenticated()
 				.anyRequest().denyAll())
 			.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(jwt.decoder())))
-			.headers(h -> h.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'")));
+			// Rate limits + body cap + consent gate, after the JWT is authenticated so limits can be per user.
+			.addFilterAfter(new RateLimitFilter(gate, perUser, perIp),
+					org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
+			.headers(h -> h
+				.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
+				.referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+				.permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=()"))
+				.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
 		return http.build();
 	}
 

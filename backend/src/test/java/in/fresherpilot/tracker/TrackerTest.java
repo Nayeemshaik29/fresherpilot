@@ -136,7 +136,7 @@ class TrackerTest {
 
 	private Session signIn() throws Exception {
 		String body = mvc.perform(post("/api/auth/dev-login").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"email\":\"tr-" + System.nanoTime() + "@example.com\",\"name\":\"Ravi\"}")).andReturn().getResponse().getContentAsString();
+			.content("{\"email\":\"tr-" + System.nanoTime() + "@example.com\",\"name\":\"Ravi\",\"acceptPrivacy\":true}")).andReturn().getResponse().getContentAsString();
 		String token = "Bearer " + JsonPath.read(body, "$.token");
 		String me = mvc.perform(get("/api/me").header("Authorization", token)).andReturn().getResponse().getContentAsString();
 		return new Session(token, UUID.fromString(JsonPath.read(me, "$.id")));

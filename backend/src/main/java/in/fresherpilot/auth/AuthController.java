@@ -44,13 +44,18 @@ class AuthController {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 		AppUser user = users.upsertFromLogin("dev:" + req.email(), req.email(), req.name(), null);
+		if (Boolean.TRUE.equals(req.acceptPrivacy())) {
+			users.acceptPrivacy(user.getId(), UserGate.PRIVACY_VERSION);
+		}
 		return new TokenResponse(jwt.issue(user));
 	}
 
 	record Providers(boolean google, boolean devLogin) {
 	}
 
-	record DevLoginRequest(@NotBlank @Email @Size(max = 320) String email, @NotBlank @Size(max = 200) String name) {
+	/** acceptPrivacy: test/e2e convenience (this endpoint only exists with APP_AUTH_DEV_LOGIN=true). */
+	record DevLoginRequest(@NotBlank @Email @Size(max = 320) String email, @NotBlank @Size(max = 200) String name,
+			Boolean acceptPrivacy) {
 	}
 
 	record TokenResponse(String token) {

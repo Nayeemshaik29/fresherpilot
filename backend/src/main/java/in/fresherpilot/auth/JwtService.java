@@ -39,12 +39,13 @@ public class JwtService {
 
 	private final AuthProperties props;
 
-	JwtService(AuthProperties props) {
+	JwtService(AuthProperties props, UserGate gate) {
 		this.props = props;
 		SecretKey key = new SecretKeySpec(secretBytes(props.jwtSecret()), "HmacSHA256");
 		this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
 		NimbusJwtDecoder dec = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-		dec.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));
+		dec.setJwtValidator(new org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator<>(
+				JwtValidators.createDefaultWithIssuer(ISSUER), gate.validator()));
 		this.decoder = dec;
 	}
 

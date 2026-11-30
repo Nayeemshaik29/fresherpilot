@@ -27,12 +27,17 @@ class MeController {
 	Me me(@AuthenticationPrincipal Jwt jwt) {
 		UUID id = UUID.fromString(jwt.getSubject());
 		AppUser u = users.get(id);
+		boolean consentRequired = !in.fresherpilot.auth.UserGate.PRIVACY_VERSION.equals(users.privacyVersion(id));
 		return new Me(u.getId(), u.getEmail(), u.getName(), u.getAvatarUrl(), u.getAiConsentAt() != null,
-				profiles.status(id));
+				profiles.status(id), consentRequired, in.fresherpilot.auth.UserGate.PRIVACY_VERSION);
 	}
 
-	/** profileStatus: NONE (no resume yet), DRAFT (parsed, not confirmed), CONFIRMED. */
-	record Me(UUID id, String email, String name, String avatarUrl, boolean aiConsent, String profileStatus) {
+	/**
+	 * profileStatus: NONE (no resume yet), DRAFT (parsed, not confirmed), CONFIRMED. consentRequired: the user must
+	 * accept privacyVersion before anything else works (DPDP).
+	 */
+	record Me(UUID id, String email, String name, String avatarUrl, boolean aiConsent, String profileStatus,
+			boolean consentRequired, String privacyVersion) {
 	}
 
 }

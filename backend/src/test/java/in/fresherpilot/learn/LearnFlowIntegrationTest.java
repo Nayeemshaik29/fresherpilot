@@ -123,7 +123,7 @@ class LearnFlowIntegrationTest {
 
 	private Session signInWithProfile() throws Exception {
 		String body = mvc.perform(post("/api/auth/dev-login").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"email\":\"learn-" + System.nanoTime() + "@example.com\",\"name\":\"Ravi\"}"))
+			.content("{\"email\":\"learn-" + System.nanoTime() + "@example.com\",\"name\":\"Ravi\",\"acceptPrivacy\":true}"))
 			.andReturn().getResponse().getContentAsString();
 		String token = "Bearer " + JsonPath.read(body, "$.token");
 		mvc.perform(put("/api/profile").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)

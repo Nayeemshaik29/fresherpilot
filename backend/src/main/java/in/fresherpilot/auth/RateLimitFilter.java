@@ -1,0 +1,156 @@
+package in.fresherpilot.auth;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import io.github.bucket4j.Bandwidth;
+import io.github.bucket4j.Bucket;
+import io.github.bucket4j.ConsumptionProbe;
+
+/**
+ * Per-IP and per-user rate limits (Bucket4j token buckets, in memory: one backend instance on the free VM), a JSON
+ * body size cap, and the DPDP consent gate. Runs after JWT authentication so it knows the user.
+ */
+class RateLimitFilter extends OncePerRequestFilter {
+
+	/** JSON bodies are small in this API; multipart uploads have their own 2 MB limit. */
+	static final long MAX_JSON_BYTES = 256 * 1024;
+
+	record Rule(String name, String method, Pattern path, int capacity, Duration period, boolean perIp) {
+	}
+
+	/** Stricter limits for expensive or abusable endpoints. Checked in order; all matching rules apply. */
+	static final List<Rule> RULES = List.of(
+			new Rule("dev-login", "POST", Pattern.compile("^/api/auth/dev-login$"), 10, Duration.ofMinutes(1), true),
+			new Rule("public-callback", "GET", Pattern.compile("^/api/(gmail/oauth/callback|notifications/unsubscribe)$"), 30, Duration.ofMinutes(1), true),
+			new Rule("resume", "POST", Pattern.compile("^/api/profile/resume$"), 10, Duration.ofHours(1), false),
+			new Rule("paste-check", "POST", Pattern.compile("^/api/inbox/check$"), 30, Duration.ofHours(1), false),
+			new Rule("draft", "POST", Pattern.compile("^/api/inbox/\\d+/draft$"), 30, Duration.ofHours(1), false),
+			new Rule("send", "POST", Pattern.compile("^/api/inbox/\\d+/send$"), 20, Duration.ofHours(1), false),
+			new Rule("sync", "POST", Pattern.compile("^/api/(inbox/sync|jobs/refresh)$"), 20, Duration.ofHours(1), false),
+			new Rule("gmail-connect", "POST", Pattern.compile("^/api/gmail/connect$"), 10, Duration.ofHours(1), false),
+			new Rule("push-test", "POST", Pattern.compile("^/api/notifications/test$"), 10, Duration.ofHours(1), false),
+			new Rule("export", "GET", Pattern.compile("^/api/me/export$"), 5, Duration.ofHours(1), false));
+
+	/** Paths usable before accepting the privacy notice. */
+	private static final Pattern CONSENT_FREE = Pattern.compile(
+			"^/api/(health|auth/.*|me|me/consent|me/export|gmail/oauth/callback|notifications/unsubscribe)$");
+
+	private record Entry(Bucket bucket, long lastUsedNanos) {
+	}
+
+	private final Map<String, Entry> buckets = new ConcurrentHashMap<>();
+
+	private final UserGate gate;
+
+	private final int perUserPerMinute;
+
+	private final int perIpPerMinute;
+
+	RateLimitFilter(UserGate gate, int perUserPerMinute, int perIpPerMinute) {
+		this.gate = gate;
+		this.perUserPerMinute = perUserPerMinute;
+		this.perIpPerMinute = perIpPerMinute;
+	}
+
+	@Override
+	protected boolean shouldNotFilter(HttpServletRequest request) {
+		return !request.getRequestURI().startsWith("/api/") || "OPTIONS".equals(request.getMethod());
+	}
+
+	@Override
+	protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+			throws ServletException, IOException {
+		String contentType = req.getContentType() == null ? "" : req.getContentType();
+		if (!contentType.startsWith(MediaType.MULTIPART_FORM_DATA_VALUE) && req.getContentLengthLong() > MAX_JSON_BYTES) {
+			problem(res, 413, "payload_too_large", "The request is too large.", 0);
+			return;
+		}
+		String ip = req.getRemoteAddr();
+		UUID userId = currentUser();
+		String path = req.getRequestURI();
+
+		if (!consume("ip:" + ip, perIpPerMinute * (userId == null ? 1 : 2), Duration.ofMinutes(1), res)) {
+			return;
+		}
+		if (userId != null && !consume("user:" + userId, perUserPerMinute, Duration.ofMinutes(1), res)) {
+			return;
+		}
+		for (Rule r : RULES) {
+			if (r.method().equals(req.getMethod()) && r.path().matcher(path).matches()) {
+				String who = r.perIp() || userId == null ? "ip:" + ip : "user:" + userId;
+				if (!consume(r.name() + ":" + who, r.capacity(), r.period(), res)) {
+					return;
+				}
+			}
+		}
+		if (userId != null && !CONSENT_FREE.matcher(path).matches() && !("DELETE".equals(req.getMethod()) && "/api/me".equals(path))
+				&& !gate.hasConsented(userId)) {
+			problem(res, 403, "consent_required", "Please review and accept the privacy notice to continue.", 0);
+			return;
+		}
+		chain.doFilter(req, res);
+	}
+
+	private boolean consume(String key, int capacity, Duration period, HttpServletResponse res) throws IOException {
+		Entry e = buckets.compute(key, (k, old) -> new Entry(old != null ? old.bucket()
+				: Bucket.builder().addLimit(Bandwidth.builder().capacity(capacity).refillGreedy(capacity, period).build()).build(),
+				System.nanoTime()));
+		ConsumptionProbe probe = e.bucket().tryConsumeAndReturnRemaining(1);
+		if (probe.isConsumed()) {
+			if (buckets.size() > 100_000) {
+				evictIdle();
+			}
+			return true;
+		}
+		long wait = Math.max(1, TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()));
+		problem(res, 429, "rate_limited", "Too many requests. Please wait a moment and try again.", wait);
+		return false;
+	}
+
+	/** Drops buckets idle for over 2 hours (all limits refill fully within that time). */
+	void evictIdle() {
+		long cutoff = System.nanoTime() - Duration.ofHours(2).toNanos();
+		buckets.entrySet().removeIf(e -> e.getValue().lastUsedNanos() < cutoff);
+	}
+
+	private static UUID currentUser() {
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth instanceof JwtAuthenticationToken jwt) {
+			try {
+				return UUID.fromString(jwt.getToken().getSubject());
+			}
+			catch (IllegalArgumentException e) {
+				return null;
+			}
+		}
+		return null;
+	}
+
+	private static void problem(HttpServletResponse res, int status, String code, String detail, long retryAfter) throws IOException {
+		res.setStatus(status);
+		res.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+		if (retryAfter > 0) {
+			res.setHeader("Retry-After", String.valueOf(retryAfter));
+		}
+		res.getWriter().write("{\"status\":" + status + ",\"code\":\"" + code + "\",\"detail\":\"" + detail + "\"}");
+	}
+
+}

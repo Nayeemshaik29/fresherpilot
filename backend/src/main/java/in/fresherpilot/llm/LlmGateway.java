@@ -51,7 +51,7 @@ public class LlmGateway {
 	 * @throws LlmException when every provider fails
 	 */
 	public LlmResult completeJson(UUID userId, String purpose, LlmRequest request) {
-		String key = sha256(purpose + "\n" + request.system() + "\n" + request.userData());
+		String key = sha256(userId + "\n" + purpose + "\n" + request.system() + "\n" + request.userData());
 		Optional<LlmResult> cached = jdbc.sql("SELECT response, provider FROM llm_cache WHERE cache_key = ?")
 			.param(key)
 			.query((rs, n) -> new LlmResult(rs.getString(1), 0, rs.getString(2)))
@@ -67,8 +67,8 @@ public class LlmGateway {
 				ON CONFLICT (user_id, day) DO UPDATE
 				SET requests = llm_usage.requests + 1, tokens = llm_usage.tokens + EXCLUDED.tokens
 				""").params(userId, today, result.totalTokens()).update();
-		jdbc.sql("INSERT INTO llm_cache (cache_key, purpose, response, provider) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING")
-			.params(key, purpose, result.json(), result.provider())
+		jdbc.sql("INSERT INTO llm_cache (cache_key, purpose, response, provider, user_id) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
+			.params(key, purpose, result.json(), result.provider(), userId)
 			.update();
 		audit.record(userId, "LLM_CALL", purpose + " via " + result.provider() + " tokens=" + result.totalTokens());
 		return result;

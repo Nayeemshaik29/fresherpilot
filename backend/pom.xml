@@ -31,6 +31,8 @@
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<shedlock.version>7.12.0</shedlock.version>
 		<jsoup.version>1.24.1</jsoup.version>
+		<bucket4j.version>8.23.0</bucket4j.version>
+		<dependency-check.version>13.0.0</dependency-check.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -58,6 +60,11 @@
 			<groupId>net.javacrumbs.shedlock</groupId>
 			<artifactId>shedlock-provider-jdbc-template</artifactId>
 			<version>${shedlock.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>${bucket4j.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.jsoup</groupId>
@@ -172,5 +179,40 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<!-- ./mvnw -Pdependency-check verify -DnvdApiKey=...   (CI: only when NVD_API_KEY is set) -->
+			<id>dependency-check</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.owasp</groupId>
+						<artifactId>dependency-check-maven</artifactId>
+						<version>${dependency-check.version}</version>
+						<configuration>
+							<nvdApiKey>${nvdApiKey}</nvdApiKey>
+							<failBuildOnCVSS>7</failBuildOnCVSS>
+							<formats>HTML,SARIF</formats>
+							<suppressionFiles>
+								<suppressionFile>${project.basedir}/dependency-check-suppressions.xml</suppressionFile>
+							</suppressionFiles>
+							<ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
+							<retireJsAnalyzerEnabled>false</retireJsAnalyzerEnabled>
+							<nodeAnalyzerEnabled>false</nodeAnalyzerEnabled>
+							<nodeAuditAnalyzerEnabled>false</nodeAuditAnalyzerEnabled>
+						</configuration>
+						<executions>
+							<execution>
+								<goals>
+									<goal>check</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>
