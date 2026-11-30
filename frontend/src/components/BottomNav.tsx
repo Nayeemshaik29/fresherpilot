@@ -26,7 +26,7 @@ export function BottomNav() {
               end={to === '/'}
               className={({ isActive }) =>
                 `flex h-full min-h-12 flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-brand-600 ${
-                  isActive ? 'text-brand-600 dark:text-brand-500' : 'text-slate-500 dark:text-slate-400'
+                  isActive ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'
                 }`
               }
             >

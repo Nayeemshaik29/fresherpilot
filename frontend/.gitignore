@@ -30,3 +30,5 @@ blob-report/
 
 # Cloudflare wrangler local state
 .wrangler/
+lhci-report/
+.lighthouseci/
