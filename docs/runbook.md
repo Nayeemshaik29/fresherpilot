@@ -90,5 +90,46 @@ One-time setup:
 
 SPA routing: `frontend/public/_redirects`. Headers/CSP: `frontend/public/_headers`.
 
-## Backend deploy
-Phase 7 (Oracle Always Free VM, Docker + Caddy, staging + prod, UptimeRobot, Grafana Cloud, Sentry).
+## Backend deploy (Oracle Always Free VM)
+Stack (`infra/deploy/`): Caddy (auto-TLS) → `backend-prod` + `backend-staging` → Postgres 17 + pgvector (two databases, two users), optional Grafana Alloy. Pipeline (`.github/workflows/deploy-backend.yml`): CI green on `main` → jar → multi-arch image `ghcr.io/nayeemshaik29/fresherpilot-backend:sha-<commit>` (+ Trivy) → staging → smoke test → ZAP baseline on staging → **approval** → prod.
+
+### First deploy (one time)
+1. **VM**: Oracle Cloud → Compute → Create instance → Ubuntu 24.04, shape `VM.Standard.A1.Flex` 2 OCPU / 12 GB (Always Free; if "out of capacity", retry another availability domain or later). Upload your own SSH key. Mumbai/Hyderabad region for low latency.
+2. **Network**: VCN → default security list → add ingress TCP 80, TCP 443, UDP 443 from 0.0.0.0/0.
+3. **DNS**: two A records to the VM's public IP, e.g. free DuckDNS `api-fresherpilot.duckdns.org` and `staging-api-fresherpilot.duckdns.org` (or a domain on Cloudflare, DNS-only/grey cloud).
+4. **CI deploy key**: `ssh-keygen -t ed25519 -N "" -f fp_deploy -C github-actions-deploy`.
+5. **Bootstrap**: `ssh ubuntu@VM`, download `infra/deploy/bootstrap.sh`, read it, `sudo bash bootstrap.sh "$(cat fp_deploy.pub)"`. It installs Docker, opens 80/443 in iptables, adds swap, hardens SSH, enables fail2ban + unattended upgrades, creates the `deploy` user (CI key = forced command, can only run `deploy.sh`), `/opt/fresherpilot`, and the nightly backup timer.
+6. **Secrets**: fill `/opt/fresherpilot/{.env,prod.env,staging.env}` from `env.example` (chmod 600). Separate JWT/token keys and Google OAuth clients per environment. **Copy `backup.key` to your password manager.**
+7. **Google OAuth**: add `https://<api>/login/oauth2/code/google` and `https://<api>/api/gmail/oauth/callback` (and staging's) as redirect URIs.
+8. **Start**: `cd /opt/fresherpilot && sudo -u deploy docker compose up -d` → `curl https://<api>/api/health`.
+9. **GitHub** (Settings → Environments): create `staging` and `production`; on `production` add yourself as **required reviewer** and restrict to `main`. Repo secrets: `VM_HOST`, `VM_SSH_KEY` (private `fp_deploy`), `VM_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <VM>`). Variables: `BACKEND_DEPLOY_ENABLED=true`, `STAGING_API_URL`, `PROD_API_URL`, `STAGING_WEB_URL`, `VITE_API_BASE_URL` (prod API), `VITE_STAGING_API_BASE_URL`.
+10. **GHCR**: after the first push, GitHub → Packages → `fresherpilot-backend` → Package settings → visibility **Public** (no registry login needed on the VM).
+
+### Routine
+- Deploy: merge to `main`. Staging updates automatically; approve the `production` job in Actions when staging looks right.
+- Manual deploy / **rollback**: Actions → Deploy backend → re-run an older run's `production` job, or on the VM `./deploy.sh prod sha-<older commit>`. `deploy.sh` rolls back automatically if `/api/health` isn't UP within 3 minutes.
+- Logs: `docker compose logs -f backend-prod` (ECS JSON) or Grafana Cloud → Explore → Loki `{container="fresherpilot-vm-backend-prod-1"}`.
+- Startup refuses unsafe prod config (`ProdSafetyCheck`): the log says exactly which setting is wrong.
+
+### Backups and restore
+- Nightly 02:30 IST: `pg_dump` both DBs → AES-256 encrypted with `backup.key` → `backups/` (7 days) → Oracle Object Storage if `rclone.conf` exists (Always Free 20 GB; create bucket `fresherpilot-backups` + Customer Secret Key, rclone S3 provider `Other`, endpoint `https://<namespace>.compat.objectstorage.<region>.oraclecloud.com`).
+- Restore (test quarterly on staging): `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:backup.key -in X.dump.enc | docker compose exec -T postgres pg_restore -U postgres -d fresherpilot_staging --clean --if-exists`.
+- Whole VM lost or reclaimed: new VM → steps 1–8 → restore the latest dump from Object Storage → redeploy the last tag.
+
+### Monitoring (all free tiers)
+- **UptimeRobot**: HTTP(s) keyword monitors on `https://<api>/api/health` and staging, keyword `UP`, 5-min interval, email alerts. Also monitor `https://fresherpilot.pages.dev`.
+- **Grafana Cloud**: create a stack (Mumbai region) → Connections → Prometheus/Loki details + an access-policy token with `metrics:write`, `logs:write` → fill `monitoring.env` → `docker compose --profile monitoring up -d`. Import dashboard "JVM (Micrometer)" (ID 4701); alert on `up == 0`, 5xx rate, and heap > 85 %.
+- **Sentry**: create a Spring Boot project → `SENTRY_DSN` in `prod.env`/`staging.env` (environment tagged automatically; no PII, no request bodies, 4xx ignored).
+- Oracle idle reclamation: Always Free VMs with < 20 % CPU/network/memory for 7 days may be reclaimed. Two JVMs + Postgres normally keep memory above that; if Oracle emails a warning, upgrade the account to Pay-As-You-Go (stays free within Always Free limits).
+
+### Secret rotation
+- `JWT_SECRET`: change, `docker compose up -d backend-prod` → everyone signs in again.
+- `TOKEN_ENCRYPTION_KEY`: rotating makes stored Gmail tokens unreadable → users reconnect Gmail. Rotate only if leaked.
+- DB passwords: `ALTER ROLE fp_prod PASSWORD '…'` in psql, update `.env` + `prod.env`, restart the backend.
+- CI deploy key: new keypair, re-run `bootstrap.sh` with the new public key, update `VM_SSH_KEY`.
+
+### Cost check (monthly)
+Oracle billing must show ₹0 (only Always Free resources: ≤ 4 OCPU / 24 GB A1, ≤ 200 GB block storage, 20 GB object storage). Cloudflare Pages, GHCR (public), Grafana Cloud free, Sentry Developer, UptimeRobot free, DuckDNS: all ₹0.
+
+### Test the production stack locally
+Copy `infra/deploy` to a temp dir, add `local_certs` to the Caddyfile global block, use `api.localhost` / `staging-api.localhost`, fill env files with random secrets, `docker compose up -d`, then `DEPLOY_SKIP_PULL=1 ./deploy.sh staging <local tag>`.

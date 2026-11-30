@@ -3,8 +3,8 @@
 Free AI career agent PWA for IT freshers in India. Full spec: `PROMPT.md`. Budget: ₹0/month (free tiers only).
 
 ## Current phase
-**Phase 6 done** (rate limits, body cap, token revocation, API headers, CORP; DPDP consent gate + /privacy + export + hard delete; AI personal-data gate; Trivy, Dependency-Check, ZAP baseline, npm audit in CI).
-Next: **Phase 7** — deploy backend to Oracle Always Free VM (Docker + Caddy auto-TLS), staging + prod, UptimeRobot, Grafana Cloud, Sentry, runbook; point ZAP at staging.
+**Phase 7 done** (`infra/deploy`: Caddy auto-TLS → prod + staging backends → one Postgres+pgvector on the Oracle VM; GHCR multi-arch image; staging auto-deploy + ZAP, prod by approval; backups, Alloy → Grafana Cloud, Sentry, `ProdSafetyCheck`). Not live until the user creates the VM (docs/runbook.md).
+Next: **Phase 8** — Chrome extension (MV3).
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
@@ -15,7 +15,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Gmail: `gmail.GmailApi` (interface; tests mock it), `GmailConnectService`, `InboxService` (sync/draft/send), `ScamDetector` (rules only), `EmailClassifier` (job filter + batched LLM + keywords), `common.TokenCipher` (AES-GCM).
 - Tracker: `tracker.TrackerService` listens to `JobStatusChangedEvent` + `EmailClassifiedEvent` (forward-only auto moves). Notify: `PushGateway`/`WebPushSender` (allow-listed hosts), `EmailSender`, `DigestService` (hourly), `NotificationService`; SW push handler `frontend/public/push-sw.js`.
 - Learn: `/content` JSON → backend `learn.ContentCatalog` (bundled in jar; Docker context = repo root) + frontend `lib/content.ts` (`import.meta.glob`). `SkillGapService` (SQL, no LLM), `LearnService` (progress, IST streaks).
-- DB: Postgres 17 + pgvector (`pgvector/pgvector:pg17`, same image in Testcontainers). Neon in prod.
+- DB: Postgres 17 + pgvector (`pgvector/pgvector:pg17`, same image in Testcontainers). Prod: self-hosted on the VM (`infra/deploy`), not Neon (queue polling exceeds Neon's free compute).
 - frontend/: React 19 + Vite 8 + TS 7 + Tailwind v4 + shadcn/ui (radix-nova, in `src/components/ui`, sizes raised to 48px) + vite-plugin-pwa + TanStack Query + react-router 7 + react-i18next. `@/` = `src/`.
 - Hosting: frontend → Cloudflare Pages; backend → Oracle Always Free VM (Docker + Caddy).
 
@@ -45,4 +45,5 @@ Phases stop after each one for a 5-line summary and wait for "next".
 
 ## CI (.github/workflows)
 - `ci.yml`: backend verify, frontend lint/test/build + Playwright, docker build. `deploy-frontend.yml`: Cloudflare Pages (needs secrets).
-- `security.yml`: CodeQL + Gitleaks (CLI image); Trivy, Dependency-Check, ZAP in Phase 6.
+- `security.yml`: CodeQL, Gitleaks, Trivy, Dependency-Check, ZAP (local stack). `deploy-backend.yml`: after CI on main → GHCR `sha-<commit>` → staging → ZAP staging → prod (env approval). Skips until `vars.BACKEND_DEPLOY_ENABLED`.
+- VM deploy: `infra/deploy/deploy.sh <env> <tag>` (health check + auto rollback); CI key is a forced command (`ci-deploy.sh`). Compose project `fresherpilot-vm` (never reuse `fresherpilot`: dev volumes).

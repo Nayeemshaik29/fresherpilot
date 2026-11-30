@@ -70,8 +70,14 @@
 | In-memory rate limits | Single backend instance. Move to bucket4j-postgresql before running more than one. |
 | CodeQL `java/spring-disabled-csrf-protection` on the API chain | Dismissed as false positive: bearer-only, stateless API (see SecurityConfig). |
 
-## Planned
-- Phase 7: Caddy auto-TLS, HTTPS-only.
+## In place (Phase 7)
+- **Transport**: Caddy auto-TLS (Let's Encrypt), HTTP→HTTPS redirect, HSTS from the backend, h2/h3; only `/api/*` and the Google sign-in routes are proxied, actuator never (metrics on internal port 8081).
+- **Prod config guard**: `ProdSafetyCheck` stops startup with dev login on, missing JWT/token keys, non-HTTPS frontend or CORS origins, or a weak/default DB password.
+- **Isolation**: prod and staging have separate databases, DB users (no cross-connect), JWT/token keys and OAuth clients. Postgres is never published. Containers run as non-root with memory limits.
+- **VM**: SSH keys only, no root login, fail2ban, unattended security upgrades, host firewall opens only 22/80/443. The CI SSH key is a forced command that can only run `deploy.sh staging|prod sha-<commit>`.
+- **Supply chain**: the image is built from the jar CI tested, Trivy-scanned after push (fails on fixable CRITICAL), tagged by commit; prod deploy needs a human approval in the `production` environment; ZAP baseline runs against real staging before that.
+- **Backups**: nightly `pg_dump`, AES-256 encrypted (key kept off-VM), 7 days local + Object Storage. Restore tested.
+- **Observability without PII**: Sentry `send-default-pii=false`, no request bodies, 4xx ignored; ECS JSON logs never include resume/email content.
 
 ## Gmail OAuth verification path
 Gmail read (`gmail.readonly`) is a **restricted** scope; drafts use `gmail.compose`.

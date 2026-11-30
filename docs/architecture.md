@@ -3,8 +3,8 @@
 ```
  Phone / desktop browser                         Free-tier services
 ┌───────────────────────┐   HTTPS + JWT   ┌──────────────────────────┐    ┌───────────────┐
-│ React PWA             │ ──────────────▶ │ Spring Boot API          │ ─▶ │ Neon Postgres │
-│ (Cloudflare Pages)    │                 │ (Oracle VM, Docker+Caddy)│    │ + pgvector    │
+│ React PWA             │ ──────────────▶ │ Spring Boot API          │ ─▶ │ Postgres 17   │
+│ (Cloudflare Pages)    │                 │ (Oracle VM, Docker+Caddy)│    │ + pgvector(VM)│
 │ service worker cache  │                 │  scheduled jobs (ShedLock│    └───────────────┘
 └───────────────────────┘                 │  + Postgres job queue)   │ ─▶ Gemini / Groq (LlmClient)
 ┌───────────────────────┐   HTTPS + JWT   │                          │ ─▶ Adzuna, Jooble, Remotive,
@@ -31,6 +31,8 @@
 - **Daily digest**: hourly ShedLock'd job enqueues `SEND_DIGEST` for users whose chosen IST hour it is (once per day). Web Push is implemented with JDK crypto only (RFC 8291 aes128gcm + RFC 8292 VAPID ES256), verified against the `http_ece` reference decryptor; endpoints limited to FCM/Mozilla/Apple/WNS hosts (SSRF guard), 404/410 subscriptions pruned. Email (Brevo or Resend behind `EmailSender`) is opt-in with HMAC-signed one-click unsubscribe. The service worker imports `public/push-sw.js` for push/notificationclick (same-origin URLs only). iOS: push only inside the installed PWA after a tap; the UI says so.
 - **Request pipeline (API chain)**: JWT validation (signature, issuer, expiry **and** `UserGate`: account still exists, token not revoked) → `RateLimitFilter` (body cap, per-IP/per-user/per-endpoint Bucket4j buckets, DPDP consent gate) → controllers. Buckets are in memory (single backend instance on the free VM); a second instance would need a shared store (bucket4j-postgresql).
 - **Privacy**: `privacy.PrivacyService` handles consent (versioned notice, 18+), export (every table, secrets excluded) and hard delete (FK cascades; audit rows keep `user_id NULL`). `llm_cache` rows are owned per user and deleted with the account. Personal content reaches an LLM only when `AI_PERSONAL_DATA_ALLOWED=true`.
+- **Deployment**: one Oracle Always Free VM (ARM A1) runs Caddy (auto-TLS, h3) → `backend-prod` + `backend-staging` → one Postgres 17 + pgvector with two databases and two least-privilege users. Postgres is self-hosted, not Neon: the always-on queue poller would use ~180 compute-hours/month vs Neon's free 100. CI builds the tested jar once, wraps it in a multi-arch image (amd64 + arm64) on GHCR, deploys staging automatically, runs ZAP against staging, then waits for a human approval for prod. The CI SSH key is a forced command (can only run `deploy.sh`), which health-checks and rolls back. Staging ingests jobs weekly to save free quotas.
+- **Observability**: Sentry (backend errors, only with `SENTRY_DSN`, no PII, no request bodies), Micrometer → `/actuator/prometheus` on an internal port (8081, never routed by Caddy) → Grafana Alloy → Grafana Cloud with Docker logs (ECS JSON) to Loki. UptimeRobot pings `/api/health` on both hosts. `ProdSafetyCheck` refuses to start the prod profile with dev login, weak DB password, missing secrets, or non-HTTPS origins.
 - **PWA service worker**: Workbox `generateSW` with the runtime inlined, so precache errors fail loudly. An e2e test goes offline and opens a roadmap.
 
 ## Phase status
@@ -43,5 +45,6 @@
 | 4 | Gmail: classify, scam check, draft replies, approve-to-send | Done |
 | 5 | Application tracker + daily digest (Web Push + email) | Done |
 | 6 | Security hardening, full CI security gates, DPDP pages | Done |
-| 7 | Deploy backend (Oracle VM, Docker + Caddy), staging + prod, monitoring | Next |
-| 8–9 | See `PROMPT.md` | Planned |
+| 7 | Deploy backend (Oracle VM, Docker + Caddy), staging + prod, monitoring | Done |
+| 8 | See `PROMPT.md` | Next |
+| 9 | See `PROMPT.md` | Planned |
