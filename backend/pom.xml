@@ -33,6 +33,7 @@
 		<jsoup.version>1.24.1</jsoup.version>
 		<bucket4j.version>8.23.0</bucket4j.version>
 		<dependency-check.version>13.0.0</dependency-check.version>
+		<sentry.version>8.66.0</sentry.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -60,6 +61,15 @@
 			<groupId>net.javacrumbs.shedlock</groupId>
 			<artifactId>shedlock-provider-jdbc-template</artifactId>
 			<version>${shedlock.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.sentry</groupId>
+			<artifactId>sentry-spring-boot-4</artifactId>
+			<version>${sentry.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>com.bucket4j</groupId>

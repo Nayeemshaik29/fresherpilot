@@ -60,7 +60,7 @@ class SecurityConfig {
 			.authorizeHttpRequests(a -> a
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers("/api/health", "/api/auth/providers", "/api/auth/dev-login", "/api/gmail/oauth/callback", "/api/notifications/unsubscribe", "/error").permitAll()
-				.requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/info").permitAll()
+				.requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
 				.requestMatchers("/api/**").authenticated()
 				.anyRequest().denyAll())
 			.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(jwt.decoder())))

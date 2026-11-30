@@ -1,0 +1,54 @@
+# Production + staging profile (SPRING_PROFILES_ACTIVE=prod). ProdSafetyCheck refuses to start on unsafe settings.
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:8}
+      minimum-idle: 2
+  main:
+    banner-mode: off
+
+server:
+  forward-headers-strategy: framework   # Caddy sets X-Forwarded-For/Proto: real client IPs + https redirect URIs
+  tomcat:
+    remoteip:
+      internal-proxies: '.*'            # only Caddy can reach the backend (not published to the host)
+
+# JSON logs (ECS) on stdout: Docker keeps them; Grafana Alloy ships them to Loki.
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    in.fresherpilot: INFO
+
+# Actuator on an internal port Caddy never routes to: Alloy scrapes /actuator/prometheus there.
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: fresherpilot
+      environment: ${APP_ENV:prod}
+
+# Errors to Sentry when SENTRY_DSN is set. No PII: no IPs, headers, cookies or request bodies.
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${APP_ENV:prod}
+  release: ${APP_VERSION:dev}
+  send-default-pii: false
+  max-request-body-size: none
+  traces-sample-rate: 0.0
+  ignored-exceptions-for-type:
+    - in.fresherpilot.common.BadRequestException
+    - in.fresherpilot.common.NotFoundException
+    - in.fresherpilot.common.TooManyRequestsException
+
+app:
+  scheduling:
+    # Only one environment should run the daily jobs against real job boards and Gmail.
+    enabled: ${APP_SCHEDULING_ENABLED:true}
