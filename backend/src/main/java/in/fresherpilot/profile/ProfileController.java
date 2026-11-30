@@ -57,6 +57,15 @@ class ProfileController {
 		return service.confirm(userId(jwt), data);
 	}
 
+	record SkillRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 60) String skill) {
+	}
+
+	/** Add one skill (e.g. "I know this" on a skill gap). */
+	@PostMapping("/skills")
+	ProfileView addSkill(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SkillRequest req) {
+		return service.addSkill(userId(jwt), req.skill());
+	}
+
 	private static UUID userId(Jwt jwt) {
 		return UUID.fromString(jwt.getSubject());
 	}

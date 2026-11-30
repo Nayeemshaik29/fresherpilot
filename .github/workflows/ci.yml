@@ -13,6 +13,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      # Every learning resource link must still work (bot-blocking hosts are allow-listed in the script).
+      - run: node content/check-links.mjs
+
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -61,4 +71,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build backend image
-        run: docker build -f infra/backend.Dockerfile -t fresherpilot-backend:ci backend
+        run: docker build -f infra/backend.Dockerfile -t fresherpilot-backend:ci .

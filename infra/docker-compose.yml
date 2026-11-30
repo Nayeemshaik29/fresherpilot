@@ -24,8 +24,8 @@ services:
   backend:
     profiles: ["full"]
     build:
-      context: ../backend
-      dockerfile: ../infra/backend.Dockerfile
+      context: ..
+      dockerfile: infra/backend.Dockerfile
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-fresherpilot}
       DB_USERNAME: ${POSTGRES_USER:-fresherpilot}

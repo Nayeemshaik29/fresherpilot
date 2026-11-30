@@ -1,0 +1,7 @@
+# Docker build context is the repo root; only backend/ and content/ are needed.
+*
+!backend/.mvn
+!backend/mvnw
+!backend/pom.xml
+!backend/src
+!content

@@ -85,6 +85,26 @@ public class ProfileService {
 		return view(p);
 	}
 
+	/** "I know this" from the skill-gap list: adds one skill to the saved profile and re-runs matching. */
+	@Transactional
+	ProfileView addSkill(UUID userId, String skill) {
+		Profile p = profiles.findById(userId).filter(x -> x.getStatus() == Profile.Status.CONFIRMED)
+			.orElseThrow(() -> new BadRequestException("profile_required", "Save your profile first."));
+		ProfileData d = p.toData();
+		java.util.List<String> skills = new java.util.ArrayList<>(d.skills());
+		skills.add(skill);
+		ProfileData updated = ProfileNormalizer.normalize(new ProfileData(d.fullName(), d.headline(), d.experienceLevel(),
+				skills, d.targetRoles(), d.preferredCities(), d.projects(), d.education(), d.experience()));
+		if (updated.skills().size() == d.skills().size()) {
+			return view(p); // already had it, or the 60-skill limit is reached
+		}
+		p.confirm(updated);
+		profiles.save(p);
+		audit.record(userId, "SKILL_ADDED", updated.skills().getLast());
+		events.publishEvent(new ProfileConfirmedEvent(userId));
+		return view(p);
+	}
+
 	private static ProfileView view(Profile p) {
 		return new ProfileView(p.toData(), p.getStatus().name(), p.getParsedBy(), p.getUpdatedAt());
 	}

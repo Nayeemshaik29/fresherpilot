@@ -152,6 +152,19 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- Learning roadmaps live in /content (shared with the frontend); ship them inside the jar. -->
+			<resource>
+				<directory>${project.basedir}/../content</directory>
+				<targetPath>content</targetPath>
+				<includes>
+					<include>**/*.json</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
