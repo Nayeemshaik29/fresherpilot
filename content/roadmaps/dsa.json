@@ -1,0 +1,72 @@
+{
+  "id": "dsa",
+  "title": "Data Structures & Algorithms",
+  "summary": "The #1 thing product companies test in fresher interviews. Learn patterns, not just problems.",
+  "level": "beginner",
+  "estHours": 120,
+  "skills": ["Data Structures & Algorithms"],
+  "steps": [
+    {
+      "id": "big-o",
+      "title": "Time and space complexity (Big-O)",
+      "description": "Learn to say how fast your code is. Every interviewer will ask.",
+      "resources": [
+        { "title": "VisuAlgo: see algorithms animate", "url": "https://visualgo.net/en", "type": "practice" },
+        { "title": "Abdul Bari (YouTube): algorithms basics", "url": "https://www.youtube.com/@abdul_bari", "type": "video" }
+      ]
+    },
+    {
+      "id": "arrays-strings",
+      "title": "Arrays, strings and hashing",
+      "description": "Two pointers, sliding window, prefix sums and hash maps solve a huge share of easy/medium questions.",
+      "resources": [
+        { "title": "NeetCode roadmap (arrays & hashing first)", "url": "https://neetcode.io/roadmap", "type": "practice" },
+        { "title": "Striver's A2Z DSA sheet", "url": "https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet", "type": "practice" }
+      ]
+    },
+    {
+      "id": "linked-lists-stacks-queues",
+      "title": "Linked lists, stacks and queues",
+      "description": "Pointer manipulation and the classic stack/queue problems (valid brackets, next greater element).",
+      "resources": [
+        { "title": "takeUforward (Striver) on YouTube", "url": "https://www.youtube.com/@takeUforward", "type": "video" },
+        { "title": "NeetCode (YouTube): problem walkthroughs", "url": "https://www.youtube.com/@NeetCode", "type": "video" }
+      ]
+    },
+    {
+      "id": "recursion-sorting-searching",
+      "title": "Recursion, binary search and sorting",
+      "description": "Write recursion with confidence, then binary search on answers and know merge/quick sort.",
+      "resources": [
+        { "title": "Striver's A2Z sheet: recursion & binary search", "url": "https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet", "type": "practice" },
+        { "title": "VisuAlgo: sorting", "url": "https://visualgo.net/en", "type": "practice" }
+      ]
+    },
+    {
+      "id": "trees-graphs",
+      "title": "Trees and graphs",
+      "description": "BFS, DFS, binary search trees, and graph traversal. Practise drawing before coding.",
+      "resources": [
+        { "title": "NeetCode roadmap: trees & graphs", "url": "https://neetcode.io/roadmap", "type": "practice" },
+        { "title": "CP-Algorithms: graph section", "url": "https://cp-algorithms.com/", "type": "docs" }
+      ]
+    },
+    {
+      "id": "dp-greedy",
+      "title": "Dynamic programming and greedy",
+      "description": "Start from recursion, add memoisation, then tabulation. Do the classic 1-D and 2-D problems.",
+      "resources": [
+        { "title": "takeUforward DP series (YouTube)", "url": "https://www.youtube.com/@takeUforward", "type": "video" },
+        { "title": "NeetCode roadmap: 1-D and 2-D DP", "url": "https://neetcode.io/roadmap", "type": "practice" }
+      ]
+    },
+    {
+      "id": "mock-practice",
+      "title": "Timed practice",
+      "description": "Solve 2 problems a day with a 30-minute timer and say your approach out loud, like in an interview.",
+      "resources": [
+        { "title": "LeetCode Top Interview 150", "url": "https://leetcode.com/studyplan/top-interview-150/", "type": "practice" }
+      ]
+    }
+  ]
+}

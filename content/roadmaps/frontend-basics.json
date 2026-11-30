@@ -1,0 +1,55 @@
+{
+  "id": "frontend-basics",
+  "title": "Frontend: HTML, CSS, JavaScript, React",
+  "summary": "Build real web pages, then interactive apps with React and TypeScript.",
+  "level": "beginner",
+  "estHours": 80,
+  "skills": ["HTML", "CSS", "JavaScript", "TypeScript", "React"],
+  "steps": [
+    {
+      "id": "html-css",
+      "title": "HTML and CSS",
+      "description": "Semantic HTML, the box model, flexbox and grid, responsive layouts.",
+      "resources": [
+        { "title": "web.dev: Learn HTML", "url": "https://web.dev/learn/html", "type": "course" },
+        { "title": "web.dev: Learn CSS", "url": "https://web.dev/learn/css", "type": "course" },
+        { "title": "MDN: Learn web development", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "type": "docs" }
+      ]
+    },
+    {
+      "id": "javascript",
+      "title": "JavaScript",
+      "description": "Variables, functions, arrays/objects, the DOM, promises and async/await.",
+      "resources": [
+        { "title": "javascript.info (free modern tutorial)", "url": "https://javascript.info/", "type": "article" },
+        { "title": "freeCodeCamp curriculum", "url": "https://www.freecodecamp.org/learn", "type": "course" }
+      ]
+    },
+    {
+      "id": "react",
+      "title": "React",
+      "description": "Components, props, state, effects and fetching data from an API.",
+      "resources": [
+        { "title": "React official tutorial", "url": "https://react.dev/learn", "type": "docs" },
+        { "title": "CodeWithHarry (YouTube, Hindi)", "url": "https://www.youtube.com/@CodeWithHarry", "type": "video" }
+      ]
+    },
+    {
+      "id": "typescript",
+      "title": "TypeScript",
+      "description": "Types for safer JavaScript. Most new frontend jobs ask for it.",
+      "resources": [
+        { "title": "TypeScript handbook", "url": "https://www.typescriptlang.org/docs/handbook/intro.html", "type": "docs" }
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Ship a project",
+      "description": "Build and deploy a small app (e.g. job tracker) on a free host. Put the live link on your resume.",
+      "resources": [
+        { "title": "Next.js Learn course", "url": "https://nextjs.org/learn", "type": "course" },
+        { "title": "Apna College (YouTube, Hindi)", "url": "https://www.youtube.com/@ApnaCollegeOfficial", "type": "video" }
+      ]
+    }
+  ]
+}

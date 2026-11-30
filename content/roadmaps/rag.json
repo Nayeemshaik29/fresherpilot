@@ -1,0 +1,51 @@
+{
+  "id": "rag",
+  "title": "RAG (Retrieval-Augmented Generation)",
+  "summary": "Make an LLM answer from your own documents. The most common GenAI project in 2026 job posts.",
+  "level": "intermediate",
+  "estHours": 25,
+  "skills": ["RAG"],
+  "steps": [
+    {
+      "id": "what-is-rag",
+      "title": "What RAG is and why",
+      "description": "Retrieve relevant chunks, put them in the prompt, generate an answer with sources.",
+      "resources": [
+        { "title": "Pinecone: Retrieval-augmented generation", "url": "https://www.pinecone.io/learn/retrieval-augmented-generation/", "type": "article" }
+      ]
+    },
+    {
+      "id": "chunk-embed",
+      "title": "Chunking and embeddings",
+      "description": "Split documents well, embed them, and store vectors.",
+      "resources": [
+        { "title": "Hugging Face Open-Source AI Cookbook", "url": "https://huggingface.co/learn/cookbook/index", "type": "practice" }
+      ]
+    },
+    {
+      "id": "build-python",
+      "title": "Build a RAG app (Python)",
+      "description": "Use a framework to load PDFs, retrieve, and answer questions.",
+      "resources": [
+        { "title": "LlamaIndex framework docs", "url": "https://developers.llamaindex.ai/python/framework/", "type": "docs" }
+      ]
+    },
+    {
+      "id": "build-java",
+      "title": "Build a RAG app (Java)",
+      "description": "Same idea with Spring AI and pgvector, great for Java developers.",
+      "resources": [
+        { "title": "Spring AI reference", "url": "https://docs.spring.io/spring-ai/reference/", "type": "docs" },
+        { "title": "pgvector (GitHub)", "url": "https://github.com/pgvector/pgvector", "type": "repo" }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "title": "Evaluate and improve answers",
+      "description": "Measure retrieval quality, add citations, and handle 'I don't know'.",
+      "resources": [
+        { "title": "DeepLearning.AI short courses (RAG topics)", "url": "https://www.deeplearning.ai/courses", "type": "course" }
+      ]
+    }
+  ]
+}

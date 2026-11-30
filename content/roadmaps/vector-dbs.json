@@ -1,0 +1,36 @@
+{
+  "id": "vector-dbs",
+  "title": "Vector Databases",
+  "summary": "How semantic search works under RAG and recommendations.",
+  "level": "intermediate",
+  "estHours": 12,
+  "skills": ["Vector Databases"],
+  "steps": [
+    {
+      "id": "concepts",
+      "title": "Vectors and similarity search",
+      "description": "Embeddings, cosine similarity, and approximate nearest neighbour (ANN) indexes like HNSW.",
+      "resources": [
+        { "title": "Pinecone: What is a vector database?", "url": "https://www.pinecone.io/learn/vector-database/", "type": "article" }
+      ]
+    },
+    {
+      "id": "pgvector",
+      "title": "pgvector in PostgreSQL",
+      "description": "Add vector search to a database you already know.",
+      "resources": [
+        { "title": "pgvector (GitHub)", "url": "https://github.com/pgvector/pgvector", "type": "repo" }
+      ]
+    },
+    {
+      "id": "dedicated",
+      "title": "Try a dedicated vector DB",
+      "description": "Run one locally and compare: Qdrant, Chroma or Weaviate.",
+      "resources": [
+        { "title": "Qdrant documentation", "url": "https://qdrant.tech/documentation/", "type": "docs" },
+        { "title": "Chroma documentation", "url": "https://docs.trychroma.com/docs/overview/introduction", "type": "docs" },
+        { "title": "Weaviate documentation", "url": "https://docs.weaviate.io/weaviate", "type": "docs" }
+      ]
+    }
+  ]
+}

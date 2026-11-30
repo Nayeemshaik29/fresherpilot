@@ -1,0 +1,45 @@
+{
+  "id": "system-design",
+  "title": "System Design (fresher level)",
+  "summary": "Low-level design (classes and patterns) is asked at fresher level; high-level design basics help you stand out.",
+  "level": "intermediate",
+  "estHours": 40,
+  "skills": ["System Design", "Microservices"],
+  "steps": [
+    {
+      "id": "lld-patterns",
+      "title": "Design patterns",
+      "description": "Singleton, Factory, Strategy, Observer, Builder: what problem each solves.",
+      "resources": [
+        { "title": "Refactoring.Guru: design patterns", "url": "https://refactoring.guru/design-patterns", "type": "article" }
+      ]
+    },
+    {
+      "id": "lld-problems",
+      "title": "Low-level design problems",
+      "description": "Parking lot, library system, elevator, BookMyShow. Practise class diagrams and clean code.",
+      "resources": [
+        { "title": "Awesome Low-Level Design (GitHub)", "url": "https://github.com/ashishps1/awesome-low-level-design", "type": "repo" }
+      ]
+    },
+    {
+      "id": "hld-basics",
+      "title": "High-level design basics",
+      "description": "Load balancers, caching, databases, scaling, CAP theorem. Know the words and when to use each.",
+      "resources": [
+        { "title": "System Design Primer (GitHub)", "url": "https://github.com/donnemartin/system-design-primer", "type": "repo" },
+        { "title": "System Design 101 by ByteByteGo (GitHub)", "url": "https://github.com/ByteByteGoHq/system-design-101", "type": "repo" },
+        { "title": "ByteByteGo (YouTube)", "url": "https://www.youtube.com/@ByteByteGo", "type": "video" }
+      ]
+    },
+    {
+      "id": "microservices",
+      "title": "Microservices and messaging",
+      "description": "When to split services, API gateways, and queues like Kafka.",
+      "resources": [
+        { "title": "microservices.io patterns", "url": "https://microservices.io/", "type": "article" },
+        { "title": "System design roadmap", "url": "https://roadmap.sh/system-design", "type": "article" }
+      ]
+    }
+  ]
+}

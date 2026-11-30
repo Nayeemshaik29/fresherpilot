@@ -1,0 +1,44 @@
+{
+  "id": "git",
+  "title": "Git & GitHub",
+  "summary": "Every team uses Git. A clean GitHub profile is also your best resume for fresher roles.",
+  "level": "beginner",
+  "estHours": 10,
+  "skills": ["Git", "GitHub"],
+  "steps": [
+    {
+      "id": "basics",
+      "title": "Commit, branch, merge",
+      "description": "Learn the everyday commands by playing a visual game.",
+      "resources": [
+        { "title": "Learn Git Branching (interactive)", "url": "https://learngitbranching.js.org/", "type": "practice" },
+        { "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2", "type": "docs" }
+      ]
+    },
+    {
+      "id": "github-flow",
+      "title": "GitHub: repos, pull requests, README",
+      "description": "Push a project, open a pull request, and write a README that explains what it does and how to run it.",
+      "resources": [
+        { "title": "GitHub Docs: Hello World", "url": "https://docs.github.com/en/get-started/using-github/hello-world", "type": "docs" }
+      ]
+    },
+    {
+      "id": "conflicts-rebase",
+      "title": "Merge conflicts and rebase",
+      "description": "Fix conflicts calmly and keep history clean. Common in team interviews and internships.",
+      "resources": [
+        { "title": "Pro Git: branching and rebasing", "url": "https://git-scm.com/book/en/v2", "type": "docs" },
+        { "title": "Learn Git Branching: advanced levels", "url": "https://learngitbranching.js.org/", "type": "practice" }
+      ]
+    },
+    {
+      "id": "ci",
+      "title": "Automate with GitHub Actions",
+      "description": "Run your tests on every push. Shows recruiters you work like a professional.",
+      "resources": [
+        { "title": "GitHub Actions documentation", "url": "https://docs.github.com/en/actions", "type": "docs" }
+      ]
+    }
+  ]
+}

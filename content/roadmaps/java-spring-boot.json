@@ -1,0 +1,64 @@
+{
+  "id": "java-spring-boot",
+  "title": "Java & Spring Boot",
+  "summary": "The most asked backend stack in Indian service and product companies. Go from core Java to a deployed REST API.",
+  "level": "beginner",
+  "estHours": 90,
+  "skills": ["Java", "OOP", "Spring Boot", "Spring Framework", "Spring Data JPA", "Hibernate", "Spring Security", "REST APIs", "Maven", "JUnit"],
+  "steps": [
+    {
+      "id": "core-java",
+      "title": "Core Java and OOP",
+      "description": "Classes, interfaces, inheritance, polymorphism, exceptions and the Collections framework.",
+      "resources": [
+        { "title": "dev.java: official Java tutorials", "url": "https://dev.java/learn/", "type": "docs" },
+        { "title": "dev.java: object-oriented programming", "url": "https://dev.java/learn/oop/", "type": "docs" },
+        { "title": "Java roadmap (roadmap.sh)", "url": "https://roadmap.sh/java", "type": "article" }
+      ]
+    },
+    {
+      "id": "first-rest-api",
+      "title": "Your first Spring Boot REST API",
+      "description": "Generate a project with Spring Initializr and build GET/POST endpoints that return JSON.",
+      "resources": [
+        { "title": "Spring guide: Building a RESTful web service", "url": "https://spring.io/guides/gs/rest-service/", "type": "docs" },
+        { "title": "Spring Initializr", "url": "https://start.spring.io/", "type": "practice" },
+        { "title": "Amigoscode (YouTube)", "url": "https://www.youtube.com/@amigoscode", "type": "video" }
+      ]
+    },
+    {
+      "id": "data-jpa",
+      "title": "Databases with Spring Data JPA",
+      "description": "Entities, repositories, relationships and a real database (PostgreSQL or MySQL).",
+      "resources": [
+        { "title": "Spring guide: Accessing data with JPA", "url": "https://spring.io/guides/gs/accessing-data-jpa/", "type": "docs" },
+        { "title": "Hibernate ORM documentation", "url": "https://hibernate.org/orm/documentation/", "type": "docs" }
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing with JUnit",
+      "description": "Unit tests for services and simple controller tests. Interviewers love candidates who test.",
+      "resources": [
+        { "title": "Baeldung: Spring Boot tutorials (incl. testing)", "url": "https://www.baeldung.com/spring-boot", "type": "article" }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security basics",
+      "description": "Login, passwords hashing and protecting endpoints with Spring Security.",
+      "resources": [
+        { "title": "Spring guide: Securing a web application", "url": "https://spring.io/guides/gs/securing-web/", "type": "docs" }
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Build and publish a project",
+      "description": "Build one complete CRUD app (e.g. library or expense tracker), push it to GitHub with a README.",
+      "resources": [
+        { "title": "Spring Boot reference docs", "url": "https://docs.spring.io/spring-boot/index.html", "type": "docs" },
+        { "title": "Backend developer roadmap", "url": "https://roadmap.sh/backend", "type": "article" }
+      ]
+    }
+  ]
+}

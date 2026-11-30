@@ -1,0 +1,45 @@
+{
+  "id": "llms",
+  "title": "LLMs & Prompt Engineering",
+  "summary": "Understand how large language models work and how to use their APIs well. Increasingly asked even for non-AI roles.",
+  "level": "intermediate",
+  "estHours": 25,
+  "skills": ["LLMs", "Prompt Engineering", "NLP"],
+  "steps": [
+    {
+      "id": "how-llms-work",
+      "title": "How LLMs work",
+      "description": "Tokens, transformers and attention, at an intuitive level.",
+      "resources": [
+        { "title": "The Illustrated Transformer", "url": "https://jalammar.github.io/illustrated-transformer/", "type": "article" },
+        { "title": "Andrej Karpathy (YouTube)", "url": "https://www.youtube.com/@AndrejKarpathy", "type": "video" }
+      ]
+    },
+    {
+      "id": "hf-course",
+      "title": "Hugging Face LLM course",
+      "description": "Free hands-on course: models, tokenizers, fine-tuning basics.",
+      "resources": [
+        { "title": "Hugging Face LLM course", "url": "https://huggingface.co/learn/llm-course/chapter1/1", "type": "course" }
+      ]
+    },
+    {
+      "id": "prompting",
+      "title": "Prompt engineering",
+      "description": "Clear instructions, examples, output formats, and guarding against prompt injection.",
+      "resources": [
+        { "title": "Prompt Engineering Guide", "url": "https://www.promptingguide.ai/", "type": "article" },
+        { "title": "Claude docs: prompt engineering overview", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview", "type": "docs" }
+      ]
+    },
+    {
+      "id": "use-an-api",
+      "title": "Call an LLM API from code",
+      "description": "Get a free API key and build a tiny app: summariser, quiz maker or resume helper.",
+      "resources": [
+        { "title": "Gemini API docs (free tier)", "url": "https://aistudio.google.com/docs", "type": "docs" },
+        { "title": "DeepLearning.AI short courses (free)", "url": "https://www.deeplearning.ai/courses", "type": "course" }
+      ]
+    }
+  ]
+}

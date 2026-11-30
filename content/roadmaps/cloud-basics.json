@@ -1,0 +1,54 @@
+{
+  "id": "cloud-basics",
+  "title": "Cloud & DevOps basics",
+  "summary": "Linux, Docker and one cloud. Many fresher job posts now list these as \"good to have\".",
+  "level": "beginner",
+  "estHours": 45,
+  "skills": ["Linux", "Docker", "Kubernetes", "AWS", "Azure", "GCP", "CI/CD"],
+  "steps": [
+    {
+      "id": "linux",
+      "title": "Linux command line",
+      "description": "Files, permissions, processes, and basic shell commands.",
+      "resources": [
+        { "title": "Ubuntu: The Linux command line for beginners", "url": "https://ubuntu.com/tutorials/command-line-for-beginners", "type": "practice" }
+      ]
+    },
+    {
+      "id": "docker",
+      "title": "Docker",
+      "description": "Images, containers, Dockerfile and docker compose. Containerise one of your projects.",
+      "resources": [
+        { "title": "Docker: Get started (official)", "url": "https://docs.docker.com/learn/", "type": "docs" },
+        { "title": "freeCodeCamp (YouTube)", "url": "https://www.youtube.com/@freecodecamp", "type": "video" }
+      ]
+    },
+    {
+      "id": "cloud-concepts",
+      "title": "Cloud concepts with one provider",
+      "description": "Pick AWS or Azure. Learn compute, storage, networking and IAM using free training.",
+      "resources": [
+        { "title": "AWS Skill Builder (free courses)", "url": "https://skillbuilder.aws/", "type": "course" },
+        { "title": "Microsoft Learn: Azure training", "url": "https://learn.microsoft.com/en-us/training/azure/", "type": "course" },
+        { "title": "Google Cloud training", "url": "https://cloud.google.com/learn/training", "type": "course" }
+      ]
+    },
+    {
+      "id": "kubernetes",
+      "title": "Kubernetes basics",
+      "description": "Pods, deployments and services. Enough to understand what your team runs.",
+      "resources": [
+        { "title": "Kubernetes basics (official interactive tutorial)", "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/", "type": "practice" }
+      ]
+    },
+    {
+      "id": "ci-cd",
+      "title": "CI/CD",
+      "description": "Build, test and deploy automatically on every push.",
+      "resources": [
+        { "title": "GitHub Actions documentation", "url": "https://docs.github.com/en/actions", "type": "docs" },
+        { "title": "DevOps roadmap", "url": "https://roadmap.sh/devops", "type": "article" }
+      ]
+    }
+  ]
+}

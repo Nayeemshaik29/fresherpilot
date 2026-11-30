@@ -1,0 +1,50 @@
+{
+  "id": "agentic-ai",
+  "title": "Agentic AI",
+  "summary": "LLMs that use tools and take steps. Learn the patterns, and when a simple workflow is better.",
+  "level": "advanced",
+  "estHours": 25,
+  "skills": ["AI Agents"],
+  "steps": [
+    {
+      "id": "patterns",
+      "title": "Agent patterns",
+      "description": "Prompt chaining, routing, tool use, and when not to use an agent.",
+      "resources": [
+        { "title": "Anthropic: Building effective agents", "url": "https://www.anthropic.com/research/building-effective-agents", "type": "article" }
+      ]
+    },
+    {
+      "id": "course",
+      "title": "Hugging Face Agents course",
+      "description": "Free course: tools, planning, and building your first agent.",
+      "resources": [
+        { "title": "Hugging Face Agents course", "url": "https://huggingface.co/learn/agents-course/unit0/introduction", "type": "course" }
+      ]
+    },
+    {
+      "id": "tools-mcp",
+      "title": "Tools and MCP",
+      "description": "Expose tools to models with the Model Context Protocol.",
+      "resources": [
+        { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io/", "type": "docs" }
+      ]
+    },
+    {
+      "id": "graphs",
+      "title": "Stateful agents with LangGraph",
+      "description": "Multi-step agents with memory and human approval steps.",
+      "resources": [
+        { "title": "LangGraph documentation", "url": "https://langchain-ai.github.io/langgraph/", "type": "docs" }
+      ]
+    },
+    {
+      "id": "safety",
+      "title": "Safety: human approval and prompt injection",
+      "description": "Never let an agent act on untrusted text without a human check. Same rule this app follows.",
+      "resources": [
+        { "title": "Prompt Engineering Guide: risks", "url": "https://www.promptingguide.ai/", "type": "article" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "sql",
+  "title": "SQL & Databases",
+  "summary": "Asked for almost every developer, analyst and testing role. Learn queries, joins and the DBMS theory interviewers ask.",
+  "level": "beginner",
+  "estHours": 30,
+  "skills": ["SQL", "PostgreSQL", "MySQL", "DBMS"],
+  "steps": [
+    {
+      "id": "select-basics",
+      "title": "SELECT, WHERE, ORDER BY",
+      "description": "Read data, filter rows and sort. Practise in the browser, no install needed.",
+      "resources": [
+        { "title": "SQLBolt: interactive lessons", "url": "https://sqlbolt.com/", "type": "practice" },
+        { "title": "W3Schools SQL tutorial", "url": "https://www.w3schools.com/sql/", "type": "article" }
+      ]
+    },
+    {
+      "id": "joins-grouping",
+      "title": "JOINs, GROUP BY and subqueries",
+      "description": "Inner/left joins, aggregates, HAVING, and nested queries. These are most SQL interview questions.",
+      "resources": [
+        { "title": "SQLBolt: joins and aggregates", "url": "https://sqlbolt.com/", "type": "practice" },
+        { "title": "LeetCode SQL 50", "url": "https://leetcode.com/studyplan/top-sql-50/", "type": "practice" }
+      ]
+    },
+    {
+      "id": "real-database",
+      "title": "Use a real database",
+      "description": "Install PostgreSQL, create tables with keys and constraints, insert and update data.",
+      "resources": [
+        { "title": "PostgreSQL official tutorial", "url": "https://www.postgresql.org/docs/current/tutorial.html", "type": "docs" }
+      ]
+    },
+    {
+      "id": "dbms-theory",
+      "title": "DBMS theory for interviews",
+      "description": "Normalisation, ACID, transactions and isolation levels, indexes.",
+      "resources": [
+        { "title": "GeeksforGeeks: DBMS", "url": "https://www.geeksforgeeks.org/dbms/dbms/", "type": "article" },
+        { "title": "Neso Academy (YouTube): DBMS", "url": "https://www.youtube.com/@NesoAcademy", "type": "video" }
+      ]
+    },
+    {
+      "id": "indexes",
+      "title": "Indexes and query speed",
+      "description": "Why queries are slow and how indexes fix them.",
+      "resources": [
+        { "title": "Use The Index, Luke", "url": "https://use-the-index-luke.com/", "type": "article" }
+      ]
+    }
+  ]
+}

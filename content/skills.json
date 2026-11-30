@@ -1,0 +1,41 @@
+{
+  "_comment": "Free resources for skills that have no full roadmap. Keys must be canonical names from SkillCatalog. Skills listed in a roadmap's 'skills' automatically link to that roadmap.",
+  "Python": [
+    { "title": "Official Python tutorial", "url": "https://docs.python.org/3/tutorial/", "type": "docs" },
+    { "title": "freeCodeCamp (YouTube)", "url": "https://www.youtube.com/@freecodecamp", "type": "video" }
+  ],
+  "C++": [{ "title": "LearnCpp.com", "url": "https://www.learncpp.com/", "type": "article" }],
+  "Go": [{ "title": "A Tour of Go", "url": "https://go.dev/tour/", "type": "practice" }],
+  "Kotlin": [{ "title": "Kotlin: Get started", "url": "https://kotlinlang.org/docs/getting-started.html", "type": "docs" }],
+  "Android": [{ "title": "Android developer courses", "url": "https://developer.android.com/courses", "type": "course" }],
+  "Flutter": [{ "title": "Flutter: install and first app", "url": "https://docs.flutter.dev/install", "type": "docs" }],
+  "Node.js": [{ "title": "Node.js: Learn", "url": "https://nodejs.org/learn", "type": "docs" }],
+  "Next.js": [{ "title": "Next.js Learn course", "url": "https://nextjs.org/learn", "type": "course" }],
+  "Angular": [{ "title": "Angular tutorials", "url": "https://angular.dev/tutorials", "type": "docs" }],
+  "Tailwind CSS": [{ "title": "Tailwind CSS docs", "url": "https://tailwindcss.com/docs/installation/using-vite", "type": "docs" }],
+  "GraphQL": [{ "title": "Learn GraphQL", "url": "https://graphql.org/learn/", "type": "docs" }],
+  "Kafka": [
+    { "title": "Apache Kafka quickstart", "url": "https://kafka.apache.org/quickstart/", "type": "docs" },
+    { "title": "Spring for Apache Kafka", "url": "https://docs.spring.io/spring-kafka/reference/", "type": "docs" }
+  ],
+  "Redis": [{ "title": "Redis for developers", "url": "https://redis.io/dev/", "type": "docs" }],
+  "MongoDB": [
+    { "title": "MongoDB University (free)", "url": "https://learn.mongodb.com/", "type": "course" },
+    { "title": "MongoDB: getting started", "url": "https://www.mongodb.com/docs/manual/tutorial/getting-started/", "type": "docs" }
+  ],
+  "Terraform": [{ "title": "Terraform tutorials", "url": "https://developer.hashicorp.com/terraform/tutorials", "type": "practice" }],
+  "Machine Learning": [{ "title": "Google Machine Learning Crash Course", "url": "https://developers.google.com/machine-learning/crash-course", "type": "course" }],
+  "Deep Learning": [{ "title": "fast.ai Practical Deep Learning", "url": "https://course.fast.ai/", "type": "course" }],
+  "TensorFlow": [{ "title": "TensorFlow tutorials", "url": "https://www.tensorflow.org/tutorials", "type": "docs" }],
+  "PyTorch": [{ "title": "PyTorch tutorials", "url": "https://docs.pytorch.org/tutorials/", "type": "docs" }],
+  "Pandas": [{ "title": "pandas getting-started tutorials", "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html", "type": "docs" }],
+  "NumPy": [{ "title": "NumPy: Learn", "url": "https://numpy.org/learn/", "type": "docs" }],
+  "Power BI": [{ "title": "Microsoft Learn: Power BI", "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi", "type": "course" }],
+  "Excel": [{ "title": "Exceljet: formulas and functions", "url": "https://exceljet.net/", "type": "article" }],
+  "Selenium": [{ "title": "Selenium documentation", "url": "https://www.selenium.dev/documentation/", "type": "docs" }],
+  "Postman": [{ "title": "Postman Learning Center", "url": "https://learning.postman.com/", "type": "docs" }],
+  "Agile": [{ "title": "Atlassian: Agile coach", "url": "https://www.atlassian.com/agile", "type": "article" }],
+  "Operating Systems": [{ "title": "OSTEP (free OS textbook)", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/", "type": "article" }],
+  "Computer Networks": [{ "title": "Neso Academy (YouTube): Computer Networks", "url": "https://www.youtube.com/@NesoAcademy", "type": "video" }],
+  "Cyber Security": [{ "title": "TryHackMe (free rooms)", "url": "https://tryhackme.com/", "type": "practice" }]
+}
