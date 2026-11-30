@@ -5,9 +5,9 @@ import java.util.Collection;
 import java.util.TreeSet;
 
 /** Pure streak maths over the set of days with learning activity. */
-final class Streaks {
+public final class Streaks {
 
-	record Streak(int current, int longest, boolean activeToday) {
+	public record Streak(int current, int longest, boolean activeToday) {
 	}
 
 	private Streaks() {
