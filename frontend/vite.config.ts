@@ -27,18 +27,15 @@ export default defineConfig({
         categories: ['education', 'productivity', 'business'],
       },
       workbox: {
+        // Inline the Workbox runtime: handlers register synchronously, and a broken precache list fails loudly
+        // (with the default async loader, an error left an 'activated' SW that cached nothing).
+        inlineWorkboxRuntime: true,
         navigateFallback: '/index.html',
         // Never answer API or OAuth navigations with the cached app shell.
         navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//, /^\/login\/oauth2\//],
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-        runtimeCaching: [
-          {
-            // Learn content is cached for offline reading (Phase 3).
-            urlPattern: ({ url }) => url.pathname.startsWith('/content/'),
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'learn-content', expiration: { maxEntries: 200 } },
-          },
-        ],
+        // No 'webmanifest' here: the plugin already precaches the manifest, and a duplicate entry makes Workbox throw.
+        // Learning roadmaps are bundled JS chunks, so they are precached here and work offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
       },
       devOptions: { enabled: false },
     }),
@@ -47,6 +44,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
+    // Learning content is imported from ../content (shared with the backend).
+    fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] },
     // Host header is kept (no changeOrigin), so the backend builds Google redirect URIs on this dev origin.
     proxy: Object.fromEntries(
       ['/api', '/oauth2', '/login/oauth2'].map((p) => [p, process.env.API_PROXY_TARGET ?? 'http://localhost:8080']),
