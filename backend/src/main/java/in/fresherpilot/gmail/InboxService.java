@@ -203,7 +203,7 @@ public class InboxService {
 		ProfileData profile = profiles.findConfirmed(userId).orElse(null);
 		String name = profile != null && profile.fullName() != null ? profile.fullName() : "";
 		String subject = e.subject() == null ? "" : (e.subject().toLowerCase().startsWith("re:") ? e.subject() : "Re: " + e.subject());
-		if (llm.available()) {
+		if (llm.availableForPersonalData()) {
 			try {
 				String data = "Candidate name: " + name + "\nCandidate skills: "
 						+ (profile == null ? "" : String.join(", ", profile.skills())) + "\n\n<email>\nFrom: " + e.fromName()

@@ -128,7 +128,7 @@ public class EmailClassifier {
 		for (Input in : inputs) {
 			out.put(in.key(), heuristic(in));
 		}
-		if (!llm.available() || inputs.isEmpty()) {
+		if (!llm.availableForPersonalData() || inputs.isEmpty()) {
 			return out;
 		}
 		for (int i = 0; i < inputs.size(); i += BATCH) {

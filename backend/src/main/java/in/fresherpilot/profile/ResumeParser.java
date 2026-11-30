@@ -61,7 +61,7 @@ class ResumeParser {
 
 	Parsed parse(UUID userId, String resumeText) {
 		ProfileData basic = heuristic.parse(resumeText);
-		if (!llm.available()) {
+		if (!llm.availableForPersonalData()) {
 			return new Parsed(ProfileNormalizer.normalize(basic), "basic");
 		}
 		try {

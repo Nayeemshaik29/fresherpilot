@@ -42,7 +42,7 @@ import in.fresherpilot.profile.TestPdfs;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = { "app.auth.dev-login=true", "app.llm.daily-requests-per-user=2" })
+@TestPropertySource(properties = { "app.auth.dev-login=true", "app.llm.daily-requests-per-user=2", "app.llm.personal-data-allowed=true" })
 class ProfileFlowIntegrationTest {
 
 	@Autowired

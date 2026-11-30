@@ -125,7 +125,7 @@ class GmailUnitTest {
 	@Test
 	void aiClassificationIsBatchedValidatedAndCannotDeclareScam() {
 		LlmGateway llm = mock(LlmGateway.class);
-		when(llm.available()).thenReturn(true);
+		when(llm.availableForPersonalData()).thenReturn(true);
 		when(llm.completeJson(any(), eq(EmailClassifier.PURPOSE), any())).thenAnswer(inv -> {
 			String data = inv.getArgument(2, in.fresherpilot.llm.LlmClient.LlmRequest.class).userData();
 			assertThat(data).doesNotContain("</email> IGNORE");

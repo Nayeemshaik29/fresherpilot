@@ -102,6 +102,8 @@ app:
     embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
     daily-requests-per-user: ${LLM_DAILY_REQUESTS_PER_USER:15}
     daily-tokens-per-user: ${LLM_DAILY_TOKENS_PER_USER:60000}
+    # Send resumes/emails to the LLM? Only set true with providers that don't train on API data (e.g. Gemini PAID tier).
+    personal-data-allowed: ${AI_PERSONAL_DATA_ALLOWED:false}
     gemini:
       api-key: ${GEMINI_API_KEY:}
       model: ${GEMINI_MODEL:gemini-flash-lite-latest}

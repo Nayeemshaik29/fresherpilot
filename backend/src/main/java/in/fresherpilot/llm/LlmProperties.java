@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("app.llm")
 public record LlmProperties(Provider gemini, Provider groq, String embeddingModel, Duration timeout,
-		int dailyRequestsPerUser, int dailyTokensPerUser) {
+		int dailyRequestsPerUser, int dailyTokensPerUser, boolean personalDataAllowed) {
 
 	public record Provider(String apiKey, String model, String baseUrl) {
 

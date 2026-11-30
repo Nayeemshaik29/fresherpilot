@@ -46,6 +46,15 @@ public class LlmGateway {
 	}
 
 	/**
+	 * May personal content (resume text, emails) be sent to the LLM? Only when the operator confirms the providers do
+	 * not use API data to train or improve models (e.g. Gemini paid tier). Unpaid Gemini quota does, and Google's Gmail
+	 * Limited Use policy forbids that for email content. Default: false → rules/templates instead.
+	 */
+	public boolean availableForPersonalData() {
+		return client.available() && props.personalDataAllowed();
+	}
+
+	/**
 	 * @param purpose short label, also part of the cache key (bump its version when the prompt changes)
 	 * @throws TooManyRequestsException when the user's daily budget is used up
 	 * @throws LlmException when every provider fails
