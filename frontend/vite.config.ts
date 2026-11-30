@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -27,7 +28,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        // Never answer API or OAuth navigations with the cached app shell.
+        navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//, /^\/login\/oauth2\//],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         runtimeCaching: [
           {
@@ -41,13 +43,20 @@ export default defineConfig({
       devOptions: { enabled: false },
     }),
   ],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   server: {
-    proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8080' },
+    // Host header is kept (no changeOrigin), so the backend builds Google redirect URIs on this dev origin.
+    proxy: Object.fromEntries(
+      ['/api', '/oauth2', '/login/oauth2'].map((p) => [p, process.env.API_PROXY_TARGET ?? 'http://localhost:8080']),
+    ),
   },
   test: {
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     css: false,
   },
 })
