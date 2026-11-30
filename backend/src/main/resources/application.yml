@@ -74,6 +74,19 @@ app:
       jooble:
         api-key: ${JOOBLE_API_KEY:}
         queries: fresher software developer,junior developer,graduate trainee IT
+  security:
+    token-encryption-key: ${TOKEN_ENCRYPTION_KEY:}
+  gmail:
+    # Must be registered in Google Cloud as an authorised redirect URI (dev: Vite proxies /api to the backend).
+    redirect-uri: ${GMAIL_REDIRECT_URI:http://localhost:5173/api/gmail/oauth/callback}
+    auth-uri: https://accounts.google.com/o/oauth2/v2/auth
+    token-uri: https://oauth2.googleapis.com/token
+    revoke-uri: https://oauth2.googleapis.com/revoke
+    api-base: https://gmail.googleapis.com/gmail/v1
+    sync-days: 14
+    max-messages: 30
+    retention-days: 60
+    sync-cron: ${GMAIL_SYNC_CRON:0 0 7,19 * * *}   # 07:00 and 19:00 IST
   llm:
     timeout: 30s
     embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}

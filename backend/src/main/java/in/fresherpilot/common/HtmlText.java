@@ -1,19 +1,19 @@
-package in.fresherpilot.jobs;
+package in.fresherpilot.common;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.parser.Parser;
 import org.jsoup.safety.Safelist;
 
-/** Third-party job HTML → safe plain text with paragraph breaks. The UI never renders source HTML. */
-final class HtmlText {
+/** Third-party HTML (job posts, emails) → safe plain text with paragraph breaks. The UI never renders source HTML. */
+public final class HtmlText {
 
-	static final int MAX_CHARS = 8000;
+	public static final int MAX_CHARS = 8000;
 
 	private HtmlText() {
 	}
 
-	static String toPlain(String html) {
+	public static String toPlain(String html) {
 		if (html == null || html.isBlank()) {
 			return "";
 		}

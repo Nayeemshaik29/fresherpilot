@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import in.fresherpilot.common.HtmlText;
 import in.fresherpilot.llm.EmbeddingClient;
 import in.fresherpilot.queue.TaskQueue;
 

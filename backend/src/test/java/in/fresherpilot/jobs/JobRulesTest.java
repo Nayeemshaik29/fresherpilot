@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import in.fresherpilot.common.HtmlText;
 import in.fresherpilot.jobs.MatchScorer.Candidate;
 import in.fresherpilot.jobs.MatchScorer.Match;
 import in.fresherpilot.profile.ProfileData;
