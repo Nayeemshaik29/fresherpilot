@@ -55,11 +55,15 @@ class JobController {
 
 	private final AuditService audit;
 
-	JobController(JdbcClient jdbc, ProfileService profiles, TaskQueue queue, AuditService audit) {
+	private final org.springframework.context.ApplicationEventPublisher events;
+
+	JobController(JdbcClient jdbc, ProfileService profiles, TaskQueue queue, AuditService audit,
+			org.springframework.context.ApplicationEventPublisher events) {
 		this.jdbc = jdbc;
 		this.profiles = profiles;
 		this.queue = queue;
 		this.audit = audit;
+		this.events = events;
 	}
 
 	/** state: NO_PROFILE (save a profile first), MATCHING (task running), READY. */
@@ -129,6 +133,7 @@ class JobController {
 			throw new NotFoundException("Job not found.");
 		}
 		audit.record(userId, "JOB_" + req.status(), "job " + id);
+		events.publishEvent(new JobStatusChangedEvent(userId, id, req.status()));
 		return detail(jwt, id).job();
 	}
 

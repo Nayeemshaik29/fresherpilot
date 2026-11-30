@@ -72,8 +72,12 @@ public class InboxService {
 
 	private final AuditService audit;
 
+	private final org.springframework.context.ApplicationEventPublisher events;
+
 	InboxService(JdbcClient jdbc, GmailApi gmail, GmailConnectService connect, GmailProperties props, ScamDetector scams,
-			EmailClassifier classifier, LlmGateway llm, ProfileService profiles, JsonMapper json, AuditService audit) {
+			EmailClassifier classifier, LlmGateway llm, ProfileService profiles, JsonMapper json, AuditService audit,
+			org.springframework.context.ApplicationEventPublisher events) {
+		this.events = events;
 		this.jdbc = jdbc;
 		this.gmail = gmail;
 		this.connect = connect;
@@ -160,12 +164,17 @@ public class InboxService {
 				    scam_reasons, classified_by)
 				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				ON CONFLICT (user_id, gmail_id) DO NOTHING
+				RETURNING id
 				""").params(userId, m.id(), m.threadId(), cut(m.headers().get("message-id"), 500), cut(Domains.displayName(from), 200),
 				Domains.address(from), Domains.address(m.headers().get("reply-to")), cut(m.headers().get("subject"), 500),
 				cut(m.bodyText(), MAX_BODY), m.receivedAt() == null ? null : Timestamp.from(m.receivedAt()), r.category().name(),
 				r.company(), r.role(), r.summary(), r.needsReply() && !NO_REPLY.contains(r.category()), r.deadline(),
 				scam.risk().name(), scam.reasons().toArray(String[]::new), r.classifiedBy())
-			.update();
+			.query(Long.class)
+			.optional()
+			.ifPresent(id -> events.publishEvent(new EmailClassifiedEvent(userId, id, r.category().name(), r.company(), r.role(),
+					Domains.registrable(Domains.domainOf(Domains.address(from))),
+					r.category() == Category.SCAM || scam.risk() == Risk.MEDIUM || scam.risk() == Risk.HIGH)));
 	}
 
 	/** Scam + category check for a pasted email (works without Gmail). Nothing is stored. */
