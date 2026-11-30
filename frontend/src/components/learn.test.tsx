@@ -70,7 +70,7 @@ describe('LearnPage', () => {
     renderAt('/learn')
     expect(await screen.findByText('Based on your 20 matched jobs.')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Docker: wanted by 60% of your matched jobs' })).toHaveAttribute('aria-valuenow', '60')
-    expect(screen.getByRole('link', { name: 'Learn: Cloud & DevOps basics' })).toHaveAttribute('href', '/learn/cloud-basics')
+    expect(await screen.findByRole('link', { name: 'Learn: Cloud & DevOps basics' })).toHaveAttribute('href', '/learn/cloud-basics')
     expect(screen.getByRole('link', { name: /Apache Kafka quickstart/ })).toHaveAttribute('href', 'https://kafka.apache.org/quickstart/')
     const cloudCard = (await screen.findAllByRole('link', { name: /Cloud & DevOps basics/ })).find((a) => a.getAttribute('href') === '/learn/cloud-basics' && a.textContent?.includes('For you'))
     expect(cloudCard).toBeDefined()

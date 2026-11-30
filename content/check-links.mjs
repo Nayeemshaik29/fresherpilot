@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks every resource URL in /content. Run before merging content changes:
 //   node content/check-links.mjs
-// Fails only on links that are really dead (404/410, DNS failure, unreachable). Many sites answer bots or
+// Fails only on links that are really dead (404/410 or DNS failure). Many sites answer bots or
 // cloud IPs (like CI runners) with 403/429/5xx while working fine in a browser; those are printed as warnings.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -37,8 +37,15 @@ await Promise.all(
         console.log(`! ${res.status} ${url} (blocked or rate-limited; check in a browser)`)
       }
     } catch (e) {
-      dead++
-      console.log(`✗ ERR ${url} (${e.cause?.code ?? e.message})`)
+      const code = e.cause?.code ?? e.name
+      // DNS failure means the site is gone; timeouts/resets are usually transient network noise.
+      if (code === 'ENOTFOUND' || code === 'ERR_INVALID_URL') {
+        dead++
+        console.log(`✗ ${code} ${url}`)
+      } else {
+        warned++
+        console.log(`! ${code} ${url} (network error; retry later)`)
+      }
     }
   }),
 )

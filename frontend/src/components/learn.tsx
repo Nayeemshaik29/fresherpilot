@@ -99,9 +99,10 @@ export function GapRow({ gap, roadmap, compact = false }: { gap: SkillGap; roadm
       <ProgressBar value={gap.percent} label={t('learn.gapBar', { skill: gap.skill, percent: gap.percent })} />
       {!compact && (
         <div className="flex flex-wrap gap-2">
-          {roadmap ? (
+          {gap.learn.roadmapId ? (
+            // Link works even before the roadmap content chunk has loaded; the title fills in when it does.
             <Button asChild size="sm" variant="secondary">
-              <Link to={`/learn/${roadmap.id}`}>{t('learn.learnIn', { title: roadmap.title })}</Link>
+              <Link to={`/learn/${gap.learn.roadmapId}`}>{roadmap ? t('learn.learnIn', { title: roadmap.title }) : t('learn.startLearning')}</Link>
             </Button>
           ) : (
             firstResource && (

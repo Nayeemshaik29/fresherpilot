@@ -188,6 +188,7 @@
     "gapBar": "{{skill}}: wanted by {{percent}}% of your matched jobs",
     "gapHeadline": "{{percent}}% of your matched jobs want {{skill}}, and it's not on your profile yet.",
     "learnIn": "Learn: {{title}}",
+    "startLearning": "Start learning",
     "iKnowThis": "I know this",
     "addedSkill": "Added to profile",
     "seePlan": "See your learning plan",
