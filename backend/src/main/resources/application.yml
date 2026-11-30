@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: fresherpilot
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fresherpilot}
+    username: ${DB_USERNAME:fresherpilot}
+    password: ${DB_PASSWORD:fresherpilot}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+app:
+  version: ${APP_VERSION:dev}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
