@@ -19,6 +19,20 @@
      - `https://<backend-domain>/login/oauth2/code/google` (Phase 7)
 4. Put the client ID/secret in `.env` as `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and set a real `JWT_SECRET` (`openssl rand -base64 32`). Restart the backend; `GET /api/auth/providers` should show `"google": true`.
 
+## Job sources
+| Source | Key | Default | Notes |
+|---|---|---|---|
+| Greenhouse public boards | none | on | Board tokens in `app.jobs.sources.greenhouse.boards` |
+| Lever public postings | none | on | Company slugs in `app.jobs.sources.lever.companies` |
+| Adzuna (India) | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | off until set | Best fresher volume. Show "Jobs by Adzuna" (done via `sourceLabel`) |
+| Jooble | `JOOBLE_API_KEY` | off until set | |
+| Remotive | none | **off** | Terms forbid displaying jobs behind sign-up; our feed needs sign-in |
+
+To add a company: check `https://boards-api.greenhouse.io/v1/boards/<token>/jobs` or `https://api.lever.co/v0/postings/<slug>?mode=json` returns India jobs, then append it to the list in `application.yml`.
+
+Run ingestion now (local): `JOBS_INGEST_ON_STARTUP=true` and restart the backend. Watch: `docker logs fresherpilot-backend-1 | grep 'Job '`.
+Queue health: `SELECT type, status, count(*) FROM task_queue GROUP BY 1,2;` (FAILED rows keep `last_error`).
+
 ## AI keys (optional)
 - Gemini: https://aistudio.google.com → Get API key → `GEMINI_API_KEY`. Default model alias `gemini-flash-lite-latest` (bigger free daily quota than Flash). Check your project's limits on AI Studio's rate-limit page.
 - Groq (fallback): https://console.groq.com → API keys → `GROQ_API_KEY`.

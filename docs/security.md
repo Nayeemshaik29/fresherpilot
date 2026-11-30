@@ -26,6 +26,12 @@
 - **API headers:** `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, X-Frame-Options DENY, nosniff, no-cache (Spring Security defaults).
 - **Audit log:** `LOGIN`, `LLM_CALL` (purpose, provider, tokens), `RESUME_PARSED`, `PROFILE_CONFIRMED`. No resume content is logged.
 
+## In place (Phase 2)
+- **Legal sources only**: official APIs and public company job-board JSON; no scraping of Naukri/LinkedIn. Generic User-Agent (no user or project details sent). Remotive disabled because of its terms.
+- **Third-party content**: job HTML is converted to plain text server-side (jsoup, `Safelist.none()`); the UI renders text only. Apply links must be http(s) and open with `rel="noopener noreferrer"`.
+- **Prompt injection via job text**: job descriptions go to the LLM inside `<job id>` blocks with any `<job>`/`</job>` tags stripped, the prompt marks them as untrusted data, and output is accepted only for known job ids, stripped of `<`/`>` and capped at 300 chars.
+- **Per-user data**: every jobs query filters by the JWT's user id; status updates only touch the caller's own `job_matches` rows. Save/hide are audited (`JOB_SAVED`, `JOB_HIDDEN`).
+
 ## Planned
 - Phase 6: Bucket4j per-IP/per-user HTTP rate limits, Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
 - Phase 7: Caddy auto-TLS, HTTPS-only.

@@ -21,6 +21,12 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 | POST | `/api/profile/resume?consent=true` | multipart `file` (PDF ≤2 MB). Parses the resume → `ProfileView` with `status: DRAFT` |
 | GET | `/api/profile` | `ProfileView` (404 `not_found` before first upload) |
 | PUT | `/api/profile` | `ProfileData` (validated + normalised) → `ProfileView` with `status: CONFIRMED` |
+| GET | `/api/jobs/feed?filter=all\|saved\|remote\|cities&page=0&size=20` | `{state: NO_PROFILE\|MATCHING\|READY, items: JobCard[], hasMore, matchedAt}` |
+| GET | `/api/jobs/{id}` | `{job: JobCard, description}` (plain text, never HTML) |
+| PUT | `/api/jobs/{id}/status` | `{status: NEW\|SAVED\|HIDDEN}` → `JobCard` |
+| POST | `/api/jobs/refresh` | 202; queues a re-match (de-duplicated) |
+
+`JobCard = {id, title, company, location, remote, applyUrl, source, sourceLabel, salary, postedAt, fresherFriendly, score (0-100), matchedSkills[], missingSkills[], reason, status}`
 
 `ProfileView = {profile: ProfileData, status, parsedBy: gemini|groq|basic|null, updatedAt}`
 
@@ -34,5 +40,6 @@ Limits: skills ≤60, roles/cities ≤10, projects ≤15, education ≤8, experi
 | `consent_required` | first resume upload without `consent=true` |
 | `not_pdf`, `file_too_large`, `empty_file`, `invalid_pdf`, `encrypted_pdf`, `too_many_pages`, `no_text` | resume file checks |
 | `rate_limited` (429) | daily AI budget used (the upload still succeeds via keyword fallback) |
-| `validation_failed` | bad `PUT /api/profile` body |
+| `validation_failed` | bad request body |
+| `bad_filter` | unknown job feed filter or page size > 50 |
 | `unauthorized` (401) | missing/expired/invalid token |

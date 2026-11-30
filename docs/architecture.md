@@ -18,7 +18,10 @@
 - **No Kafka in MVP**: a Postgres-backed job queue behind a `JobQueue` interface (Phase 2) so Kafka can be swapped in later.
 - **LLM behind `LlmClient`**: Gemini (`gemini-flash-lite-latest`) default, Groq fallback, plain `RestClient` instead of Spring AI (fewer moving parts across two providers). All calls go through `LlmGateway`: DB cache by content hash, per-user daily request/token budget, audit. Free tiers are tiny (Flash ~20 req/day reported), so every AI feature needs a non-AI fallback: resume parsing falls back to a keyword extractor.
 - **Auth**: Google OIDC login on the backend → our own JWT handed to the PWA in the URL fragment → bearer tokens (no cross-site cookies, which Safari blocks).
-- **Embeddings in pgvector**: profile and job embeddings in the same DB, so matching is one SQL query.
+- **Embeddings in pgvector**: `gemini-embedding-001` at 768 dims (normalised) for jobs and profiles, HNSW cosine index. Optional: without a key, matching is skill-based only.
+- **Job pipeline** (daily 05:30 IST, ShedLock): sources → India-eligible filter → HTML→text (jsoup) → rule tags (skills via `SkillCatalog`, min years, fresher-friendly) → upsert by `(source, external_id)` with content hash (unchanged jobs keep their embedding) → `EMBED_JOBS` tasks (≤1000/run) → `MATCH_USER` per confirmed profile (3 min later). Jobs unseen for 30 days are deleted.
+- **Matching**: `MatchScorer` weights skills, semantic similarity, target role, location and fresher-fit; freshers never see 3+ years / senior roles; generic skills (DSA, Git…) can't create a match alone. Top 200 per user stored in `job_matches` (`missing_skills` feeds Phase 3). One batched LLM call writes reasons for the top 5.
+- **Task queue**: `task_queue` table, `FOR UPDATE SKIP LOCKED`, exponential backoff, dedupe keys, stuck-task recovery. `TaskQueue` interface so Kafka can replace it.
 - **PWA, not native**: no store fees. Code stays Capacitor-ready (no browser-only API without a fallback).
 - **Content in Git** (`/content`): roadmaps are JSON, served statically, cached offline by the service worker.
 
@@ -27,5 +30,6 @@
 |---|---|---|
 | 0 | Scaffold, health endpoint, PWA shell, compose, CI | Done |
 | 1 | Google login, resume upload + AI parse, profile edit | Done |
-| 2 | Job ingestion, embeddings, match scoring, job feed | Next |
-| 3–9 | See `PROMPT.md` | Planned |
+| 2 | Job ingestion, embeddings, match scoring, job feed | Done |
+| 3 | Skill-gap engine, learning hub, progress/streaks | Next |
+| 4–9 | See `PROMPT.md` | Planned |
