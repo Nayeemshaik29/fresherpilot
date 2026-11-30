@@ -39,6 +39,7 @@ async function request<T>(method: string, path: string, body?: BodyInit, json = 
     if (res.status === 401) code = 'unauthorized'
     throw new ApiError(res.status, code, message)
   }
+  if (res.status === 204 || res.status === 202) return undefined as T
   return (await res.json()) as T
 }
 
@@ -47,6 +48,7 @@ export const api = {
   post: <T>(path: string, data: unknown) => request<T>('POST', path, JSON.stringify(data)),
   put: <T>(path: string, data: unknown) => request<T>('PUT', path, JSON.stringify(data)),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, form, false),
+  del: (path: string) => request<void>('DELETE', path),
 }
 
 /** Kept for existing callers. */
