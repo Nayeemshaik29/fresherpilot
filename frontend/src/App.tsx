@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { HomePage } from './pages/HomePage'
+import { JobsPage } from './pages/JobsPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -21,7 +22,7 @@ export function AppRoutes() {
         <Route path="signin" element={<SignInPage />} />
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-        <Route path="jobs" element={<PlaceholderPage section="jobs" />} />
+        <Route path="jobs" element={<JobsPage />} />
         <Route path="learn" element={<PlaceholderPage section="learn" />} />
         <Route path="inbox" element={<PlaceholderPage section="inbox" />} />
         <Route path="profile" element={<ProfilePage />} />

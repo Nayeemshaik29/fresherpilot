@@ -1,6 +1,20 @@
 {
-  "nav": { "home": "Home", "jobs": "Jobs", "learn": "Learn", "inbox": "Inbox", "profile": "Profile" },
-  "common": { "loading": "Loading…", "retry": "Try again", "save": "Save", "cancel": "Cancel", "add": "Add", "remove": "Remove", "optional": "optional" },
+  "nav": {
+    "home": "Home",
+    "jobs": "Jobs",
+    "learn": "Learn",
+    "inbox": "Inbox",
+    "profile": "Profile"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "add": "Add",
+    "remove": "Remove",
+    "optional": "optional"
+  },
   "home": {
     "title": "Today",
     "greeting": "Hi! Here's your plan for today.",
@@ -114,9 +128,44 @@
     "rate_limited": "You've used today's free AI limit. Please try again tomorrow.",
     "unauthorized": "Your session ended. Please sign in again."
   },
-  "jobs": { "title": "Jobs", "empty": "Job matches arrive in Phase 2. Upload your resume first." },
-  "learn": { "title": "Learn", "empty": "Roadmaps for DSA, Java, SQL, System Design and AI are coming soon." },
-  "inbox": { "title": "Inbox", "empty": "Connect Gmail to sort recruiter emails and spot scams." },
+  "jobs": {
+    "title": "Jobs",
+    "filters": "Job filters",
+    "filter_all": "For you",
+    "filter_saved": "Saved",
+    "filter_remote": "Remote",
+    "filter_cities": "My cities",
+    "match": "{{score}}% match",
+    "remote": "Remote",
+    "india": "India",
+    "fresherFriendly": "Fresher-friendly",
+    "youHave": "You have",
+    "toLearn": "Skills to learn",
+    "apply": "Apply",
+    "save": "Save job",
+    "unsave": "Remove from saved",
+    "hide": "Hide this job",
+    "details": "Details",
+    "lessDetails": "Less",
+    "noDescription": "No description. Open the job page to read more.",
+    "refresh": "Refresh",
+    "loadMore": "Load more jobs",
+    "matching": "Finding jobs that match your profile… this takes a minute.",
+    "needProfile": "Save your profile first so we can match jobs to your skills.",
+    "signedOut": "Sign in and upload your resume to see jobs picked for you.",
+    "empty_all": "No matching jobs yet. New jobs arrive every morning. Adding more skills to your profile helps.",
+    "empty_saved": "You haven't saved any jobs. Tap the bookmark on a job to save it.",
+    "empty_remote": "No remote jobs match you right now.",
+    "empty_cities": "No jobs in your preferred cities right now. Add more cities in your profile."
+  },
+  "learn": {
+    "title": "Learn",
+    "empty": "Roadmaps for DSA, Java, SQL, System Design and AI are coming soon."
+  },
+  "inbox": {
+    "title": "Inbox",
+    "empty": "Connect Gmail to sort recruiter emails and spot scams."
+  },
   "install": {
     "cta": "Install app",
     "androidBody": "Add FresherPilot to your home screen. It's free and works offline.",

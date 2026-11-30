@@ -113,6 +113,40 @@ export interface ProfileData {
   experience: Experience[]
 }
 
+export type JobStatus = 'NEW' | 'SAVED' | 'HIDDEN'
+export type JobFilter = 'all' | 'saved' | 'remote' | 'cities'
+
+export interface JobCard {
+  id: number
+  title: string
+  company: string
+  location: string | null
+  remote: boolean
+  applyUrl: string
+  source: string
+  sourceLabel: string
+  salary: string | null
+  postedAt: string | null
+  fresherFriendly: boolean
+  score: number
+  matchedSkills: string[]
+  missingSkills: string[]
+  reason: string
+  status: JobStatus
+}
+
+export interface JobFeed {
+  state: 'NO_PROFILE' | 'MATCHING' | 'READY'
+  items: JobCard[]
+  hasMore: boolean
+  matchedAt: string | null
+}
+
+export interface JobDetail {
+  job: JobCard
+  description: string | null
+}
+
 export interface ProfileView {
   profile: ProfileData
   status: Exclude<ProfileStatus, 'NONE'>

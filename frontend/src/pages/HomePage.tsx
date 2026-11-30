@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card, EmptyState } from '@/components/Card'
 import { InstallBanner } from '@/components/InstallBanner'
+import { TopJobs } from '@/components/TopJobs'
 import { Button } from '@/components/ui/button'
 import { api, type Health } from '@/lib/api'
 import { useToken } from '@/lib/auth'
@@ -45,7 +46,7 @@ export function HomePage() {
       )}
 
       <InstallBanner />
-      <Card title={t('home.topJobs')}><EmptyState text={t('home.topJobsEmpty')} /></Card>
+      <TopJobs enabled={Boolean(token) && me.data?.profileStatus === 'CONFIRMED'} />
       <Card title={t('home.emails')}><EmptyState text={t('home.emailsEmpty')} /></Card>
       <Card title={t('home.learning')}><EmptyState text={t('home.learningEmpty')} /></Card>
       <Card title={t('home.skillGap')}><EmptyState text={t('home.skillGapEmpty')} /></Card>
