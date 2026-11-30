@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Checks every resource URL in /content. Run before merging content changes:
 //   node content/check-links.mjs
-// Some big sites block scripts (403) but work in browsers; those hosts are allow-listed.
+// Fails only on links that are really dead (404/410, DNS failure, unreachable). Many sites answer bots or
+// cloud IPs (like CI runners) with 403/429/5xx while working fine in a browser; those are printed as warnings.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(fileURLToPath(import.meta.url))
-const BOT_BLOCKED = ['leetcode.com']
+const DEAD = new Set([404, 410])
 const urls = new Set()
 const collect = (resources = []) => resources.forEach((r) => urls.add(r.url))
 
@@ -18,7 +19,8 @@ for (const f of readdirSync(join(root, 'roadmaps'))) {
 const skills = JSON.parse(readFileSync(join(root, 'skills.json'), 'utf8'))
 Object.entries(skills).forEach(([k, v]) => k.startsWith('_') || collect(v))
 
-let bad = 0
+let dead = 0
+let warned = 0
 await Promise.all(
   [...urls].map(async (url) => {
     try {
@@ -27,16 +29,18 @@ await Promise.all(
         signal: AbortSignal.timeout(20_000),
         headers: { 'User-Agent': 'Mozilla/5.0 (link checker)' },
       })
-      const blocked = res.status === 403 && BOT_BLOCKED.some((h) => new URL(url).hostname.endsWith(h))
-      if (!res.ok && !blocked) {
-        bad++
+      if (DEAD.has(res.status)) {
+        dead++
         console.log(`✗ ${res.status} ${url}`)
+      } else if (!res.ok) {
+        warned++
+        console.log(`! ${res.status} ${url} (blocked or rate-limited; check in a browser)`)
       }
     } catch (e) {
-      bad++
-      console.log(`✗ ERR ${url} (${e.message})`)
+      dead++
+      console.log(`✗ ERR ${url} (${e.cause?.code ?? e.message})`)
     }
   }),
 )
-console.log(`${urls.size - bad}/${urls.size} links OK`)
-process.exit(bad ? 1 : 0)
+console.log(`${urls.size - dead - warned}/${urls.size} links OK, ${warned} warnings, ${dead} dead`)
+process.exit(dead ? 1 : 0)
