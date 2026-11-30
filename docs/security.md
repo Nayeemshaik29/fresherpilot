@@ -32,6 +32,11 @@
 - **Prompt injection via job text**: job descriptions go to the LLM inside `<job id>` blocks with any `<job>`/`</job>` tags stripped, the prompt marks them as untrusted data, and output is accepted only for known job ids, stripped of `<`/`>` and capped at 300 chars.
 - **Per-user data**: every jobs query filters by the JWT's user id; status updates only touch the caller's own `job_matches` rows. Save/hide are audited (`JOB_SAVED`, `JOB_HIDDEN`).
 
+## In place (Phase 3)
+- Learning links come only from curated, link-checked `/content` (never from an LLM), open in a new tab with `rel="noopener noreferrer"`.
+- Roadmap/step ids from the client are validated against the content catalog (404 otherwise); all progress rows are scoped to the JWT user.
+- Skill gaps are computed per user from their own `job_matches`; adding a skill goes through the same normalisation and audit (`SKILL_ADDED`) as profile edits.
+
 ## Planned
 - Phase 6: Bucket4j per-IP/per-user HTTP rate limits, Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
 - Phase 7: Caddy auto-TLS, HTTPS-only.

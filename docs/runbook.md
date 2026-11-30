@@ -33,6 +33,12 @@ To add a company: check `https://boards-api.greenhouse.io/v1/boards/<token>/jobs
 Run ingestion now (local): `JOBS_INGEST_ON_STARTUP=true` and restart the backend. Watch: `docker logs fresherpilot-backend-1 | grep 'Job '`.
 Queue health: `SELECT type, status, count(*) FROM task_queue GROUP BY 1,2;` (FAILED rows keep `last_error`).
 
+## Learning content
+- Edit or add `content/roadmaps/<id>.json` (`id`, `title`, `summary`, `level`, `estHours`, `skills` = canonical names from `SkillCatalog`, `steps[{id, title, description, resources[{title, url, type}]}]`). Free resources only.
+- Extra links for skills without a roadmap: `content/skills.json`.
+- Check links: `node content/check-links.mjs` (also a CI job). Validity rules: `ContentAndStreakTest` (backend) and `learn.test.tsx` (frontend).
+- Changing a step `id` orphans users' progress for that step; add new ids instead of renaming.
+
 ## AI keys (optional)
 - Gemini: https://aistudio.google.com → Get API key → `GEMINI_API_KEY`. Default model alias `gemini-flash-lite-latest` (bigger free daily quota than Flash). Check your project's limits on AI Studio's rate-limit page.
 - Groq (fallback): https://console.groq.com → API keys → `GROQ_API_KEY`.

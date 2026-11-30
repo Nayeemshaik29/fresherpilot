@@ -3,8 +3,8 @@
 Free AI career agent PWA for IT freshers in India. Full spec: `PROMPT.md`. Budget: ₹0/month (free tiers only).
 
 ## Current phase
-**Phase 2 done** (job ingestion from Greenhouse/Lever [+Adzuna/Jooble with keys], embeddings, match scoring, job feed + Home top 5).
-Next: **Phase 3** — skill-gap engine (aggregate `job_matches.missing_skills`), learning hub (`/content`), progress + streaks.
+**Phase 3 done** (skill-gap engine, 11 roadmaps in `/content`, progress + streaks, Learn hub, Home today-task + skill-gap cards, offline fix).
+Next: **Phase 4** — Gmail integration: classify recruiter emails, scam check, draft replies, approve-to-send (no auto-send).
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
@@ -12,6 +12,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - LLM: plain `RestClient` (not Spring AI) behind `llm.LlmClient`: Gemini → Groq fallback. Always call via `LlmGateway` (cache + daily budget + audit). Embeddings: `llm.EmbeddingClient` (768-dim, optional).
 - Background work: `queue.TaskQueue` (Postgres, SKIP LOCKED) + `TaskHandler` beans; types in `jobs.JobTasks`. Scheduling + ShedLock off in tests (`app.scheduling.enabled=false`); tests call `TaskWorker.drain()`.
 - Jobs: `jobs.sources.JobSources` (one class per source), `JobIngestionService`, `JobClassifier`, `MatchScorer` (pure), `MatchService`, `JobController`.
+- Learn: `/content` JSON → backend `learn.ContentCatalog` (bundled in jar; Docker context = repo root) + frontend `lib/content.ts` (`import.meta.glob`). `SkillGapService` (SQL, no LLM), `LearnService` (progress, IST streaks).
 - DB: Postgres 17 + pgvector (`pgvector/pgvector:pg17`, same image in Testcontainers). Neon in prod.
 - frontend/: React 19 + Vite 8 + TS 7 + Tailwind v4 + shadcn/ui (radix-nova, in `src/components/ui`, sizes raised to 48px) + vite-plugin-pwa + TanStack Query + react-router 7 + react-i18next. `@/` = `src/`.
 - Hosting: frontend → Cloudflare Pages; backend → Oracle Always Free VM (Docker + Caddy).
@@ -21,6 +22,8 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Ports 5432/5433/8080 are often busy on this machine → `DB_HOST_PORT=5440 BACKEND_HOST_PORT=8090`; preview `fresherpilot-web` (port 5174) proxies to 8090.
 - Backend test: `cd backend && ./mvnw verify` (Testcontainers, needs Docker).
 - Frontend: `npm run dev` · `npm test` (vitest, src only) · `npm run e2e` (Playwright, Pixel 7 + iPhone 14, API mocked) · `npm run build` · `npx oxlint`
+- Content links: `node content/check-links.mjs`. Never rename a roadmap step id (orphans progress).
+- PWA: never add `webmanifest` to workbox `globPatterns` (duplicate precache entry breaks the SW). `e2e/offline.spec.ts` guards it.
 - Add shadcn component: `npx shadcn@latest add <name> -y </dev/null` then bump sizes to h-12 / text-base.
 
 ## Conventions

@@ -23,7 +23,10 @@
 - **Matching**: `MatchScorer` weights skills, semantic similarity, target role, location and fresher-fit; freshers never see 3+ years / senior roles; generic skills (DSA, Git…) can't create a match alone. Top 200 per user stored in `job_matches` (`missing_skills` feeds Phase 3). One batched LLM call writes reasons for the top 5.
 - **Task queue**: `task_queue` table, `FOR UPDATE SKIP LOCKED`, exponential backoff, dedupe keys, stuck-task recovery. `TaskQueue` interface so Kafka can replace it.
 - **PWA, not native**: no store fees. Code stays Capacitor-ready (no browser-only API without a fallback).
-- **Content in Git** (`/content`): roadmaps are JSON, served statically, cached offline by the service worker.
+- **Content in Git** (`/content`): 11 roadmaps + per-skill resources as JSON, one source for both apps. The backend jar bundles it (Maven resource, so the Docker build context is the repo root); the PWA imports it via `import.meta.glob` as lazy chunks that the service worker precaches (offline). `content/check-links.mjs` checks every link in CI.
+- **Skill-gap engine**: SQL over `job_matches ⨝ jobs.skills` minus the profile's skills → "75% of your matched jobs want Docker". Each gap links to a roadmap (via the roadmap's `skills`) or curated resources, else a YouTube beginner search. No LLM: free, instant, and no invented links. "I know this" adds the skill and re-runs matching.
+- **Progress & streaks**: `learning_plans`, `learning_progress`, `learning_activity` (one row per IST day with a completed step). Today's task = next unfinished step of the most recently active roadmap.
+- **PWA service worker**: Workbox `generateSW` with the runtime inlined, so precache errors fail loudly. An e2e test goes offline and opens a roadmap.
 
 ## Phase status
 | Phase | Scope | Status |
@@ -31,5 +34,6 @@
 | 0 | Scaffold, health endpoint, PWA shell, compose, CI | Done |
 | 1 | Google login, resume upload + AI parse, profile edit | Done |
 | 2 | Job ingestion, embeddings, match scoring, job feed | Done |
-| 3 | Skill-gap engine, learning hub, progress/streaks | Next |
-| 4–9 | See `PROMPT.md` | Planned |
+| 3 | Skill-gap engine, learning hub, progress/streaks | Done |
+| 4 | Gmail: classify, scam check, draft replies, approve-to-send | Next |
+| 5–9 | See `PROMPT.md` | Planned |
