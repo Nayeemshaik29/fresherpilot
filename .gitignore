@@ -6,3 +6,9 @@
 .vscode/
 *.log
 node_modules/
+
+# VM deploy secrets (live only on the server)
+infra/deploy/*.env
+infra/deploy/backup.key
+infra/deploy/rclone.conf
+infra/deploy/backups/

@@ -1,0 +1,56 @@
+# Caddy: automatic HTTPS (Let's Encrypt) for the API hosts, reverse proxy to the backends.
+# Security headers come from the backend (Spring Security); Caddy adds transport-level hardening.
+{
+	email {$ACME_EMAIL}
+	admin off
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+(api) {
+	encode zstd gzip
+	request_body {
+		max_size 3MB
+	}
+	header {
+		-Server
+		-X-Powered-By
+	}
+	# Only the API and the Google sign-in dance are exposed; actuator stays internal (metrics scraped on :8081).
+	@notapi not path /api/* /oauth2/* /login/oauth2/*
+	respond @notapi 404
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$API_DOMAIN} {
+	import api
+	reverse_proxy {
+		# Re-resolve the container every second and retry for up to 30 s, so a deploy restart
+		# makes requests wait instead of failing (a vanished container's name doesn't resolve).
+		dynamic a backend-prod 8080 {
+			refresh 1s
+		}
+		lb_try_duration 30s
+		lb_try_interval 500ms
+		header_up X-Forwarded-Proto https
+	}
+}
+
+{$STAGING_API_DOMAIN} {
+	import api
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy {
+		# Re-resolve the container every second and retry for up to 30 s, so a deploy restart
+		# makes requests wait instead of failing (a vanished container's name doesn't resolve).
+		dynamic a backend-staging 8080 {
+			refresh 1s
+		}
+		lb_try_duration 30s
+		lb_try_interval 500ms
+		header_up X-Forwarded-Proto https
+	}
+}

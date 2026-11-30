@@ -1,0 +1,95 @@
+# Production VM stack (Oracle Always Free, ARM): Caddy (HTTPS) → prod + staging backends → one Postgres+pgvector
+# with separate databases and users. Lives in /opt/fresherpilot on the VM; secrets in prod.env / staging.env / .env.
+#   docker compose up -d                       # everything
+#   docker compose --profile monitoring up -d  # + Grafana Alloy (metrics + logs to Grafana Cloud)
+name: fresherpilot-vm   # distinct from the dev stack (infra/docker-compose.yml) so volumes never mix
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
+      STAGING_API_DOMAIN: ${STAGING_API_DOMAIN:?set STAGING_API_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend-prod, backend-staging]
+    mem_limit: 128m
+
+  backend-prod:
+    image: ghcr.io/nayeemshaik29/fresherpilot-backend:${PROD_TAG:?set PROD_TAG in .env}
+    restart: unless-stopped
+    env_file: prod.env
+    environment:
+      APP_ENV: production
+      DB_URL: jdbc:postgresql://postgres:5432/fresherpilot_prod
+      DB_USERNAME: fp_prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1g
+    # Not published: only Caddy (and Alloy on 8081) can reach it.
+    expose: ["8080", "8081"]
+
+  backend-staging:
+    image: ghcr.io/nayeemshaik29/fresherpilot-backend:${STAGING_TAG:?set STAGING_TAG in .env}
+    restart: unless-stopped
+    env_file: staging.env
+    environment:
+      APP_ENV: staging
+      DB_URL: jdbc:postgresql://postgres:5432/fresherpilot_staging
+      DB_USERNAME: fp_staging
+      # The queue worker must run (parsing, matching, Gmail sync), but staging needn't spend free
+      # job-board / LLM quota daily: ingest weekly (Sunday 05:30 IST).
+      JOBS_INGEST_CRON: "0 30 5 * * SUN"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 768m
+    expose: ["8080", "8081"]
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
+      FP_PROD_PASSWORD: ${FP_PROD_DB_PASSWORD:?set in .env}
+      FP_STAGING_PASSWORD: ${FP_STAGING_DB_PASSWORD:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ./backups:/backups
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=60", "-c", "log_min_duration_statement=1000"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1g
+    # Never published to the internet.
+
+  alloy:
+    profiles: ["monitoring"]
+    image: grafana/alloy:v1.22.0
+    restart: unless-stopped
+    env_file: monitoring.env
+    command: ["run", "--server.http.listen-addr=127.0.0.1:12345", "--storage.path=/var/lib/alloy", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy
+    mem_limit: 256m
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  alloy_data:

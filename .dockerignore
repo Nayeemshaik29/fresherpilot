@@ -5,3 +5,5 @@
 !backend/pom.xml
 !backend/src
 !content
+# Prebuilt jar for infra/backend.runtime.Dockerfile (CI builds and tests it first).
+!backend/target/app.jar
