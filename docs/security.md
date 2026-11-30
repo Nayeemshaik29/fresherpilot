@@ -37,6 +37,14 @@
 - Roadmap/step ids from the client are validated against the content catalog (404 otherwise); all progress rows are scoped to the JWT user.
 - Skill gaps are computed per user from their own `job_matches`; adding a skill goes through the same normalisation and audit (`SKILL_ADDED`) as profile edits.
 
+## In place (Phase 4)
+- **Gmail OAuth**: authorization-code flow with PKCE (S256), 32-byte random one-time `state` bound to the signed-in user (10-minute expiry, deleted on use), `prompt=consent` + `access_type=offline`. Only `gmail.readonly` and `gmail.compose` are requested; if the user unticks either, the grant is revoked and nothing is stored. `include_granted_scopes` keeps sign-in scopes separate from Gmail.
+- **Token storage**: refresh token AES-256-GCM encrypted (`v1:` + random 12-byte IV + ciphertext/tag), key only in `TOKEN_ENCRYPTION_KEY`. Access tokens are never stored. Disconnect revokes at Google and hard-deletes the token, emails and seen ids. Revoked access (`invalid_grant`) auto-cleans.
+- **Data minimisation**: only job-related mail (rule filter) is stored, body capped at 4,000 chars of plain text, deleted after 60 days. Non-job mail is never stored or sent to an LLM.
+- **Prompt injection via email**: emails go to the LLM inside `<email id>` blocks (delimiters stripped from content), output limited to a fixed category enum for known ids; the LLM can't mark or unmark SCAM (rules only) and can't send anything.
+- **Approve-to-send**: the only send path is `POST /api/inbox/{id}/send` with the user's own edited text after a second confirm tap in the UI. Replies to SCAM/HIGH risk are refused server-side; MEDIUM risk requires `acknowledgeRisk`. Reply goes to Reply-To only when it shares the sender's registrable domain. Header values are stripped of CR/LF and non-ASCII subjects are RFC 2047 encoded. Every send is audited (`EMAIL_SENT`, recipient domain only).
+- **Scam help**: high/medium warnings link to the Government of India cybercrime portal (cybercrime.gov.in) and helpline 1930.
+
 ## Planned
 - Phase 6: Bucket4j per-IP/per-user HTTP rate limits, Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
 - Phase 7: Caddy auto-TLS, HTTPS-only.

@@ -19,6 +19,14 @@
      - `https://<backend-domain>/login/oauth2/code/google` (Phase 7)
 4. Put the client ID/secret in `.env` as `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and set a real `JWT_SECRET` (`openssl rand -base64 32`). Restart the backend; `GET /api/auth/providers` should show `"google": true`.
 
+## Gmail setup (one time, same Google Cloud project)
+1. **APIs & Services → Library → Gmail API → Enable.**
+2. OAuth consent screen → **Data access / Scopes** → add `.../auth/gmail.readonly` and `.../auth/gmail.compose`. Keep publishing status **Testing** and add each tester's Gmail address as a test user (max 100). These are restricted scopes: public launch needs Google verification + a security assessment (see `docs/security.md`).
+3. On the existing OAuth client, add the redirect URI `http://localhost:5173/api/gmail/oauth/callback` (and the production one later); put it in `GMAIL_REDIRECT_URI`.
+4. `TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)` in `.env`. Losing or changing this key makes stored Gmail tokens unreadable (users just reconnect).
+5. Restart; Inbox → **Connect Gmail**. `GET /api/gmail/status` shows `"available": true`.
+- In Testing mode Google expires refresh tokens after 7 days; the sync then detects `invalid_grant`, deletes the token and the user reconnects.
+
 ## Job sources
 | Source | Key | Default | Notes |
 |---|---|---|---|

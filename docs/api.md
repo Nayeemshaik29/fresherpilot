@@ -12,6 +12,7 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 | POST | `/api/auth/dev-login` | `{email, name}` → `{token}`. **404 unless `APP_AUTH_DEV_LOGIN=true`** (local/e2e only) |
 | GET | `/oauth2/authorization/google` | Starts Google sign-in (browser navigation, not fetch) |
 | GET | `/login/oauth2/code/google` | Google redirect URI. On success redirects to `FRONTEND_URL/auth/callback#token=<JWT>` |
+| GET | `/api/gmail/oauth/callback` | Google redirect for Gmail connect. Only a valid one-time `state` (from `/api/gmail/connect`, 10 min) is accepted; redirects to `FRONTEND_URL/inbox?gmail=connected\|denied\|missing_scopes\|expired\|error` |
 | GET | `/actuator/health/liveness`, `/readiness` | Container probes |
 
 ## Authenticated
@@ -29,6 +30,16 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 | GET | `/api/skills/gaps` | `{state: NO_MATCHES\|NOT_ENOUGH_DATA\|READY, matchedJobs, gaps: [{skill, jobs, percent, learn: {roadmapId, resources[]}}], strengths: [{skill, jobs, percent}]}` |
 | GET | `/api/learn/progress` | `{streak: {current, longest, activeToday}, roadmaps: [{roadmapId, startedAt, completedSteps[], totalSteps, done}], today: {roadmapId, stepId} \| null}` |
 | POST | `/api/learn/roadmaps/{roadmapId}/start` | → progress (404 for unknown roadmap) |
+| GET | `/api/gmail/status` | `{available, connected, email, lastSyncAt, syncing}` |
+| POST | `/api/gmail/connect` | `{url}` → open it (same tab) for Google consent (PKCE, gmail.readonly + gmail.compose) |
+| DELETE | `/api/gmail` | Revoke Google access, delete token and all stored emails (204) |
+| POST | `/api/inbox/sync` | 202; queues a sync (also runs 07:00 and 19:00 IST) |
+| GET | `/api/inbox?filter=needs_reply\|all\|scams` | `EmailCard[]` |
+| GET | `/api/inbox/{id}` | `{email: EmailCard, body, replyTo}` |
+| POST | `/api/inbox/{id}/draft` | `{to, subject, body, draftedBy: ai\|template}`. Nothing is sent. 400 `scam_blocked` for likely scams |
+| POST | `/api/inbox/{id}/send` | `{subject, body, acknowledgeRisk?}` → 204. The only send path; 400 `scam_blocked` / `risk_ack_required` |
+| PUT | `/api/inbox/{id}/status` | `{status: NEW\|DONE}` |
+| POST | `/api/inbox/check` | `{from?, replyTo?, subject?, body}` → `{scam: {risk, score, reasons[]}, category, summary}`. Paste-check, nothing stored |
 | PUT | `/api/learn/roadmaps/{roadmapId}/steps/{stepId}` | `{done: true\|false}` → progress. Completing a step counts toward today's streak (IST) |
 
 `JobCard = {id, title, company, location, remote, applyUrl, source, sourceLabel, salary, postedAt, fresherFriendly, score (0-100), matchedSkills[], missingSkills[], reason, status}`
@@ -38,6 +49,8 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 `ProfileData = {fullName, headline, experienceLevel: FRESHER|INTERN|EXPERIENCED, skills[], targetRoles[], preferredCities[], projects[{name, description, techStack[], url}], education[{degree, field, institution, startYear, endYear, score}], experience[{title, company, duration, summary}]}`
 
 Limits: skills ≤60, roles/cities ≤10, projects ≤15, education ≤8, experience ≤10; URLs must be http(s).
+
+`EmailCard = {id, fromName, fromEmail, subject, receivedAt, category: INTERVIEW|ASSESSMENT|OFFER|REJECTION|APPLICATION_UPDATE|RECRUITER_OUTREACH|SPAM|SCAM, company, role, summary, needsReply, deadline, scamRisk: NONE|LOW|MEDIUM|HIGH, scamReasons[], status: NEW|REPLIED|DONE}`
 
 Learning content itself is static JSON in `/content`, bundled into the PWA (no API).
 
@@ -50,4 +63,6 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | `validation_failed` | bad request body |
 | `bad_filter` | unknown job feed filter or page size > 50 |
 | `profile_required` | adding a skill before the profile is saved |
+| `bad_request` | body missing or not valid JSON |
+| `scam_blocked`, `risk_ack_required`, `gmail_not_connected`, `gmail_unavailable`, `no_recipient` | inbox replies / Gmail |
 | `unauthorized` (401) | missing/expired/invalid token |

@@ -43,6 +43,8 @@ services:
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
       JOOBLE_API_KEY: ${JOOBLE_API_KEY:-}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      GMAIL_REDIRECT_URI: ${GMAIL_REDIRECT_URI:-http://localhost:5173/api/gmail/oauth/callback}
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8080}:8080"
     depends_on:

@@ -26,6 +26,7 @@
 - **Content in Git** (`/content`): 11 roadmaps + per-skill resources as JSON, one source for both apps. The backend jar bundles it (Maven resource, so the Docker build context is the repo root); the PWA imports it via `import.meta.glob` as lazy chunks that the service worker precaches (offline). `content/check-links.mjs` checks every link in CI.
 - **Skill-gap engine**: SQL over `job_matches ⨝ jobs.skills` minus the profile's skills → "75% of your matched jobs want Docker". Each gap links to a roadmap (via the roadmap's `skills`) or curated resources, else a YouTube beginner search. No LLM: free, instant, and no invented links. "I know this" adds the skill and re-runs matching.
 - **Progress & streaks**: `learning_plans`, `learning_progress`, `learning_activity` (one row per IST day with a completed step). Today's task = next unfinished step of the most recently active roadmap.
+- **Gmail assistant**: separate OAuth code flow (PKCE + one-time state) with only `gmail.readonly` + `gmail.compose`, offline refresh token encrypted with AES-256-GCM (`TokenCipher`). `GMAIL_SYNC` task (on connect, on demand, twice daily) lists the last 14 days (max 30, skips promotions/social), rule-filters job mail (personal mail is never stored or sent to an LLM), runs the rule-based `ScamDetector` (fees, messaging apps, free-mail HR, Reply-To mismatch, SPF/DKIM/DMARC fail, RDAP domain age < 180 days), then classifies in batches of 10 per LLM call with a keyword fallback. The LLM may never label SCAM; only rules can. Drafts: LLM or template; sending is a separate explicit endpoint, blocked for high risk, acknowledgement for medium, threaded MIME with header-injection-safe values. Stored mail is deleted after 60 days or on disconnect.
 - **PWA service worker**: Workbox `generateSW` with the runtime inlined, so precache errors fail loudly. An e2e test goes offline and opens a roadmap.
 
 ## Phase status
@@ -35,5 +36,6 @@
 | 1 | Google login, resume upload + AI parse, profile edit | Done |
 | 2 | Job ingestion, embeddings, match scoring, job feed | Done |
 | 3 | Skill-gap engine, learning hub, progress/streaks | Done |
-| 4 | Gmail: classify, scam check, draft replies, approve-to-send | Next |
-| 5–9 | See `PROMPT.md` | Planned |
+| 4 | Gmail: classify, scam check, draft replies, approve-to-send | Done |
+| 5 | Application tracker + daily digest (Web Push + email) | Next |
+| 6–9 | See `PROMPT.md` | Planned |
