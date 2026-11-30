@@ -51,8 +51,26 @@
 - **Email digests** are opt-in (explicit checkbox, audited `DIGEST_EMAIL_OPT_IN`), carry RFC 8058 one-click unsubscribe headers, and the unsubscribe link is an HMAC-SHA256 signature (key derived from `JWT_SECRET`, compared in constant time). The VAPID `sub` is a project URL, never a user's address.
 - **Tracker**: all queries scoped to the JWT user; apply URLs must be http(s); stage moves are audited (`TRACKER_*`) with a per-card timeline.
 
+## In place (Phase 6)
+- **Rate limits** (Bucket4j token buckets, `Retry-After` on 429): 120 req/min per IP (240 when signed in), 300 req/min per user, and per-endpoint caps: dev-login 10/min/IP, OAuth callback + unsubscribe 30/min/IP, resume upload 10/h, paste-check 30/h, drafts 30/h, sends 20/h, sync/refresh 20/h, Gmail connect 10/h, push test 10/h, data export 5/h.
+- **Body cap**: JSON bodies over 256 KB → 413 before parsing (multipart keeps its 2 MB limit).
+- **Token revocation**: every JWT is checked against the account (30 s cache, evicted on change): deleted accounts and tokens issued before "sign out everywhere" get 401.
+- **API headers**: CSP `default-src 'none'`, HSTS (1 year, subdomains), X-Frame-Options DENY, nosniff, Referrer-Policy no-referrer, Permissions-Policy, Cross-Origin-Resource-Policy same-origin.
+- **PWA headers** (`frontend/public/_headers`): CSP `connect-src` is `'self'` plus the exact API origin, set at build time from `VITE_API_BASE_URL`; images only from self/data/Google profile photos; `object-src 'none'`; COOP same-origin; Cloudflare's default `Access-Control-Allow-Origin: *` removed.
+- **DPDP**: versioned privacy notice + 18+ confirmation required (server-enforced) before any processing; public notice at `/privacy`; export, sign-out-everywhere and hard delete in Profile → Your data.
+- **AI and personal data**: resumes and emails go to an LLM only if `AI_PERSONAL_DATA_ALLOWED=true`. The Gemini API terms state that unpaid-tier prompts/responses are used to improve Google products and may be read by human reviewers; paid (billing-enabled) use is not. Gmail data must not be used that way under Google's Limited Use policy. Default is off: on-server rules and templates.
+- **CI gates** (`.github/workflows/security.yml`): Gitleaks (full history), CodeQL (Java + TS), Trivy (Maven + npm deps and the backend image; fails on fixable HIGH/CRITICAL), OWASP Dependency-Check (CVSS ≥ 7; runs when `NVD_API_KEY` is set, SARIF uploaded to code scanning), OWASP ZAP baseline against the running stack (backend in Docker + PWA served by Cloudflare's Pages emulator so real `_headers` are scanned; fails on FAIL rules or if a target is unreachable). `npm audit --audit-level=high` in CI. Dependabot weekly.
+
+## Accepted risks (reviewed 2026-12-01)
+| Item | Why accepted |
+|---|---|
+| CSP `style-src 'unsafe-inline'` | React `style` attributes (safe-area padding). Scripts are `'self'` only, so XSS can't run injected script. |
+| 4 moderate npm advisories in `workbox-build` → `glob`/`minimatch` | Build-time tooling only, never shipped; the suggested fix is a downgrade to an older major. Revisit on the next vite-plugin-pwa release. |
+| No COEP / cross-origin isolation | Not needed (no SharedArrayBuffer); `require-corp` would break Google profile photos. |
+| In-memory rate limits | Single backend instance. Move to bucket4j-postgresql before running more than one. |
+| CodeQL `java/spring-disabled-csrf-protection` on the API chain | Dismissed as false positive: bearer-only, stateless API (see SecurityConfig). |
+
 ## Planned
-- Phase 6: Bucket4j per-IP/per-user HTTP rate limits, Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
 - Phase 7: Caddy auto-TLS, HTTPS-only.
 
 ## Gmail OAuth verification path

@@ -3,8 +3,8 @@
 Free AI career agent PWA for IT freshers in India. Full spec: `PROMPT.md`. Budget: ₹0/month (free tiers only).
 
 ## Current phase
-**Phase 5 done** (Kanban tracker synced with saved jobs + recruiter emails; daily digest via Web Push [JDK RFC 8291/VAPID] and opt-in Brevo/Resend email).
-Next: **Phase 6** — security hardening + full CI security gates (Trivy, Dependency-Check, ZAP baseline) + DPDP pages (consent, privacy policy, export my data, delete my account).
+**Phase 6 done** (rate limits, body cap, token revocation, API headers, CORP; DPDP consent gate + /privacy + export + hard delete; AI personal-data gate; Trivy, Dependency-Check, ZAP baseline, npm audit in CI).
+Next: **Phase 7** — deploy backend to Oracle Always Free VM (Docker + Caddy auto-TLS), staging + prod, UptimeRobot, Grafana Cloud, Sentry, runbook; point ZAP at staging.
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
@@ -38,6 +38,9 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - UI copy in `frontend/src/i18n/en.json`. 16px+ inputs, ≥48px tap targets, safe-area vars in `index.css`.
 - LLM input from resumes/emails/jobs is data inside delimiters, never instructions; validate output. No auto-send: only `POST /api/inbox/{id}/send` sends.
 - Request records: optional booleans must be `Boolean` (Jackson 3 rejects null → primitive).
+- Every `/api` call needs privacy consent (server-enforced, `RateLimitFilter`); tests sign in with dev-login `"acceptPrivacy":true`.
+- Personal content (resume/email text) → LLM only via `LlmGateway.availableForPersonalData()` (`AI_PERSONAL_DATA_ALLOWED`).
+- Rate limits: add per-endpoint rules in `RateLimitFilter.RULES` for anything expensive or abusable.
 - One small commit per feature. Report file names + 1-line purpose, not whole files.
 
 ## CI (.github/workflows)

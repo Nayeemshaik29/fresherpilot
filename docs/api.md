@@ -19,7 +19,11 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 ## Authenticated
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/me` | `{id, email, name, avatarUrl, aiConsent, profileStatus: NONE\|DRAFT\|CONFIRMED}` |
+| GET | `/api/me` | `{id, email, name, avatarUrl, aiConsent, profileStatus: NONE\|DRAFT\|CONFIRMED, consentRequired, privacyVersion}` |
+| POST | `/api/me/consent` | `{version, adult: true}` → 204. Until this is done every other `/api` call returns 403 `privacy_consent_required` |
+| GET | `/api/me/export` | JSON download of all stored data (no tokens/keys). 5/hour |
+| POST | `/api/me/sign-out-everywhere` | 204; every token issued before now stops working |
+| DELETE | `/api/me` | `{confirm: "DELETE"}` → 204. Revokes Gmail at Google, hard-deletes everything |
 | POST | `/api/profile/resume?consent=true` | multipart `file` (PDF ≤2 MB). Parses the resume → `ProfileView` with `status: DRAFT` |
 | GET | `/api/profile` | `ProfileView` (404 `not_found` before first upload) |
 | PUT | `/api/profile` | `ProfileData` (validated + normalised) → `ProfileView` with `status: CONFIRMED` |
@@ -77,4 +81,8 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | `profile_required` | adding a skill before the profile is saved |
 | `bad_request` | body missing or not valid JSON |
 | `scam_blocked`, `risk_ack_required`, `gmail_not_connected`, `gmail_unavailable`, `no_recipient` | inbox replies / Gmail |
+| `privacy_consent_required` (403) | privacy notice not accepted (or a new version exists) |
+| `privacy_version_mismatch`, `age_required`, `confirm_required` | consent / account deletion |
+| `rate_limited` (429) | per-IP / per-user / per-endpoint limit hit; `Retry-After` header says when to retry |
+| `payload_too_large` (413) | JSON body over 256 KB |
 | `unauthorized` (401) | missing/expired/invalid token |

@@ -48,6 +48,24 @@ To add a company: check `https://boards-api.greenhouse.io/v1/boards/<token>/jobs
 Run ingestion now (local): `JOBS_INGEST_ON_STARTUP=true` and restart the backend. Watch: `docker logs fresherpilot-backend-1 | grep 'Job '`.
 Queue health: `SELECT type, status, count(*) FROM task_queue GROUP BY 1,2;` (FAILED rows keep `last_error`).
 
+## Security gates
+| Gate | Where | Local run |
+|---|---|---|
+| Gitleaks | security.yml | `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --redact` |
+| Trivy deps | security.yml | `docker run --rm -v "$PWD:/src:ro" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:0.76.1 fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --offline-scan /src` (mount ~/.m2: Maven Central rate-limits scanners) |
+| Trivy image | security.yml | `docker build -f infra/backend.Dockerfile -t fp:scan . && docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.1 image --severity HIGH,CRITICAL --ignore-unfixed fp:scan` |
+| Dependency-Check | security.yml (needs `NVD_API_KEY` secret; free at nvd.nist.gov/developers/request-an-api-key) | `cd backend && ./mvnw -Pdependency-check -DskipTests -DnvdApiKey=... verify` |
+| ZAP baseline | security.yml | Start the stack, `npx wrangler@4 pages dev frontend/dist --port 8788`, then `zap-baseline.py -t <url> -c rules.tsv -I` in `zaproxy/zap-stable:2.17.1` with a **fresh** temp work dir (Docker Desktop on macOS can serve a stale copy of a re-written mounted file). Rules + reasons: `.zap/rules.tsv` |
+| npm audit | ci.yml | `cd frontend && npm audit --audit-level=high` |
+
+False positives: Dependency-Check → `backend/dependency-check-suppressions.xml` (with `<notes>`); Gitleaks → `.gitleaksignore` (fingerprint + reason comment); ZAP → `.zap/rules.tsv` (reason in the third column).
+
+## Privacy operations (DPDP)
+- **Changing the privacy notice**: edit `frontend/src/lib/privacyNotice.ts`; for material changes bump the date in both `PRIVACY_VERSION` (frontend) and `UserGate.PRIVACY_VERSION` (backend). Every user then sees the consent screen again.
+- **Grievance contact**: set `VITE_PRIVACY_CONTACT` in the Cloudflare Pages build env before public launch.
+- **User asks for deletion by email**: they can do it in Profile → Your data. If they can't sign in, verify ownership of the email, then `DELETE FROM users WHERE email = ?` (cascades) and revoke any Gmail grant from the Google Cloud console.
+- **Turning on AI for resumes/emails**: only after enabling billing on the Gemini project (paid-tier data terms) set `AI_PERSONAL_DATA_ALLOWED=true`, and update the privacy notice if providers change.
+
 ## Learning content
 - Edit or add `content/roadmaps/<id>.json` (`id`, `title`, `summary`, `level`, `estHours`, `skills` = canonical names from `SkillCatalog`, `steps[{id, title, description, resources[{title, url, type}]}]`). Free resources only.
 - Extra links for skills without a roadmap: `content/skills.json`.
