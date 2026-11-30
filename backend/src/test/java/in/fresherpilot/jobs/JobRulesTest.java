@@ -70,6 +70,18 @@ class JobRulesTest {
 	}
 
 	@Test
+	void genericSkillsAloneDoNotMakeAMatchAndSingleSkillJobsAreCapped() {
+		ProfileData withDsa = new ProfileData("R", null, "FRESHER", List.of("Java", "Data Structures & Algorithms", "Git"),
+				List.of(), List.of("Bengaluru"), List.of(), List.of(), List.of());
+		assertThat(MatchScorer.score(withDsa, new Candidate(7, "Finance Content Creator", "Bengaluru", false,
+				List.of("Data Structures & Algorithms", "Git"), true, null, null))).isEmpty();
+		Match single = MatchScorer.score(withDsa, new Candidate(8, "Intern", "Bengaluru", false, List.of("Java"), true, null, null)).orElseThrow();
+		Match rich = MatchScorer.score(withDsa, new Candidate(9, "Intern", "Bengaluru", false,
+				List.of("Java", "Data Structures & Algorithms", "Git"), true, null, null)).orElseThrow();
+		assertThat(rich.score()).isGreaterThan(single.score());
+	}
+
+	@Test
 	void semanticSimilarityRaisesScoreWhenAvailable() {
 		Candidate base = new Candidate(6, "Backend Developer", "Remote", true, List.of("Java", "Kafka"), true, null, null);
 		double withoutVector = MatchScorer.score(FRESHER, base).map(Match::score).orElseThrow();

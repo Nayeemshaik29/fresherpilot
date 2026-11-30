@@ -96,11 +96,12 @@ public class JobSources {
 					JsonNode res = http.get().uri("/boards/{board}/jobs?content=true", board.strip()).retrieve().body(JsonNode.class);
 					for (JsonNode j : res == null ? List.<JsonNode>of() : res.path("jobs")) {
 						String location = j.path("location").path("name").asString("");
-						String company = j.path("company_name").asString(board);
+						String company = j.path("company_name").asString(board).replaceAll("(?i)\\s+(job board|careers?)$", "").strip();
 						out.add(new RawJob(board + ":" + j.path("id").asString(), j.path("title").asString(""), company,
 								location, location.toLowerCase().contains("remote"), location,
 								j.path("absolute_url").asString(""), j.path("content").asString(""), null,
-								parseInstant(j.path("first_published").asString(j.path("updated_at").asString(null)))));
+								// updated_at: long-running openings keep an old first_published date.
+								parseInstant(j.path("updated_at").asString(j.path("first_published").asString(null)))));
 					}
 				}
 				catch (RuntimeException e) {

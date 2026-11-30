@@ -103,7 +103,7 @@ public final class SkillCatalog {
 		add("GitHub", "github");
 		add("Postman", "postman");
 		add("Jira", "jira");
-		add("Data Structures & Algorithms", "data structures", "dsa", "algorithms", "data structures and algorithms");
+		add("Data Structures & Algorithms", "data structures", "dsa", "data structures and algorithms");
 		add("OOP", "oop", "oops", "object oriented programming", "object-oriented programming");
 		add("System Design", "system design", "low level design", "high level design", "lld", "hld");
 		add("DBMS", "dbms");

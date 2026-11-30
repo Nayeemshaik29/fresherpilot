@@ -25,6 +25,10 @@ final class MatchScorer {
 	private static final Set<String> ROLE_STOPWORDS = Set.of("developer", "engineer", "software", "junior", "senior",
 			"intern", "fresher", "trainee", "associate", "the", "and", "for");
 
+	/** Common to almost every tech job: they help the score but can't create a match alone. */
+	static final Set<String> GENERIC = Set.of("data structures & algorithms", "oop", "agile", "git", "github", "excel",
+			"jira", "postman", "linux", "dbms", "operating systems", "computer networks", "system design", "ci/cd");
+
 	private MatchScorer() {
 	}
 
@@ -54,7 +58,10 @@ final class MatchScorer {
 				missing.add(s);
 			}
 		}
-		double skillScore = job.skills().isEmpty() ? 0.3 : Math.min(1.0, matched.size() / (double) Math.min(job.skills().size(), 6));
+		// Denominator is at least 3, so a job listing one or two skills can't hit full marks on a single overlap.
+		double skillScore = job.skills().isEmpty() ? 0.3
+				: Math.min(1.0, matched.size() / (double) Math.max(3, Math.min(job.skills().size(), 6)));
+		boolean coreOverlap = matched.stream().anyMatch(s -> !GENERIC.contains(s.toLowerCase(Locale.ROOT)));
 
 		String title = job.title().toLowerCase(Locale.ROOT);
 		String roleHit = profile.targetRoles().stream()
@@ -76,13 +83,13 @@ final class MatchScorer {
 		if (sim != null) {
 			double semantic = Math.max(0, Math.min(1, (sim - 0.5) / 0.4));
 			score = 0.35 * skillScore + 0.25 * semantic + 0.15 * roleScore + 0.10 * locScore + 0.15 * fresherScore;
-			if (matched.isEmpty() && semantic < 0.4) {
+			if (!coreOverlap && roleHit == null && semantic < 0.6) {
 				return Optional.empty();
 			}
 		}
 		else {
 			score = 0.50 * skillScore + 0.20 * roleScore + 0.12 * locScore + 0.18 * fresherScore;
-			if (matched.isEmpty() && roleHit == null) {
+			if (!coreOverlap && roleHit == null) {
 				return Optional.empty();
 			}
 		}
