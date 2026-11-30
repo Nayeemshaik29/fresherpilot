@@ -41,8 +41,8 @@ class SecurityConfig {
 		}
 		http.authorizeHttpRequests(a -> a.anyRequest().permitAll())
 			.oauth2Login(o -> o.successHandler(successHandler)
-				.failureHandler((req, res, ex) -> res.sendRedirect(props.frontendUrl() + "/signin?error=google_failed")))
-			.csrf(c -> c.disable());
+				.failureHandler((req, res, ex) -> res.sendRedirect(props.frontendUrl() + "/signin?error=google_failed")));
+		// CSRF stays ON here: this chain uses a session for the OAuth round-trip (only GETs, so nothing to send a token for).
 		return http.build();
 	}
 
@@ -50,7 +50,9 @@ class SecurityConfig {
 	@Order(2)
 	SecurityFilterChain apiChain(HttpSecurity http, JwtService jwt) throws Exception {
 		http.cors(Customizer.withDefaults())
-			// Bearer tokens only, no cookies → CSRF does not apply.
+			// CSRF off by design: this chain is STATELESS and authenticates only via the Authorization: Bearer header,
+			// which browsers never attach automatically. No cookie or session authenticates any /api request, so a
+			// cross-site request carries no credentials. (CodeQL java/spring-disabled-csrf-protection: reviewed.)
 			.csrf(c -> c.disable())
 			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(a -> a
