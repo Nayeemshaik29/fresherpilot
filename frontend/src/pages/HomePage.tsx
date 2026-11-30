@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Card, EmptyState } from '@/components/Card'
+import { SkillGapCard, TodayTaskCard } from '@/components/HomeLearnCards'
 import { InstallBanner } from '@/components/InstallBanner'
 import { TopJobs } from '@/components/TopJobs'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,7 @@ export function HomePage() {
   const me = useMe()
   const health = useQuery({ queryKey: ['health'], queryFn: () => api.get<Health>('/api/health'), retry: 1 })
   const firstName = me.data?.name?.split(' ')[0]
+  const ready = Boolean(token) && me.data?.profileStatus === 'CONFIRMED'
 
   return (
     <div className="space-y-4">
@@ -46,10 +48,10 @@ export function HomePage() {
       )}
 
       <InstallBanner />
-      <TopJobs enabled={Boolean(token) && me.data?.profileStatus === 'CONFIRMED'} />
+      <TopJobs enabled={ready} />
       <Card title={t('home.emails')}><EmptyState text={t('home.emailsEmpty')} /></Card>
-      <Card title={t('home.learning')}><EmptyState text={t('home.learningEmpty')} /></Card>
-      <Card title={t('home.skillGap')}><EmptyState text={t('home.skillGapEmpty')} /></Card>
+      <TodayTaskCard enabled={ready} />
+      <SkillGapCard enabled={ready} />
     </div>
   )
 }

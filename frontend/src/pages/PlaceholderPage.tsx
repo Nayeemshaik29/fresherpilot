@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '../components/Card'
 
 /** Shell for tabs built in later phases. */
-export function PlaceholderPage({ section }: { section: 'learn' | 'inbox' }) {
+export function PlaceholderPage({ section }: { section: 'inbox' }) {
   const { t } = useTranslation()
   return (
     <div className="space-y-4">
