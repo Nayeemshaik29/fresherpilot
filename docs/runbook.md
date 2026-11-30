@@ -27,6 +27,13 @@
 5. Restart; Inbox → **Connect Gmail**. `GET /api/gmail/status` shows `"available": true`.
 - In Testing mode Google expires refresh tokens after 7 days; the sync then detects `invalid_grant`, deletes the token and the user reconnects.
 
+## Daily digest setup
+- **Push**: `npx web-push generate-vapid-keys` → `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`. Never rotate casually: existing browser subscriptions are tied to the public key (users would need to turn notifications on again).
+- **Email**: create a free Brevo account (300 emails/day) → SMTP & API → API key → `EMAIL_API_KEY`; verify a sender address/domain → `EMAIL_FROM`. Or `EMAIL_PROVIDER=resend` with a Resend key (100/day).
+- iPhone: push works only after "Add to Home Screen" and opening the app from there (iOS 16.4+).
+- Check a user's digest content: `GET /api/notifications/digest/preview`. Force a send locally: set the user's `digest_hour` to the current IST hour and `last_digest_on` to NULL in `notification_settings`; the next hourly run picks it up.
+- Crypto self-check (optional): `cd backend && ./mvnw test -Dtest=WebPushCryptoTest` writes `target/webpush-fixture.json`; decrypt it with the `http_ece` npm package to confirm interoperability.
+
 ## Job sources
 | Source | Key | Default | Notes |
 |---|---|---|---|

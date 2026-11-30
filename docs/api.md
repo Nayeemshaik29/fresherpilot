@@ -13,6 +13,7 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 | GET | `/oauth2/authorization/google` | Starts Google sign-in (browser navigation, not fetch) |
 | GET | `/login/oauth2/code/google` | Google redirect URI. On success redirects to `FRONTEND_URL/auth/callback#token=<JWT>` |
 | GET | `/api/gmail/oauth/callback` | Google redirect for Gmail connect. Only a valid one-time `state` (from `/api/gmail/connect`, 10 min) is accepted; redirects to `FRONTEND_URL/inbox?gmail=connected\|denied\|missing_scopes\|expired\|error` |
+| GET/POST | `/api/notifications/unsubscribe?u=&sig=` | HMAC-signed email-digest unsubscribe (GET redirects to `/profile?unsubscribed=1\|0`; POST = RFC 8058 one-click) |
 | GET | `/actuator/health/liveness`, `/readiness` | Container probes |
 
 ## Authenticated
@@ -40,6 +41,17 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 | POST | `/api/inbox/{id}/send` | `{subject, body, acknowledgeRisk?}` → 204. The only send path; 400 `scam_blocked` / `risk_ack_required` |
 | PUT | `/api/inbox/{id}/status` | `{status: NEW\|DONE}` |
 | POST | `/api/inbox/check` | `{from?, replyTo?, subject?, body}` → `{scam: {risk, score, reasons[]}, category, summary}`. Paste-check, nothing stored |
+| GET | `/api/applications` | Tracker cards `[{id, jobId, company, role, applyUrl, stage: SAVED\|APPLIED\|ASSESSMENT\|INTERVIEW\|OFFER\|REJECTED, source: MANUAL\|JOB\|EMAIL, notes, createdAt, stageChangedAt}]` |
+| POST | `/api/applications` | `{jobId}` or `{company, role, applyUrl?}`, optional `stage` (default APPLIED) → 201 card |
+| PATCH | `/api/applications/{id}` | `{stage?, notes?}` |
+| DELETE | `/api/applications/{id}` | 204 |
+| GET | `/api/applications/{id}/events` | Timeline `[{fromStage, toStage, cause: user\|email, emailId, emailSubject, createdAt}]` |
+| GET | `/api/notifications/settings` | `{pushAvailable, vapidPublicKey, emailAvailable, digestPush, digestEmail, digestHour, devices}` |
+| PUT | `/api/notifications/settings` | `{digestPush?, digestEmail?, digestHour? (0-23 IST)}` (400 `email_unavailable`) |
+| POST | `/api/notifications/subscriptions` | Browser `PushSubscription.toJSON()`; only known push-service hosts (400 `bad_push_endpoint`) |
+| DELETE | `/api/notifications/subscriptions` | `{endpoint}` |
+| POST | `/api/notifications/test` | `{sent}`: test push to this user's devices |
+| GET | `/api/notifications/digest/preview` | Today's digest content (what would be sent) |
 | PUT | `/api/learn/roadmaps/{roadmapId}/steps/{stepId}` | `{done: true\|false}` → progress. Completing a step counts toward today's streak (IST) |
 
 `JobCard = {id, title, company, location, remote, applyUrl, source, sourceLabel, salary, postedAt, fresherFriendly, score (0-100), matchedSkills[], missingSkills[], reason, status}`

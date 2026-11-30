@@ -45,6 +45,12 @@
 - **Approve-to-send**: the only send path is `POST /api/inbox/{id}/send` with the user's own edited text after a second confirm tap in the UI. Replies to SCAM/HIGH risk are refused server-side; MEDIUM risk requires `acknowledgeRisk`. Reply goes to Reply-To only when it shares the sender's registrable domain. Header values are stripped of CR/LF and non-ASCII subjects are RFC 2047 encoded. Every send is audited (`EMAIL_SENT`, recipient domain only).
 - **Scam help**: high/medium warnings link to the Government of India cybercrime portal (cybercrime.gov.in) and helpline 1930.
 
+## In place (Phase 5)
+- **Web Push SSRF guard**: push endpoints are browser-supplied URLs the server POSTs to, so only https endpoints on FCM, Mozilla autopush, Apple and WNS hosts (port 443, no userinfo) are accepted; redirects are not followed. Keys are length-checked (65-byte p256dh, 16-byte auth). Push payloads are end-to-end encrypted (RFC 8291) so push services can't read them.
+- **Notification clicks** only navigate to same-origin paths.
+- **Email digests** are opt-in (explicit checkbox, audited `DIGEST_EMAIL_OPT_IN`), carry RFC 8058 one-click unsubscribe headers, and the unsubscribe link is an HMAC-SHA256 signature (key derived from `JWT_SECRET`, compared in constant time). The VAPID `sub` is a project URL, never a user's address.
+- **Tracker**: all queries scoped to the JWT user; apply URLs must be http(s); stage moves are audited (`TRACKER_*`) with a per-card timeline.
+
 ## Planned
 - Phase 6: Bucket4j per-IP/per-user HTTP rate limits, Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
 - Phase 7: Caddy auto-TLS, HTTPS-only.

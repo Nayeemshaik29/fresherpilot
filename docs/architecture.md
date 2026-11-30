@@ -27,6 +27,8 @@
 - **Skill-gap engine**: SQL over `job_matches ⨝ jobs.skills` minus the profile's skills → "75% of your matched jobs want Docker". Each gap links to a roadmap (via the roadmap's `skills`) or curated resources, else a YouTube beginner search. No LLM: free, instant, and no invented links. "I know this" adds the skill and re-runs matching.
 - **Progress & streaks**: `learning_plans`, `learning_progress`, `learning_activity` (one row per IST day with a completed step). Today's task = next unfinished step of the most recently active roadmap.
 - **Gmail assistant**: separate OAuth code flow (PKCE + one-time state) with only `gmail.readonly` + `gmail.compose`, offline refresh token encrypted with AES-256-GCM (`TokenCipher`). `GMAIL_SYNC` task (on connect, on demand, twice daily) lists the last 14 days (max 30, skips promotions/social), rule-filters job mail (personal mail is never stored or sent to an LLM), runs the rule-based `ScamDetector` (fees, messaging apps, free-mail HR, Reply-To mismatch, SPF/DKIM/DMARC fail, RDAP domain age < 180 days), then classifies in batches of 10 per LLM call with a keyword fallback. The LLM may never label SCAM; only rules can. Drafts: LLM or template; sending is a separate explicit endpoint, blocked for high risk, acknowledgement for medium, threaded MIME with header-injection-safe values. Stored mail is deleted after 60 days or on disconnect.
+- **Application tracker**: `applications` + `application_events`. Saving a job (event) adds a Saved card; "Did you apply?" adds Applied; classified recruiter emails (`EmailClassifiedEvent`) move the matching card forward only (fuzzy company / sender-domain match), never from scam emails, and add Assessment/Interview/Offer cards for new companies. Users can move cards anywhere.
+- **Daily digest**: hourly ShedLock'd job enqueues `SEND_DIGEST` for users whose chosen IST hour it is (once per day). Web Push is implemented with JDK crypto only (RFC 8291 aes128gcm + RFC 8292 VAPID ES256), verified against the `http_ece` reference decryptor; endpoints limited to FCM/Mozilla/Apple/WNS hosts (SSRF guard), 404/410 subscriptions pruned. Email (Brevo or Resend behind `EmailSender`) is opt-in with HMAC-signed one-click unsubscribe. The service worker imports `public/push-sw.js` for push/notificationclick (same-origin URLs only). iOS: push only inside the installed PWA after a tap; the UI says so.
 - **PWA service worker**: Workbox `generateSW` with the runtime inlined, so precache errors fail loudly. An e2e test goes offline and opens a roadmap.
 
 ## Phase status
@@ -37,5 +39,6 @@
 | 2 | Job ingestion, embeddings, match scoring, job feed | Done |
 | 3 | Skill-gap engine, learning hub, progress/streaks | Done |
 | 4 | Gmail: classify, scam check, draft replies, approve-to-send | Done |
-| 5 | Application tracker + daily digest (Web Push + email) | Next |
-| 6–9 | See `PROMPT.md` | Planned |
+| 5 | Application tracker + daily digest (Web Push + email) | Done |
+| 6 | Security hardening, full CI security gates, DPDP pages | Next |
+| 7–9 | See `PROMPT.md` | Planned |

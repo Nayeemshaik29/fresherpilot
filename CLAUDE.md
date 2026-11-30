@@ -3,8 +3,8 @@
 Free AI career agent PWA for IT freshers in India. Full spec: `PROMPT.md`. Budget: ₹0/month (free tiers only).
 
 ## Current phase
-**Phase 4 done** (Gmail connect w/ PKCE + encrypted token, rule-based scam check, batched AI classify, drafts, approve-to-send, paste-check).
-Next: **Phase 5** — application tracker (Kanban Saved→Applied→Assessment→Interview→Offer/Rejected, auto-updated from classified emails) + daily digest (Web Push + email).
+**Phase 5 done** (Kanban tracker synced with saved jobs + recruiter emails; daily digest via Web Push [JDK RFC 8291/VAPID] and opt-in Brevo/Resend email).
+Next: **Phase 6** — security hardening + full CI security gates (Trivy, Dependency-Check, ZAP baseline) + DPDP pages (consent, privacy policy, export my data, delete my account).
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
@@ -13,6 +13,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Background work: `queue.TaskQueue` (Postgres, SKIP LOCKED) + `TaskHandler` beans; types in `jobs.JobTasks`. Scheduling + ShedLock off in tests (`app.scheduling.enabled=false`); tests call `TaskWorker.drain()`.
 - Jobs: `jobs.sources.JobSources` (one class per source), `JobIngestionService`, `JobClassifier`, `MatchScorer` (pure), `MatchService`, `JobController`.
 - Gmail: `gmail.GmailApi` (interface; tests mock it), `GmailConnectService`, `InboxService` (sync/draft/send), `ScamDetector` (rules only), `EmailClassifier` (job filter + batched LLM + keywords), `common.TokenCipher` (AES-GCM).
+- Tracker: `tracker.TrackerService` listens to `JobStatusChangedEvent` + `EmailClassifiedEvent` (forward-only auto moves). Notify: `PushGateway`/`WebPushSender` (allow-listed hosts), `EmailSender`, `DigestService` (hourly), `NotificationService`; SW push handler `frontend/public/push-sw.js`.
 - Learn: `/content` JSON → backend `learn.ContentCatalog` (bundled in jar; Docker context = repo root) + frontend `lib/content.ts` (`import.meta.glob`). `SkillGapService` (SQL, no LLM), `LearnService` (progress, IST streaks).
 - DB: Postgres 17 + pgvector (`pgvector/pgvector:pg17`, same image in Testcontainers). Neon in prod.
 - frontend/: React 19 + Vite 8 + TS 7 + Tailwind v4 + shadcn/ui (radix-nova, in `src/components/ui`, sizes raised to 48px) + vite-plugin-pwa + TanStack Query + react-router 7 + react-i18next. `@/` = `src/`.
