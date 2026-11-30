@@ -14,9 +14,20 @@
 - Postgres bound to 127.0.0.1 in local compose; backend container runs as a non-root user.
 - CI: CodeQL (Java + TS) and Gitleaks on every push/PR; Dependabot for Maven, npm and Actions.
 
+## In place (Phase 1)
+- **Sign-in:** Google OAuth2/OIDC with only `openid email profile` (Gmail scopes are asked for separately in Phase 4). Unverified Google emails are refused. The login chain keeps a session only for the OAuth `state` round-trip and drops it after success.
+- **API auth:** our own HS256 JWT (`JWT_SECRET`, ≥32 bytes, issuer checked, `JWT_TTL` default 7 days) sent as a bearer token. The token reaches the PWA in the URL **fragment** (never sent to servers or in Referer) and the callback page removes it from history. Bearer tokens instead of cookies because cross-site cookies are blocked by Safari ITP when the PWA and API are on different domains; no cookies means no CSRF surface. Trade-off: the token lives in `localStorage`, so XSS must be prevented (strict CSP, React escaping, no `dangerouslySetInnerHTML`).
+- **Dev sign-in** (`/api/auth/dev-login`) is off unless `APP_AUTH_DEV_LOGIN=true`; returns 404 otherwise. Never enable it outside local/e2e.
+- **Resume upload:** multipart limit 2 MB (Spring) + controller check; browser content-type must be PDF **and** `%PDF-` magic bytes within the first 1 KB; encrypted PDFs, >10 pages, and image-only PDFs are rejected; text capped at 20k chars. The PDF file is never stored, only the extracted text.
+- **Consent:** first resume upload requires an explicit consent tick (`ai_consent_at` stored).
+- **Prompt-injection guard:** resume text is sent as the user turn inside `<resume>…</resume>` (any delimiter inside the text is stripped), the system prompt says to treat it as data only, the model can only return JSON, and the output is validated + normalised (lengths, list sizes, http(s)-only URLs, canonical skill names) before saving. The LLM can't take any action.
+- **LLM cost/abuse limits:** responses cached by content hash; per-user daily request and token budgets (`LLM_DAILY_*`); keyword fallback keeps onboarding working when quota is gone.
+- **Validation:** Jakarta Validation on every request body; errors are RFC 9457 problem JSON without stack traces.
+- **API headers:** `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, X-Frame-Options DENY, nosniff, no-cache (Spring Security defaults).
+- **Audit log:** `LOGIN`, `LLM_CALL` (purpose, provider, tokens), `RESUME_PARSED`, `PROFILE_CONFIRMED`. No resume content is logged.
+
 ## Planned
-- Phase 1: Spring Security OAuth2 login + JWT, upload limits (PDF only, ≤2 MB, content-type + `%PDF` magic-byte check), Jakarta Validation, Bucket4j per-user/per-IP rate limits.
-- Phase 6: Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
+- Phase 6: Bucket4j per-IP/per-user HTTP rate limits, Trivy (image + deps), OWASP Dependency-Check, OWASP ZAP baseline against staging, backend secure headers.
 - Phase 7: Caddy auto-TLS, HTTPS-only.
 
 ## Gmail OAuth verification path

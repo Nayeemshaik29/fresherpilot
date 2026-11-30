@@ -7,6 +7,22 @@
 | Start DB + backend in Docker | `docker compose -f infra/docker-compose.yml --profile full up -d --build` |
 | Backend health | `curl localhost:8080/api/health` |
 | Reset local DB | `docker compose -f infra/docker-compose.yml down -v` (deletes local data) |
+| Backend with dev sign-in (no Google needed) | `APP_AUTH_DEV_LOGIN=true docker compose -f infra/docker-compose.yml --profile full up -d --build` |
+| Frontend e2e (Pixel 7 + iPhone 14) | `cd frontend && npx playwright install chromium webkit && npm run e2e` |
+
+## Google sign-in setup (one time)
+1. https://console.cloud.google.com → create project `fresherpilot`.
+2. **APIs & Services → OAuth consent screen**: External, app name FresherPilot, your support email. Scopes: `openid`, `email`, `profile`. Publishing status **Testing**; add up to 100 test users' Gmail addresses.
+3. **Credentials → Create credentials → OAuth client ID → Web application.**
+   - Authorised redirect URIs:
+     - `http://localhost:5173/login/oauth2/code/google` (local: Vite proxies to the backend)
+     - `https://<backend-domain>/login/oauth2/code/google` (Phase 7)
+4. Put the client ID/secret in `.env` as `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and set a real `JWT_SECRET` (`openssl rand -base64 32`). Restart the backend; `GET /api/auth/providers` should show `"google": true`.
+
+## AI keys (optional)
+- Gemini: https://aistudio.google.com → Get API key → `GEMINI_API_KEY`. Default model alias `gemini-flash-lite-latest` (bigger free daily quota than Flash). Check your project's limits on AI Studio's rate-limit page.
+- Groq (fallback): https://console.groq.com → API keys → `GROQ_API_KEY`.
+- With no keys, resume parsing uses the built-in keyword extractor (`parsedBy: "basic"`).
 
 ## Frontend deploy (Cloudflare Pages)
 `.github/workflows/deploy-frontend.yml` builds `frontend/` and deploys `dist/` with Wrangler on every push to `main` that touches `frontend/`.
