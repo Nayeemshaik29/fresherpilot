@@ -1,6 +1,6 @@
 # Multi-stage: JDK builds, JRE runs as non-root. Sized for the Oracle Always Free VM.
 # Build context is the REPO ROOT (the jar bundles /content):  docker build -f infra/backend.Dockerfile .
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src/backend
 COPY backend/.mvn .mvn
 COPY backend/mvnw backend/pom.xml ./
@@ -9,7 +9,7 @@ COPY content /src/content
 COPY backend/src src
 RUN ./mvnw -B -q package -DskipTests && cp target/*.jar /src/app.jar
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 RUN useradd --system --uid 10001 app
 WORKDIR /app
 COPY --from=build /src/app.jar app.jar
