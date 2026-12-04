@@ -56,7 +56,7 @@ function Row({ i }: { i: InterviewSummary }) {
     <div className="flex items-center gap-1 rounded-2xl border bg-card p-2 pl-4">
       <Link to={`/learn/interview/${i.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{title}</span>
+          <span className="line-clamp-2 font-semibold">{title}</span>
           <span className="block text-sm text-muted-foreground">
             {timeAgo(i.createdAt, i18n.language)} · {i.finished ? t('interview.pointsOf', { covered: i.covered, total: i.total }) : t('interview.answeredOf', { answered: i.answered, total: i.questions })}
           </span>

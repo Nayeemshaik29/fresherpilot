@@ -52,7 +52,7 @@ function Session({ d }: { d: Interview }) {
         <Question interviewId={String(d.id)} q={q} />
       </m.div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {at > 0 && <Button variant="outline" onClick={() => setAt(at - 1)}>{t('interview.previous')}</Button>}
         {!last && <Button variant={q.answer ? 'default' : 'outline'} className="flex-1" onClick={() => setAt(at + 1)}>{q.answer ? t('interview.next') : t('interview.skip')}<ArrowRight aria-hidden /></Button>}
         {last && <Button className="flex-1" disabled={answered === 0 || finish.isPending} onClick={() => finish.mutate()}>{finish.isPending ? t('interview.reviewing') : t('interview.finish')}</Button>}
@@ -128,7 +128,7 @@ function Question({ interviewId, q }: { interviewId: string; q: InterviewQuestio
               </div>
             </div>
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {voice.supported && (
               <Button type="button" variant={voice.listening ? 'secondary' : 'outline'} aria-pressed={voice.listening} onClick={toggleVoice}>
                 {voice.listening ? (
@@ -137,7 +137,7 @@ function Question({ interviewId, q }: { interviewId: string; q: InterviewQuestio
                 {voice.listening ? t('interview.stop') : t('interview.speak')}
               </Button>
             )}
-            <Button type="submit" className="flex-1" disabled={!text.trim() || save.isPending}>{t('interview.check')}</Button>
+            <Button type="submit" className="flex-[1_1_9rem]" disabled={!text.trim() || save.isPending}>{t('interview.check')}</Button>
           </div>
           <p role="status" className="text-sm text-muted-foreground">{voice.listening ? t('interview.listening') : !voice.supported && t('interview.noVoice')}</p>
           {voice.problem && <p role="alert" className="text-sm text-destructive">{t(`interview.voice_${voice.problem}`)}</p>}
@@ -172,12 +172,12 @@ function Feedback({ q, onRetry }: { q: InterviewQuestion; onRetry?: () => void }
         <p className="text-sm text-muted-foreground">{t('interview.checkNote')}{f.sample && ` ${t('interview.compare')}`}</p>
       </section>
       <details className="rounded-2xl border bg-card p-4">
-        <summary className="min-h-8 cursor-pointer font-medium">{t('interview.yourAnswer')}</summary>
+        <summary className="min-h-11 cursor-pointer content-center font-medium">{t('interview.yourAnswer')}</summary>
         <p className="mt-2 text-sm whitespace-pre-line">{q.answer}</p>
       </details>
       {f.sample && (
         <details className="rounded-2xl border bg-card p-4">
-          <summary className="min-h-8 cursor-pointer font-medium">{t('interview.sample')}</summary>
+          <summary className="min-h-11 cursor-pointer content-center font-medium">{t('interview.sample')}</summary>
           <p className="mt-2 text-sm">{f.sample}</p>
         </details>
       )}

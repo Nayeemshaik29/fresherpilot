@@ -53,8 +53,8 @@ export function ProfilePage() {
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate font-semibold">{p?.fullName ?? me.data.name}</p>
-              <p className="truncate text-sm text-muted-foreground">{p?.headline ?? me.data.email}</p>
+              <p className="line-clamp-2 font-semibold">{p?.fullName ?? me.data.name}</p>
+              <p className="line-clamp-2 text-sm text-muted-foreground">{p?.headline ?? me.data.email}</p>
             </div>
           </div>
 

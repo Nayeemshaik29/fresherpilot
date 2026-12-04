@@ -41,8 +41,8 @@ export function EmailsCard({ enabled }: { enabled: boolean }) {
               {items.slice(0, 3).map((e) => (
                 <li key={e.id}>
                   <Link to={`/inbox/${e.id}`} className="block min-h-14 rounded-lg px-2 py-2 hover:bg-muted">
-                    <span className="block truncate font-medium">{e.subject}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{e.summary ?? e.company ?? e.fromName}</span>
+                    <span className="line-clamp-2 font-medium">{e.subject}</span>
+                    <span className="line-clamp-2 text-sm text-muted-foreground">{e.summary ?? e.company ?? e.fromName}</span>
                   </Link>
                 </li>
               ))}

@@ -25,7 +25,7 @@ export function SignInPage() {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-sm flex-col justify-center gap-6">
       <div className="space-y-2 text-center">
-        <Logo className="mx-auto mb-6 w-52" />
+        <Logo className="mx-auto mb-6 w-52 max-w-full" />
         <h1 className="text-2xl font-bold">{t('signin.title')}</h1>
         <p className="text-muted-foreground">{t('signin.subtitle')}</p>
       </div>
@@ -54,7 +54,7 @@ export function SignInPage() {
 
       {providers.data?.devLogin && <DevLogin />}
 
-      <Link to="/privacy" className="text-center text-sm text-muted-foreground underline">{t('signin.privacyLink')}</Link>
+      <Link to="/privacy" className="flex min-h-11 items-center justify-center text-sm text-muted-foreground underline">{t('signin.privacyLink')}</Link>
     </div>
   )
 }

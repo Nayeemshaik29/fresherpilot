@@ -12,3 +12,6 @@ infra/deploy/*.env
 infra/deploy/backup.key
 infra/deploy/rclone.conf
 infra/deploy/backups/
+
+# App map recordings
+frontend/testers/out/

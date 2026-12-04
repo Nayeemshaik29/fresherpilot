@@ -24,8 +24,8 @@ export function HomePage() {
 
   return (
     <div className="space-y-4">
-      <header className="flex items-start justify-between gap-2">
-        <div>
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex-[1_1_10rem]">
           <h1 className="text-2xl font-bold">{t('home.title')}</h1>
           <p className="text-muted-foreground">{firstName ? t('home.greetingNamed', { name: firstName }) : t('home.greeting')}</p>
         </div>

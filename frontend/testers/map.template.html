@@ -1,0 +1,184 @@
+<title>NoScamBro App Map</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap">
+<style>
+/* A one-screen tool: testers on top, the map you drag and zoom, details of one screen at the side (bottom on phones). */
+:root { --bg:#f6f3ec; --panel:#fffefb; --fg:#06302f; --muted:#48605d; --line:#d3cfc1; --accent:#06302f; --accent-fg:#f6f3ec; --ok:#2c6e2f; --dot:#d9d4c6; --display:'Montserrat',system-ui,sans-serif; --body:system-ui,-apple-system,'Segoe UI',sans-serif }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#052423; --panel:#0a3331; --fg:#f6f3ec; --muted:#a9c2bb; --line:#1d4c47; --accent:#c8ff2e; --accent-fg:#06302f; --ok:#c8ff2e; --dot:#0f3d3a; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#052423; --panel:#0a3331; --fg:#f6f3ec; --muted:#a9c2bb; --line:#1d4c47; --accent:#c8ff2e; --accent-fg:#06302f; --ok:#c8ff2e; --dot:#0f3d3a; color-scheme:dark }
+* { box-sizing:border-box }
+html, body { height:100% }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 var(--body); display:flex; flex-direction:column; overflow:hidden }
+button { font:inherit; color:inherit; cursor:pointer }
+:focus-visible { outline:3px solid #1c7a6d; outline-offset:2px }
+header { flex:none; padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px)); border-bottom:1px solid var(--line); background:var(--panel); display:grid; gap:10px }
+.top { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:baseline }
+h1 { font:800 20px/1.2 var(--display); margin:0 }
+.top p { margin:0; color:var(--muted) }
+.row { display:flex; gap:8px; overflow-x:auto; padding:2px }
+.row button { flex:none; min-height:40px; padding:0 14px; border-radius:20px; border:1px solid var(--line); background:none; display:flex; align-items:center; gap:8px }
+.row button[aria-pressed=true] { border-color:var(--fg); font-weight:600 }
+.row button[aria-pressed=false] { color:var(--muted) }
+.sw { width:12px; height:12px; border-radius:50% }
+#goal { margin:0; min-height:1.45em; color:var(--muted) }
+main { flex:1; min-height:0; display:flex; position:relative }
+#map { flex:1; min-width:0; position:relative; overflow:hidden; touch-action:none; cursor:grab; background:radial-gradient(var(--dot) 1.5px, transparent 1.5px) 0 0/24px 24px }
+#map.drag { cursor:grabbing }
+#world { position:absolute; left:0; top:0; transform-origin:0 0 }
+#world svg { position:absolute; left:0; top:0; overflow:visible; pointer-events:none }
+.card { position:absolute; width:190px; padding:8px; border-radius:18px; border:2px solid var(--line); background:var(--panel); text-align:left }
+.card[aria-current=true] { border-color:var(--fg) }
+.card.dim { opacity:.22 }
+.card img { display:block; width:100%; height:230px; object-fit:cover; object-position:top; border-radius:12px; pointer-events:none }
+.card b { display:block; margin:8px 4px 0; font:600 14px/1.25 var(--display) }
+.card small { display:flex; gap:4px; align-items:center; margin:6px 4px 2px; color:var(--muted); min-height:18px }
+.card small i { width:10px; height:10px; border-radius:50% }
+.card small span { margin-left:auto; color:var(--ok); font-weight:600 }
+.zoom { position:absolute; left:max(12px,env(safe-area-inset-left,0px)); bottom:calc(12px + env(safe-area-inset-bottom,0px)); display:flex; gap:6px }
+.zoom button { min-width:44px; height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); font-weight:600 }
+aside { flex:none; width:380px; overflow-y:auto; border-left:1px solid var(--line); background:var(--panel); padding:20px }
+aside h2 { font:800 19px/1.25 var(--display); margin:0 0 4px }
+aside h3 { font:600 15px/1.3 var(--display); margin:22px 0 8px }
+aside p { margin:0 0 8px }
+.muted { color:var(--muted) }
+.issue { padding:10px 0; border-top:1px solid var(--line) }
+.issue b { display:block }
+.issue .fix { color:var(--ok) }
+.issue button { border:0; background:none; padding:6px 0; text-decoration:underline; color:var(--muted) }
+.shots { display:grid; gap:20px }
+.shots figure { margin:0 }
+.shots figcaption { display:flex; align-items:center; gap:8px; margin-bottom:8px }
+.phone { position:relative; border:1px solid var(--line); border-radius:16px; overflow:hidden }
+.phone img { display:block; width:100%; height:auto }
+.tap { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px rgb(0 0 0/.55); opacity:.85 }
+.back { border:1px solid var(--line); background:none; border-radius:10px; min-height:40px; padding:0 12px; margin-bottom:14px }
+@media (max-width: 760px) { main { flex-direction:column } aside { width:auto; height:46%; border-left:0; border-top:1px solid var(--line); padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)) } .zoom { bottom:12px } }
+</style>
+<header>
+  <div class="top"><h1>NoScamBro app map</h1><p id="sum"></p></div>
+  <div class="row" id="who" role="group" aria-label="Testers"></div>
+  <p id="goal"></p>
+</header>
+<main>
+  <div id="map" aria-label="Map of screens. Drag to move, scroll or pinch to zoom."><div id="world"></div>
+    <div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+  </div>
+  <aside id="side" aria-live="polite"></aside>
+</main>
+<script>
+const D = /*DATA*/null
+const $ = (id) => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const tester = Object.fromEntries(D.testers.map((t) => [t.id, t]))
+const screen = Object.fromEntries(D.screens.map((s) => [s.id, s]))
+let who = null, picked = null
+
+// ---- layout: one column per step, screens of a column stacked and centred
+const CW = 270, RH = 340, cols = []
+for (const s of [...D.screens].sort((a, b) => a.col - b.col)) (cols[s.col] ??= []).push(s)
+const tall = Math.max(...cols.filter(Boolean).map((c) => c.length))
+cols.filter(Boolean).forEach((c, x) => c.forEach((s, y) => { s.x = x * CW; s.y = (y + (tall - c.length) / 2) * RH }))
+const W = cols.filter(Boolean).length * CW - 80, H = tall * RH - 30
+
+const world = $('world')
+function lines() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('width', W); svg.setAttribute('height', H)
+  D.testers.forEach((t, k) => t.path.slice(1).forEach((to, i) => {
+    const a = screen[t.path[i]], b = screen[to]
+    if (a === b) return
+    const off = (k - (D.testers.length - 1) / 2) * 9, back = b.x <= a.x
+    const x1 = a.x + (back ? 95 : 190), y1 = a.y + (back ? 0 : 130) + (back ? 0 : off), x2 = b.x + (back ? 95 : 0), y2 = b.y + (back ? 0 : 130 + off)
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    p.setAttribute('d', back ? `M${x1} ${y1} C${x1} ${y1 - 90} ${x2} ${y2 - 90} ${x2} ${y2}` : `M${x1} ${y1} C${x1 + 45} ${y1} ${x2 - 45} ${y2} ${x2} ${y2}`)
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', t.color); p.setAttribute('stroke-width', who === t.id ? 7 : 4); p.setAttribute('stroke-linecap', 'round')
+    p.setAttribute('opacity', who && who !== t.id ? .08 : .9)
+    svg.append(p)
+  }))
+  return svg
+}
+const issuesOf = (id) => D.fixed.filter((f) => f.screen === id)
+function draw() {
+  world.replaceChildren(lines(), ...D.screens.map((s) => {
+    const people = [...new Set(s.visits.map((v) => v.tester))]
+    const visit = s.visits.find((v) => v.tester === who) ?? s.visits.find((v) => v.w < 500) ?? s.visits[0]
+    const small = el('small', {}, ...people.map((p) => { const i = el('i', { title: tester[p].name }); i.style.background = tester[p].color; return i }))
+    const n = issuesOf(s.id).length
+    if (n) small.append(el('span', { textContent: `${n} fixed` }))
+    const c = el('button', { className: 'card' + (who && !people.includes(who) ? ' dim' : ''), type: 'button' }, el('img', { src: visit.shot, alt: '', draggable: false }), el('b', { textContent: s.title }), small)
+    c.setAttribute('aria-current', picked === s.id)
+    c.style.left = s.x + 'px'; c.style.top = s.y + 'px'
+    c.onclick = () => { if (!moved) pick(s.id) }
+    return c
+  }))
+  $('who').replaceChildren(...[null, ...D.testers].map((t) => {
+    const b = el('button', { type: 'button', onclick: () => { who = t && who !== t.id ? t.id : null; picked = null; draw(); side() } })
+    if (t) { const s = el('span', { className: 'sw' }); s.style.background = t.color; b.append(s, t.name) } else b.append('Everyone')
+    b.setAttribute('aria-pressed', t ? who === t.id : !who)
+    return b
+  }))
+  const t = tester[who]
+  $('goal').textContent = t ? `${t.phone}. ${t.details}. ${t.goal}` : 'Each coloured line is one tester. Pick a name to follow one person, or a screen to see what they saw.'
+}
+
+// ---- side panel
+function issue(f, link) {
+  const d = el('div', { className: 'issue' }, el('span', { className: 'muted', textContent: `${f.level} · found by ${f.testers.map((x) => tester[x].name).join(', ')}` }), el('b', { textContent: f.problem }), el('span', { className: 'fix', textContent: `Fixed: ${f.fix}` }))
+  if (link) d.append(el('div', {}, el('button', { type: 'button', textContent: `See ${screen[f.screen].title}`, onclick: () => pick(f.screen, true) })))
+  return d
+}
+function side() {
+  const s = screen[picked], box = $('side')
+  box.scrollTop = 0
+  if (!s) {
+    const mine = who ? D.fixed.filter((f) => f.testers.includes(who)) : D.fixed
+    const t = tester[who]
+    box.replaceChildren(el('h2', { textContent: t ? `What ${t.name} found` : 'What the testers found' }),
+      el('p', { className: 'muted', textContent: t ? `${t.reached ? 'Reached the goal' : 'Got stuck'} in ${t.seconds} seconds, over ${t.path.length} screens.` : `${D.fixed.length} problems, all fixed. ${D.open.length ? D.open.length + ' still open.' : 'The last run found nothing new.'}` }),
+      ...mine.map((f) => issue(f, true)), ...(mine.length ? [] : [el('p', { textContent: 'No problems.' })]),
+      el('h3', { textContent: 'How this was made' }), el('p', { className: 'muted', textContent: `Recorded on ${new Date(D.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} from the real app and server, in the browser engines behind Chrome and Safari, set to each phone's size. The testers are scripted people with sample data, not real users or real phones. Only Priya uploads a resume; the others start with a saved profile.` }))
+    return
+  }
+  const visits = s.visits.filter((v) => !who || v.tester === who)
+  box.replaceChildren(el('button', { className: 'back', type: 'button', textContent: 'All findings', onclick: () => { picked = null; draw(); side() } }), el('h2', { textContent: s.title }),
+    el('p', { className: 'muted', textContent: `Seen by ${[...new Set(s.visits.map((v) => tester[v.tester].name))].join(', ')}. Circles show where they tapped.` }),
+    ...issuesOf(s.id).map((f) => issue(f)), el('h3', { textContent: 'What they saw, after the fixes' }),
+    el('div', { className: 'shots' }, ...visits.map((v) => {
+      const t = tester[v.tester], sw = el('span', { className: 'sw' }); sw.style.background = t.color
+      const phone = el('div', { className: 'phone' }, el('img', { src: v.shot, alt: `${s.title} on ${t.name}'s ${t.phone}`, loading: 'lazy', width: v.w, height: v.h }))
+      for (const p of v.taps) if (p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1) { const d = el('span', { className: 'tap', title: p.label }); d.style.cssText = `left:${p.x * 100}%;top:${p.y * 100}%;background:${t.color}`; phone.append(d) }
+      return el('figure', {}, el('figcaption', {}, sw, el('span', {}, el('b', { textContent: t.name }), ` ${t.phone}, ${t.details.toLowerCase()}`)), phone)
+    })))
+}
+function pick(id, centre) {
+  picked = id; draw(); side()
+  if (centre) { const m = $('map').getBoundingClientRect(), s = screen[id]; z = Math.max(z, .6); px = m.width / 2 - (s.x + 95) * z; py = m.height / 2 - (s.y + 150) * z; place() }
+}
+
+// ---- move and zoom
+let px = 0, py = 0, z = 1, moved = false
+const place = () => { world.style.transform = `translate(${px}px,${py}px) scale(${z})` }
+const fit = () => { const m = $('map').getBoundingClientRect(); const f = Math.min((m.width - 48) / W, (m.height - 48) / H); z = Math.max(.12, Math.min(1, f)); px = (m.width - W * z) / 2; py = (m.height - H * z) / 2; place() }
+const zoomAt = (f, x, y) => { const n = Math.max(.12, Math.min(2, z * f)); px = x - (x - px) * (n / z); py = y - (y - py) * (n / z); z = n; place() }
+const map = $('map'), fingers = new Map()
+map.addEventListener('wheel', (e) => { e.preventDefault(); const r = map.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top) }, { passive: false })
+map.addEventListener('pointerdown', (e) => { if (e.target.closest('.zoom')) return; fingers.set(e.pointerId, e); moved = false })
+addEventListener('pointermove', (e) => {
+  const was = fingers.get(e.pointerId)
+  if (!was) return
+  const dx = e.clientX - was.clientX, dy = e.clientY - was.clientY
+  if (!moved && Math.hypot(dx, dy) < 5) return
+  moved = true; map.classList.add('drag')
+  if (fingers.size === 2) {
+    const o = [...fingers.values()].find((f) => f.pointerId !== e.pointerId), r = map.getBoundingClientRect()
+    zoomAt(Math.hypot(e.clientX - o.clientX, e.clientY - o.clientY) / Math.max(1, Math.hypot(was.clientX - o.clientX, was.clientY - o.clientY)), (e.clientX + o.clientX) / 2 - r.left, (e.clientY + o.clientY) / 2 - r.top)
+  } else { px += dx; py += dy; place() }
+  fingers.set(e.pointerId, e)
+})
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { fingers.delete(e.pointerId); map.classList.remove('drag') })
+const mid = (f) => { const r = map.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2) }
+$('in').onclick = () => mid(1.3); $('out').onclick = () => mid(1 / 1.3); $('fit').onclick = fit
+addEventListener('resize', fit)
+
+$('sum').textContent = `${D.testers.length} testers, ${D.screens.length} screens, ${D.fixed.length} problems found and fixed`
+draw(); side(); fit()
+</script>

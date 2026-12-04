@@ -7,6 +7,7 @@ import { setToken } from '@/lib/auth'
 import { timeAgo } from '@/lib/jobs'
 import { JobsPage } from '@/pages/JobsPage'
 import { JobCard } from './JobCard'
+import { JobsNav } from './JobsNav'
 
 const job = (over: Partial<Job> = {}): Job => ({
   id: 1,
@@ -52,6 +53,17 @@ describe('JobCard', () => {
     expect(apply).toHaveAttribute('target', '_blank')
     expect(apply).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.getByRole('button', { name: 'Save job' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('saving refreshes the application board, which now has a card for the job', async () => {
+    setToken('a.b.c')
+    const fetchSpy = vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url === '/api/applications' ? [] : job({ status: 'SAVED' })) }))
+    vi.stubGlobal('fetch', fetchSpy)
+    wrap(<><JobsNav /><JobCard job={job()} /></>)
+    const boardLoads = () => fetchSpy.mock.calls.filter(([u]) => u === '/api/applications').length
+    await waitFor(() => expect(boardLoads()).toBe(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Save job' }))
+    await waitFor(() => expect(boardLoads()).toBe(2))
   })
 
   it('saving calls the status API', async () => {

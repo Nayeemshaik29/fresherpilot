@@ -75,7 +75,7 @@ function Row({ c }: { c: CompanySummary }) {
       <Monogram name={c.name} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="truncate font-semibold">{c.name}</span>
+          <span className="line-clamp-2 font-semibold">{c.name}</span>
           {c.hasContacts && <Mail className="size-4 shrink-0 text-muted-foreground" role="img" aria-label={t('companies.filter_contacts')} />}
         </span>
         <span className="block text-sm text-muted-foreground">

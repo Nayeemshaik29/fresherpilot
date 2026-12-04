@@ -307,7 +307,7 @@
   "install": {
     "cta": "Install app",
     "androidBody": "Add NoScamBro to your home screen. It's free and works offline.",
-    "iosTitle": "Install on iPhone",
+    "iosTitle": "Install on your iPhone or iPad",
     "iosStep1": "Tap the Share button at the bottom of Safari.",
     "iosStep2": "Scroll down and tap \"Add to Home Screen\".",
     "iosStep3": "Tap \"Add\". Open NoScamBro from your home screen.",

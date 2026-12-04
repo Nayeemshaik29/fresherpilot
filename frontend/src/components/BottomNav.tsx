@@ -21,17 +21,17 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur"
       style={{ paddingBottom: 'var(--safe-bottom)', paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}
     >
-      <ul className="relative mx-auto grid h-16 max-w-lg grid-cols-5">
+      <ul className="relative mx-auto grid h-(--nav-height) max-w-lg grid-cols-5">
         {active >= 0 && (
           <m.li
             aria-hidden
             role="presentation"
-            className="pointer-events-none absolute inset-y-0 left-0 flex w-1/5 justify-center pt-2"
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-1/5 justify-center pt-[8px]"
             initial={false}
             animate={{ x: `${active * 100}%` }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
           >
-            <span className="mt-px h-7 w-14 rounded-full bg-lime" />
+            <span className="mt-px h-[28px] w-[56px] rounded-full bg-lime" />
           </m.li>
         )}
         {items.map(({ to, key, Icon }) => (
@@ -40,7 +40,7 @@ export function BottomNav() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `relative flex h-full min-h-12 flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-ring ${
+                `relative flex h-full min-h-12 flex-col items-center justify-start gap-[4px] pt-[10px] text-[min(0.75rem,4vw,15px)] font-medium focus-visible:outline-2 focus-visible:outline-ring ${
                   isActive ? 'text-foreground [&>svg]:text-teal-deep' : 'text-muted-foreground'
                 }`
               }

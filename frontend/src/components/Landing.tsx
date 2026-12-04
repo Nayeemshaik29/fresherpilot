@@ -16,9 +16,9 @@ export function Landing() {
   return (
     <div className="space-y-8">
       <section className="-mx-4 -mt-4 overflow-hidden rounded-b-[2rem] bg-teal-deep px-5 pt-8 pb-10 text-pearl">
-        <Logo animated className="w-40" />
+        <Logo animated className="w-40 max-w-[60%]" />
         {/* Painted at once: this is what people see first on a slow connection. */}
-        <h1 className="mt-8 text-[2.6rem] leading-[1.05] font-extrabold">
+        <h1 className="mt-8 text-[min(2.6rem,15vw)] leading-[1.05] font-extrabold">
           <span className="block">{t('landing.title1')} </span>
           <span className="block text-lime">{t('landing.title2')}</span>
         </h1>

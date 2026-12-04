@@ -48,7 +48,8 @@ export function useSetJobStatus() {
       return { snapshot }
     },
     onError: (_e, _v, ctx) => ctx?.snapshot.forEach(([key, data]) => qc.setQueryData(key, data)),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['jobs'] }),
+    // Saving also puts the job on the application board (server side).
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ['jobs'] }), qc.invalidateQueries({ queryKey: ['applications'] })]),
   })
 }
 

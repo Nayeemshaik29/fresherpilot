@@ -56,7 +56,7 @@ export function JobCard({ job }: { job: Job }) {
         <Button asChild variant="outline" className="w-full"><Link to={`/learn/interview?job=${job.id}`}><Mic aria-hidden />{t('interview.practiseJob')}</Link></Button>
       )}
       {open && (
-        <div className="max-h-80 overflow-y-auto rounded-xl bg-muted p-3 text-sm whitespace-pre-line" aria-live="polite">
+        <div tabIndex={0} role="region" aria-label={t('jobs.details')} className="max-h-80 overflow-y-auto rounded-xl bg-muted p-3 text-sm whitespace-pre-line" aria-live="polite">
           {detail.isLoading ? t('common.loading') : detail.data?.description || t('jobs.noDescription')}
         </div>
       )}

@@ -37,7 +37,7 @@ export function TrackerPage() {
   return (
     <div className="space-y-4">
       <JobsNav />
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">{t('tracker.hint')}</p>
         <Button size="sm" variant="secondary" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
           <Plus aria-hidden />

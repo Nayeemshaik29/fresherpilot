@@ -32,9 +32,11 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Backend test: `cd backend && ./mvnw verify` (Testcontainers, needs Docker).
 - Frontend: `npm run dev` · `npm test` (vitest, src only) · `npm run e2e` (Playwright, Pixel 7 + iPhone 14, API mocked) · `npm run build` · `npx oxlint`
 - Extension: `cd extension && npm test && npm run e2e` (real Chromium); build origins via `FP_WEB_ORIGIN` / `FP_API_ORIGIN`.
+- App map: `cd frontend && node testers/run.mjs && node testers/map.mjs` (needs the app on :5174 and dev login): six testers on different phones and text sizes, checks every screen, writes `testers/out/map/`. People: `testers/testers.mjs`; fixed problems: `testers/fixed.json`.
 - Content links: `node content/check-links.mjs`. Never rename a roadmap step id (orphans progress).
 - Design: teal `#06302f`, pearl `#f6f3ec`, lime `#c8ff2e` (tokens in `index.css`). Lime is a fill or on teal, never text on pearl. Motion: `m.*` from `motion/react` only (LazyMotion strict); the first paint never animates from hidden.
 - React effects: use braces, never `useEffect(() => window.scrollTo(...))` (returns a promise in newer Chrome and crashes on unmount).
+- Layout must hold at 200% text (`e2e/large-text.spec.ts`): let rows wrap, no fixed heights on buttons, `line-clamp-2` instead of `truncate`.
 - PWA: never add `webmanifest` to workbox `globPatterns` (duplicate precache entry breaks the SW). `e2e/offline.spec.ts` guards it.
 - Add shadcn component: `npx shadcn@latest add <name> -y </dev/null` then bump sizes to h-12 / text-base.
 

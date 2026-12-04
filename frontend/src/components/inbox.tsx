@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronRight, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -78,8 +78,8 @@ export function EmailRow({ email }: { email: EmailCard }) {
             )}
             {email.status === 'REPLIED' && <span className="text-xs text-muted-foreground">{t('inbox.replied')}</span>}
           </span>
-          <span className="block truncate font-semibold">{email.subject}</span>
-          <span className="block truncate text-sm text-muted-foreground">
+          <span className="line-clamp-2 font-semibold">{email.subject}</span>
+          <span className="line-clamp-2 text-sm text-muted-foreground">
             {email.company || email.fromName || email.fromEmail} · {timeAgo(email.receivedAt, i18n.language)}
           </span>
           {email.summary && <span className="block text-sm">{email.summary}</span>}
@@ -103,6 +103,11 @@ export function PasteCheck() {
     check.mutate({ from: from || undefined, subject: subject || undefined, body })
   }
   const result = check.data
+  // On a small phone the verdict would appear behind the bottom bar: bring it into view.
+  const verdict = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (result) verdict.current?.scrollIntoView?.({ block: 'center' })
+  }, [result])
   return (
     <section aria-labelledby="paste-title" className="space-y-3 rounded-2xl border p-4">
       <div>
@@ -128,7 +133,7 @@ export function PasteCheck() {
       </form>
       {check.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(t, check.error)}</p>}
       {result && (
-        <div className="space-y-2" aria-live="polite">
+        <div ref={verdict} className="space-y-2" aria-live="polite">
           {result.scam.risk === 'NONE' ? (
             <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200">
               <ShieldCheck className="size-5" aria-hidden />

@@ -71,7 +71,7 @@ export function YourData() {
             <p className="text-sm">{t('yourData.deleteWarning')}</p>
             <Label htmlFor="confirm-delete">{t('yourData.typeDelete')}</Label>
             <Input id="confirm-delete" autoComplete="off" autoCapitalize="characters" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" className="flex-1" onClick={() => { setDeleting(false); setConfirmText('') }}>{t('common.cancel')}</Button>
               <Button variant="destructive" className="flex-1" disabled={confirmText !== 'DELETE' || remove.isPending} onClick={() => remove.mutate()}>
                 {t('yourData.deleteForever')}

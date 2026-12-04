@@ -29,10 +29,10 @@ export function CompanyPage() {
       {company.isError && <p role="alert" className="text-destructive">{errorMessage(t, company.error)}</p>}
       {d && (
         <>
-          <header className="flex items-center gap-3">
+          <header className="flex flex-wrap items-center gap-3">
             <Monogram name={d.company.name} />
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-2xl font-bold">{d.company.name}</h1>
+            <div className="min-w-32 flex-1">
+              <h1 className="line-clamp-2 text-2xl font-bold">{d.company.name}</h1>
               {d.company.live && <p className="text-sm text-muted-foreground">{t('companies.openings', { count: d.company.openings })}</p>}
             </div>
             <Button asChild variant="outline" size="sm">

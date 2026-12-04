@@ -31,7 +31,7 @@ export function JobsPage() {
 
   return (
     <div className="space-y-4">
-      <header className="flex items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('jobs.title')}</h1>
         <RefreshButton />
       </header>

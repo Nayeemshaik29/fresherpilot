@@ -50,12 +50,12 @@ export function ChipInput({ label, hint, values, onChange, max = 60, maxLength =
       {values.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label={label}>
           {values.map((v) => (
-            <li key={v} className="flex items-center gap-1 rounded-full bg-secondary py-1 pr-1 pl-3 text-sm text-secondary-foreground">
+            <li key={v} className="flex items-center rounded-full bg-secondary pl-3 text-sm text-secondary-foreground">
               {v}
               <button
                 type="button"
                 onClick={() => onChange(values.filter((x) => x !== v))}
-                className="flex size-8 items-center justify-center rounded-full hover:bg-background/60 focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex size-10 items-center justify-center rounded-full hover:bg-background/60 focus-visible:outline-2 focus-visible:outline-ring"
                 aria-label={t('profileForm.removeItem', { item: v })}
               >
                 <X className="size-4" aria-hidden />
