@@ -18,7 +18,7 @@ class ProdSafetyCheckTest {
 
 	@Test
 	void safeConfigStarts() {
-		var ok = new ProdSafetyCheck(auth(false, "c2VjcmV0", "https://fresherpilot.pages.dev", List.of("https://fresherpilot.pages.dev"), "cid"),
+		var ok = new ProdSafetyCheck(auth(false, "c2VjcmV0", "https://noscambro.pages.dev", List.of("https://noscambro.pages.dev"), "cid"),
 				"a2V5", "a-long-random-db-password");
 		assertThat(ok.problems()).isEmpty();
 		ok.afterSingletonsInstantiated();

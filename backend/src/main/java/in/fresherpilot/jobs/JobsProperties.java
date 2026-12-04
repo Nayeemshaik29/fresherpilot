@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record JobsProperties(String ingestCron, boolean ingestOnStartup, int retentionDays, int maxMatchesPerUser,
 		Sources sources) {
 
-	public record Sources(Greenhouse greenhouse, Lever lever, Toggle remotive, Adzuna adzuna, Jooble jooble) {
+	public record Sources(Greenhouse greenhouse, Lever lever, Toggle ashby, Toggle smartrecruiters, Toggle remotive, Adzuna adzuna, Jooble jooble) {
 	}
 
 	public record Greenhouse(boolean enabled, List<String> boards) {

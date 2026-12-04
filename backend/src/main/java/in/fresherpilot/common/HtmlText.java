@@ -13,7 +13,13 @@ public final class HtmlText {
 	private HtmlText() {
 	}
 
+	/** At most {@link #MAX_CHARS}: what we store and show. */
 	public static String toPlain(String html) {
+		String text = toFullPlain(html);
+		return text.length() > MAX_CHARS ? text.substring(0, MAX_CHARS) + "…" : text;
+	}
+
+	public static String toFullPlain(String html) {
 		if (html == null || html.isBlank()) {
 			return "";
 		}
@@ -25,14 +31,12 @@ public final class HtmlText {
 		doc.select("p, div, li, h1, h2, h3, h4, h5, tr, ul, ol").before("\\n");
 		doc.select("li").prepend("• ");
 		String withMarkers = doc.body() == null ? "" : doc.body().html().replace("\\n", "\n");
-		String text = Jsoup.clean(withMarkers, "", Safelist.none(), new Document.OutputSettings().prettyPrint(false));
-		text = Parser.unescapeEntities(text, false)
+		return Parser.unescapeEntities(Jsoup.clean(withMarkers, "", Safelist.none(), new Document.OutputSettings().prettyPrint(false)), false)
 			.replace(' ', ' ')
 			.replaceAll("[ \\t]+", " ")
 			.replaceAll(" *\\n *", "\n")
 			.replaceAll("\\n{3,}", "\n\n")
 			.strip();
-		return text.length() > MAX_CHARS ? text.substring(0, MAX_CHARS) + "…" : text;
 	}
 
 }

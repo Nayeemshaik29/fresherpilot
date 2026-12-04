@@ -157,7 +157,7 @@ class JobController {
 
 	static String sourceLabel(String source) {
 		return switch (source) {
-			case "greenhouse", "lever" -> "Company careers page";
+			case "greenhouse", "lever", "ashby", "smartrecruiters" -> "Company careers page";
 			case "remotive" -> "via Remotive";
 			case "adzuna" -> "Jobs by Adzuna";
 			case "jooble" -> "via Jooble";

@@ -59,6 +59,41 @@ class JobSourcesTest {
 	}
 
 	@Test
+	void ashbyUsesSecondaryLocationsAndSkipsUnlistedAndForeignJobs() {
+		RestClient.Builder b = RestClient.builder().baseUrl("https://ashby.test");
+		MockRestServiceServer server = MockRestServiceServer.bindTo(b).build();
+		server.expect(requestTo("https://ashby.test/job-board/sarvam")).andRespond(withSuccess("""
+				{"jobs":[
+				 {"id":"1","title":"ML Engineer","location":"Singapore","isRemote":false,"jobUrl":"https://jobs.ashbyhq.com/sarvam/1","descriptionHtml":"<p>Python</p>",
+				  "publishedAt":"2026-11-20T10:00:00.000+00:00","secondaryLocations":[{"location":"HQ","address":{"postalAddress":{"addressCountry":"India"}}}]},
+				 {"id":"2","title":"Hidden","location":"Delhi","isListed":false,"jobUrl":"https://jobs.ashbyhq.com/sarvam/2"},
+				 {"id":"3","title":"US role","location":"New York","jobUrl":"https://jobs.ashbyhq.com/sarvam/3"}]}""", MediaType.APPLICATION_JSON));
+		assertThat(new JobSources.AshbySource(b.build(), true, List.of("sarvam")).fetch()).singleElement().satisfies(j -> {
+			assertThat(j.externalId()).isEqualTo("sarvam:1");
+			assertThat(j.location()).isEqualTo("Singapore / HQ, India");
+		});
+	}
+
+	@Test
+	void smartRecruitersFetchesDetailsOnlyForJuniorToMidTechRoles() {
+		RestClient.Builder b = RestClient.builder().baseUrl("https://sr.test");
+		MockRestServiceServer server = MockRestServiceServer.bindTo(b).build();
+		server.expect(requestTo("https://sr.test/companies/Swiggy/postings?country=in&limit=100&offset=0")).andRespond(withSuccess("""
+				{"content":[{"id":"1","name":"Sales Manager","location":{}},{"id":"2","name":"Senior Software Engineer","location":{}},
+				 {"id":"3","name":"Software Engineer 1","releasedDate":"2026-12-03T11:06:08.440Z","location":{"fullLocation":"Bangalore, , India"}}]}""",
+				MediaType.APPLICATION_JSON));
+		server.expect(requestTo("https://sr.test/companies/Swiggy/postings/3")).andRespond(withSuccess("""
+				{"postingUrl":"https://jobs.smartrecruiters.com/Swiggy/3","jobAd":{"sections":{"jobDescription":{"text":"<p>Java</p>"},"qualifications":{"text":"Freshers"}}}}""",
+				MediaType.APPLICATION_JSON));
+		assertThat(new JobSources.SmartRecruitersSource(b.build(), true, List.of("Swiggy"), java.time.Duration.ZERO).fetch()).singleElement().satisfies(j -> {
+			assertThat(j.applyUrl()).isEqualTo("https://jobs.smartrecruiters.com/Swiggy/3");
+			assertThat(j.location()).isEqualTo("Bangalore, India");
+			assertThat(j.descriptionHtml()).contains("Java").contains("Freshers");
+		});
+		server.verify();
+	}
+
+	@Test
 	void adzunaAndJoobleAreOffWithoutKeysAndParseWithKeys() {
 		assertThat(new JobSources.AdzunaSource(RestClient.create(), new JobsProperties.Adzuna("", "", List.of())).enabled()).isFalse();
 		assertThat(new JobSources.JoobleSource(RestClient.create(), new JobsProperties.Jooble(null, List.of())).enabled()).isFalse();

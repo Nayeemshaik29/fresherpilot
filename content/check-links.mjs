@@ -19,6 +19,8 @@ for (const f of readdirSync(join(root, 'roadmaps'))) {
 const skills = JSON.parse(readFileSync(join(root, 'skills.json'), 'utf8'))
 Object.entries(skills).forEach(([k, v]) => k.startsWith('_') || collect(v))
 
+for (const c of JSON.parse(readFileSync(join(root, 'companies.json'), 'utf8'))) urls.add(c.careersUrl)
+
 let dead = 0
 let warned = 0
 await Promise.all(

@@ -61,12 +61,15 @@ app:
     retention-days: 30
     max-matches-per-user: 200
     sources:
+      # Which companies: content/companies.json. These are the employers' own public job-board feeds.
       greenhouse:
         enabled: true
-        boards: hackerrank,groww,druva,rubrik,databricks,gitlab,mongodb,elastic,coinbase
       lever:
         enabled: true
-        companies: cred,meesho,zeta,paytm
+      ashby:
+        enabled: true
+      smartrecruiters:
+        enabled: true
       # Remotive's terms forbid showing its jobs behind a sign-up; our feed needs sign-in, so it stays off.
       remotive:
         enabled: ${REMOTIVE_ENABLED:false}
@@ -95,7 +98,7 @@ app:
     vapid-public-key: ${VAPID_PUBLIC_KEY:}
     vapid-private-key: ${VAPID_PRIVATE_KEY:}
     # Contact for push services. Use a project address or URL, never a user's email.
-    vapid-subject: ${VAPID_SUBJECT:https://fresherpilot.pages.dev}
+    vapid-subject: ${VAPID_SUBJECT:https://noscambro.pages.dev}
     email-provider: ${EMAIL_PROVIDER:brevo}     # brevo (300/day free) | resend (100/day free) | none
     email-api-key: ${EMAIL_API_KEY:}
     email-from: ${EMAIL_FROM:}                  # a sender address verified with the provider

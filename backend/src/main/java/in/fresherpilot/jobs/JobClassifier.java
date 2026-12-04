@@ -9,7 +9,7 @@ import in.fresherpilot.profile.CityCatalog;
 import in.fresherpilot.profile.SkillCatalog;
 
 /** Rule-based tagging (no LLM): skills, minimum experience, fresher-friendliness and India eligibility. */
-final class JobClassifier {
+public final class JobClassifier {
 
 	private static final Pattern SENIOR = Pattern.compile(
 			"(?i)\\b(senior|sr\\.?|lead|staff|principal|manager|head|director|architect|vp|avp|chief|expert)\\b");
@@ -50,6 +50,11 @@ final class JobClassifier {
 		return new Tags(skills, minYears, fresher);
 	}
 
+	/** Senior, lead, manager... by title alone. */
+	public static boolean seniorTitle(String title) {
+		return SENIOR.matcher(title).find();
+	}
+
 	static Integer minYears(String text) {
 		Matcher m = YEARS.matcher(text);
 		Integer min = null;
@@ -64,7 +69,7 @@ final class JobClassifier {
 	}
 
 	/** Keep jobs located in India, or remote roles open to candidates in India. */
-	static boolean indiaEligible(RawJob job) {
+	public static boolean indiaEligible(RawJob job) {
 		String loc = job.location() == null ? "" : job.location().toLowerCase(Locale.ROOT);
 		if (loc.contains("india") || CityCatalog.findIn(loc).stream().anyMatch(c -> !c.equals("Remote"))) {
 			return true;

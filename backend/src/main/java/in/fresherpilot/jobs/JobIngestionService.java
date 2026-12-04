@@ -16,6 +16,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import in.fresherpilot.common.HtmlText;
+import in.fresherpilot.companies.CompanyCatalog;
+import in.fresherpilot.companies.CompanyCatalog.Company;
+import in.fresherpilot.companies.CompanyService;
 import in.fresherpilot.llm.EmbeddingClient;
 import in.fresherpilot.queue.TaskQueue;
 
@@ -43,13 +46,19 @@ public class JobIngestionService {
 
 	private final JobsProperties props;
 
+	private final CompanyCatalog catalog;
+
+	private final CompanyService companies;
+
 	JobIngestionService(List<JobSource> sources, JdbcClient jdbc, TaskQueue queue, EmbeddingClient embeddings,
-			JobsProperties props) {
+			JobsProperties props, CompanyCatalog catalog, CompanyService companies) {
 		this.sources = sources;
 		this.jdbc = jdbc;
 		this.queue = queue;
 		this.embeddings = embeddings;
 		this.props = props;
+		this.catalog = catalog;
+		this.companies = companies;
 	}
 
 	public record Result(int fetched, int kept, int inserted, int updated, int removed) {
@@ -79,7 +88,11 @@ public class JobIngestionService {
 					continue;
 				}
 				kept++;
-				Upserted u = upsert(source.id(), r);
+				Company company = company(source.id(), r);
+				Upserted u = upsert(source.id(), r, company == null ? r.company() : company.name());
+				if (company != null) {
+					companies.recordContacts(company, HtmlText.toFullPlain(r.descriptionHtml()), r.applyUrl());
+				}
 				if (u.inserted()) {
 					inserted++;
 				}
@@ -92,6 +105,7 @@ public class JobIngestionService {
 			}
 			log.info("Job source {}: {} fetched", source.id(), raw.size());
 		}
+		companies.forgetOldContacts();
 		int removed = jdbc.sql("DELETE FROM jobs WHERE last_seen_at < now() - (? * interval '1 day')")
 			.param(props.retentionDays())
 			.update();
@@ -121,10 +135,16 @@ public class JobIngestionService {
 	private record Upserted(long id, boolean inserted, boolean needsEmbedding) {
 	}
 
-	private Upserted upsert(String source, RawJob r) {
+	/** External ids of board sources are "board:id". */
+	private Company company(String source, RawJob r) {
+		int colon = r.externalId().indexOf(':');
+		return colon < 0 ? null : catalog.byBoard(source, r.externalId().substring(0, colon)).orElse(null);
+	}
+
+	private Upserted upsert(String source, RawJob r, String company) {
 		String description = HtmlText.toPlain(r.descriptionHtml());
 		JobClassifier.Tags tags = JobClassifier.classify(r.title(), description);
-		String hash = sha256(r.title() + "\n" + r.company() + "\n" + description);
+		String hash = sha256(r.title() + "\n" + company + "\n" + description);
 		return jdbc.sql("""
 				INSERT INTO jobs (source, external_id, title, company, location, remote, apply_url, description, salary,
 				                  skills, min_years, fresher_friendly, posted_at, content_hash)
@@ -138,7 +158,7 @@ public class JobIngestionService {
 				    content_hash = EXCLUDED.content_hash
 				RETURNING id, (xmax = 0) AS inserted, (embedding IS NULL) AS needs_embedding
 				""")
-			.params(source, truncate(r.externalId(), 200), truncate(r.title(), 300), truncate(r.company(), 200),
+			.params(source, truncate(r.externalId(), 200), truncate(r.title(), 300), truncate(company, 200),
 					truncate(r.location(), 300), r.remote(), truncate(r.applyUrl(), 1000), description,
 					truncate(r.salary(), 200), tags.skills().toArray(String[]::new), tags.minYears(), tags.fresherFriendly(),
 					r.postedAt() == null ? null : Timestamp.from(r.postedAt()), hash)

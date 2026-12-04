@@ -58,13 +58,13 @@ class WebPushCryptoTest {
 	void vapidJwtIsAValidEs256SignatureWithTheRightClaims() throws Exception {
 		KeyPair vapid = WebPushCrypto.newKeyPair();
 		String pub = B64.encodeToString(WebPushCrypto.encodePublic((ECPublicKey) vapid.getPublic()));
-		String header = WebPushCrypto.vapidAuthorization("https://fcm.googleapis.com", "https://fresherpilot.pages.dev", 1_900_000_000L,
+		String header = WebPushCrypto.vapidAuthorization("https://fcm.googleapis.com", "https://noscambro.pages.dev", 1_900_000_000L,
 				vapid.getPrivate(), pub);
 		assertThat(header).startsWith("vapid t=").endsWith(", k=" + pub);
 		String jwt = header.substring("vapid t=".length(), header.indexOf(','));
 		String[] parts = jwt.split("\\.");
 		assertThat(new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8))
-			.isEqualTo("{\"aud\":\"https://fcm.googleapis.com\",\"exp\":1900000000,\"sub\":\"https://fresherpilot.pages.dev\"}");
+			.isEqualTo("{\"aud\":\"https://fcm.googleapis.com\",\"exp\":1900000000,\"sub\":\"https://noscambro.pages.dev\"}");
 		Signature v = Signature.getInstance("SHA256withECDSAinP1363Format");
 		v.initVerify(vapid.getPublic());
 		v.update((parts[0] + "." + parts[1]).getBytes(StandardCharsets.US_ASCII));

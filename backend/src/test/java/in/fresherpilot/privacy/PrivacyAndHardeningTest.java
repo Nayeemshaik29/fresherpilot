@@ -69,7 +69,7 @@ class PrivacyAndHardeningTest {
 			.params(s.id(), "https://fcm.googleapis.com/fcm/send/" + UUID.randomUUID()).update();
 		String body = mvc.perform(get("/api/me/export").header("Authorization", s.token()))
 			.andExpect(status().isOk())
-			.andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment; filename=\"fresherpilot-data-")))
+			.andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment; filename=\"noscambro-data-")))
 			.andExpect(header().string("Cache-Control", "no-store"))
 			.andExpect(jsonPath("$.account.email").exists())
 			.andExpect(jsonPath("$.profile.full_name").value("Ravi"))
