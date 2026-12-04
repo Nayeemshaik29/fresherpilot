@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '@/components/Card'
+import { ContactCard } from '@/components/ContactCard'
 import { NotificationSettings } from '@/components/NotificationSettings'
 import { YourData } from '@/components/YourData'
 import { Badge } from '@/components/ui/badge'
@@ -95,6 +96,7 @@ export function ProfilePage() {
           {unsubscribed === '1' ? t('profile.unsubscribed') : t('profile.unsubscribeFailed')}
         </p>
       )}
+      {token && me.data && <ContactCard />}
       {token && me.data && <NotificationSettings email={me.data.email} />}
 
       <ThemePicker />

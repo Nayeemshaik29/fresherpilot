@@ -4,7 +4,7 @@ import { useMe } from '@/lib/queries'
 import { BottomNav } from './BottomNav'
 
 /** Focused flows (sign-in, onboarding) hide the bottom nav. */
-const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent']
+const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extension']
 
 /** Pages reachable before accepting the privacy notice. */
 const CONSENT_FREE = ['/consent', '/privacy', '/signin', '/auth/callback']

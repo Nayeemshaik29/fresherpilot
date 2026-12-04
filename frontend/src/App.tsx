@@ -5,6 +5,7 @@ import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { ConsentPage } from './pages/ConsentPage'
 import { EmailPage } from './pages/EmailPage'
+import { ExtensionConnectPage } from './pages/ExtensionConnectPage'
 import { HomePage } from './pages/HomePage'
 import { InboxPage } from './pages/InboxPage'
 import { JobsPage } from './pages/JobsPage'
@@ -30,6 +31,7 @@ export function AppRoutes() {
         <Route path="consent" element={<RequireAuth><ConsentPage /></RequireAuth>} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+        <Route path="extension/connect" element={<RequireAuth><ExtensionConnectPage /></RequireAuth>} />
         <Route path="jobs" element={<JobsPage />} />
         <Route path="jobs/applications" element={<TrackerPage />} />
         <Route path="learn" element={<LearnPage />} />

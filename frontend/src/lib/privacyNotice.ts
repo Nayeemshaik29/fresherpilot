@@ -2,7 +2,7 @@
  * The privacy notice (India DPDP Act 2023), in simple English. Keep in sync with what the code actually does, and bump
  * PRIVACY_VERSION in the backend (UserGate) for material changes so every user re-accepts.
  */
-export const PRIVACY_VERSION = '2026-12-01'
+export const PRIVACY_VERSION = '2026-12-04'
 
 /** Set VITE_PRIVACY_CONTACT to the grievance officer's email before public launch. */
 export const PRIVACY_CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) || null
@@ -27,6 +27,8 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'From Google sign-in: your name, email address and profile photo.',
       'The text of the resume you upload (we do not keep the PDF file) and the profile you confirm: skills, education, projects, preferred cities and roles.',
       'Your job matches, saved jobs, application board and notes, and your learning progress.',
+      'Only if you add them: contact details for job applications (phone, city, LinkedIn, GitHub and portfolio links).',
+      'Only if you use the Chrome extension: the company, role and link of jobs you choose to save. It does not send us your browsing history or what is on other pages.',
       'Only if you connect Gmail: job-related emails from the last 2 weeks (sender, subject and up to 4,000 characters of text) and an encrypted access token. Personal emails are skipped and never stored.',
       'Only if you turn them on: your notification settings and a technical push address for your device.',
       'A log of actions in your account (for example "resume uploaded" or "email sent"), without email or resume content, for security.',
@@ -38,6 +40,7 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'To match you with jobs and explain why they fit.',
       'To show which skills employers want that you do not have yet, and suggest free courses.',
       'To sort recruiter emails, warn you about job scams and draft replies that you can edit and send.',
+      'To fill job application forms with your details when you click the Chrome extension. Those details then go to the website you are applying on. You check and submit the form yourself.',
       'To send your daily digest, if you turn it on.',
       'We do not sell your data, use it for advertising, or let anyone else use it for their own purposes.',
     ],
@@ -49,7 +52,7 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'Your resume text and emails are sent to an AI service only when it is a paid service that does not use the data to train or improve its models. Otherwise our own rules on our server do the work.',
       'Scam warnings never use AI. They come from fixed rules.',
       'Gmail data is used only to provide the inbox features you see, in line with the Google API Services User Data Policy, including its Limited Use requirements. It is not used for ads or to train AI models.',
-      'Our servers and database run on cloud providers (for example Oracle Cloud and Neon). Emails are sent with Brevo or Resend if you turn on email digests.',
+      'Our servers and database run on cloud providers (Oracle Cloud and Cloudflare). Emails are sent with Brevo or Resend if you turn on email digests.',
     ],
   },
   {

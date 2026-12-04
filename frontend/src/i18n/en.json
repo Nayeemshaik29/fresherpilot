@@ -390,5 +390,28 @@
     "deleteWarning": "This permanently deletes your profile, jobs, applications, learning progress and stored emails, and disconnects Gmail. It can't be undone.",
     "typeDelete": "Type DELETE to confirm",
     "deleteForever": "Delete forever"
+  },
+  "contact": {
+    "title": "Contact details for applications",
+    "body": "Optional. The FresherPilot Chrome extension uses these to fill job application forms on your computer.",
+    "phone": "Phone",
+    "currentCity": "Current city",
+    "linkedinUrl": "LinkedIn link",
+    "githubUrl": "GitHub link",
+    "portfolioUrl": "Portfolio link",
+    "urlHint": "Start the link with https://",
+    "save": "Save details",
+    "saved": "Saved.",
+    "extensionLink": "Connect the Chrome extension"
+  },
+  "extension": {
+    "title": "Connect the Chrome extension",
+    "can": "The extension will be able to:",
+    "canRead": "Read your name, email, contact details, skills and latest education, to fill forms when you click.",
+    "canSave": "Add a job you are looking at to your application board.",
+    "cannot": "It can't read your inbox, change your account or submit applications. To disconnect, use the extension, or \"Sign out on all devices\" in your Profile.",
+    "connect": "Connect",
+    "connected": "Connected. You can close this tab.",
+    "missing": "We can't find the extension in this browser. Install it in Chrome on your computer, then reload this page."
   }
 }
