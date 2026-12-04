@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ExternalLink, Mail, Plus, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, Mail, Mic, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -107,6 +107,9 @@ function AppCard({ app }: { app: Application }) {
           <ChevronRight />
         </Button>
       </div>
+      {(app.stage === 'INTERVIEW' || app.stage === 'ASSESSMENT') && (
+        <Button asChild size="sm" variant="secondary" className="w-full"><Link to={app.jobId ? `/learn/interview?job=${app.jobId}` : '/learn/interview'}><Mic aria-hidden />{t('interview.title')}</Link></Button>
+      )}
       {open && (
         <div className="space-y-3 border-t pt-2">
           {app.applyUrl && (

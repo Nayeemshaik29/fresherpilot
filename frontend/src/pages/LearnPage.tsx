@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Mic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '@/components/Card'
@@ -47,6 +47,17 @@ export function LearnPage() {
             <span className="block text-xs font-medium uppercase opacity-80">{t('learn.continue')}</span>
             <span className="block font-semibold">{todayStep.title}</span>
             <span className="block text-sm opacity-90">{todayRoadmap.title}</span>
+          </span>
+          <ArrowRight aria-hidden />
+        </Link>
+      )}
+
+      {token && (
+        <Link to="/learn/interview" className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-deep text-lime dark:bg-secondary" aria-hidden><Mic className="size-5" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t('interview.title')}</span>
+            <span className="block text-sm text-muted-foreground">{t('interview.cardBody')}</span>
           </span>
           <ArrowRight aria-hidden />
         </Link>

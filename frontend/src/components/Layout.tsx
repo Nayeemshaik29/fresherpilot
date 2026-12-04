@@ -1,12 +1,12 @@
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
-import { Suspense } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Suspense, useEffect } from 'react'
+import { Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { useToken } from '@/lib/auth'
 import { useMe } from '@/lib/queries'
 import { BottomNav } from './BottomNav'
 
 /** Focused flows (sign-in, onboarding) hide the bottom nav. */
-const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extension']
+const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extension', '/learn/interview/']
 
 /** Pages reachable before accepting the privacy notice. */
 const CONSENT_FREE = ['/consent', '/privacy', '/signin', '/auth/callback']
@@ -17,6 +17,11 @@ export function Layout() {
   const me = useMe()
   // 'default' is the router's key for the page the app opened on: it must paint at once, only later ones animate.
   const opened = key === 'default'
+  // New pages start at the top; Back keeps the browser's own position.
+  const nav = useNavigationType()
+  useEffect(() => {
+    if (nav !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, nav])
   const showNav = !NO_NAV.some((p) => pathname.startsWith(p))
   const consentFree = CONSENT_FREE.some((p) => pathname.startsWith(p))
   if (me.data?.consentRequired && !consentFree) {

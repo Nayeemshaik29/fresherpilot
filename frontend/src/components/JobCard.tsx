@@ -1,6 +1,7 @@
-import { Bookmark, BookmarkCheck, ChevronDown, ChevronUp, EyeOff, ExternalLink, MapPin, Sparkles } from 'lucide-react'
+import { Bookmark, BookmarkCheck, ChevronDown, ChevronUp, EyeOff, ExternalLink, MapPin, Mic, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { JobCard as Job } from '@/lib/api'
@@ -51,6 +52,9 @@ export function JobCard({ job }: { job: Job }) {
         <SkillList label={t('jobs.toLearn')} skills={job.missingSkills} tone="learn" />
       )}
 
+      {open && (
+        <Button asChild variant="outline" className="w-full"><Link to={`/learn/interview?job=${job.id}`}><Mic aria-hidden />{t('interview.practiseJob')}</Link></Button>
+      )}
       {open && (
         <div className="max-h-80 overflow-y-auto rounded-xl bg-muted p-3 text-sm whitespace-pre-line" aria-live="polite">
           {detail.isLoading ? t('common.loading') : detail.data?.description || t('jobs.noDescription')}

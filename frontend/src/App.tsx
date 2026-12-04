@@ -18,6 +18,8 @@ const CompanyPage = lazy(() => import('./pages/CompanyPage').then((x) => ({ defa
 const ConsentPage = lazy(() => import('./pages/ConsentPage').then((x) => ({ default: x.ConsentPage })))
 const EmailPage = lazy(() => import('./pages/EmailPage').then((x) => ({ default: x.EmailPage })))
 const ExtensionConnectPage = lazy(() => import('./pages/ExtensionConnectPage').then((x) => ({ default: x.ExtensionConnectPage })))
+const InterviewPage = lazy(() => import('./pages/InterviewPage').then((x) => ({ default: x.InterviewPage })))
+const InterviewsPage = lazy(() => import('./pages/InterviewsPage').then((x) => ({ default: x.InterviewsPage })))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((x) => ({ default: x.OnboardingPage })))
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage').then((x) => ({ default: x.RoadmapPage })))
 const TrackerPage = lazy(() => import('./pages/TrackerPage').then((x) => ({ default: x.TrackerPage })))
@@ -42,6 +44,8 @@ export function AppRoutes() {
         <Route path="jobs/companies/:id" element={<RequireAuth><CompanyPage /></RequireAuth>} />
         <Route path="jobs/applications" element={<TrackerPage />} />
         <Route path="learn" element={<LearnPage />} />
+        <Route path="learn/interview" element={<RequireAuth><InterviewsPage /></RequireAuth>} />
+        <Route path="learn/interview/:id" element={<RequireAuth><InterviewPage /></RequireAuth>} />
         <Route path="learn/:id" element={<RoadmapPage />} />
         <Route path="inbox" element={<InboxPage />} />
         <Route path="inbox/:id" element={<RequireAuth><EmailPage /></RequireAuth>} />

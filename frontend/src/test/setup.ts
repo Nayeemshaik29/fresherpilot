@@ -23,3 +23,6 @@ vi.stubGlobal('IntersectionObserver', class {
   unobserve() {}
   disconnect() {}
 })
+
+// jsdom has no layout, so nothing to scroll.
+window.scrollTo = () => {}
