@@ -549,5 +549,11 @@
     "yourAnswers": "Your answers",
     "again": "Practise again",
     "practiseJob": "Practise for this job"
+  },
+  "demo": {
+    "banner": "Demo app. What you enter stays on this phone. Job openings are a snapshot from December 2026.",
+    "signInTitle": "Try the demo",
+    "signInHint": "Type any name and email. Nothing is sent anywhere.",
+    "signInCta": "Start the demo"
   }
 }

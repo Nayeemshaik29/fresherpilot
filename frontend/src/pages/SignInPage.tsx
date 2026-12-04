@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api, googleSignInUrl } from '@/lib/api'
 import { setToken, useToken } from '@/lib/auth'
+import { DEMO } from '@/lib/demo'
 import { errorMessage } from '@/lib/errors'
 import { useProviders } from '@/lib/queries'
 
@@ -44,7 +45,7 @@ export function SignInPage() {
           </a>
         </Button>
       ) : (
-        <p className="text-center text-sm text-muted-foreground">{t('signin.googleMissing')}</p>
+        !DEMO && <p className="text-center text-sm text-muted-foreground">{t('signin.googleMissing')}</p>
       )}
 
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -62,8 +63,8 @@ export function SignInPage() {
 function DevLogin() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('dev@noscambro.local')
-  const [name, setName] = useState('Dev Fresher')
+  const [email, setEmail] = useState(DEMO ? '' : 'dev@noscambro.local')
+  const [name, setName] = useState(DEMO ? '' : 'Dev Fresher')
   const login = useMutation({
     mutationFn: () => api.post<{ token: string }>('/api/auth/dev-login', { email, name }),
     onSuccess: ({ token }) => {
@@ -78,8 +79,8 @@ function DevLogin() {
   return (
     <form onSubmit={submit} className="space-y-3 rounded-2xl border border-dashed p-4" aria-labelledby="dev-title">
       <div>
-        <h2 id="dev-title" className="font-semibold">{t('signin.devTitle')}</h2>
-        <p className="text-sm text-muted-foreground">{t('signin.devHint')}</p>
+        <h2 id="dev-title" className="font-semibold">{t(DEMO ? 'demo.signInTitle' : 'signin.devTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t(DEMO ? 'demo.signInHint' : 'signin.devHint')}</p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="dev-email">{t('signin.email')}</Label>
@@ -91,7 +92,7 @@ function DevLogin() {
       </div>
       {login.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(t, login.error)}</p>}
       <Button type="submit" variant="outline" className="w-full" disabled={login.isPending}>
-        {t('signin.devCta')}
+        {t(DEMO ? 'demo.signInCta' : 'signin.devCta')}
       </Button>
     </form>
   )

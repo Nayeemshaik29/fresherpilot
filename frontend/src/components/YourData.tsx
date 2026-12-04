@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { API_BASE, api } from '@/lib/api'
 import { getToken, setToken } from '@/lib/auth'
+import { DEMO } from '@/lib/demo'
 import { errorMessage } from '@/lib/errors'
 import { disablePush } from '@/lib/push'
 
@@ -56,9 +57,9 @@ export function YourData() {
         </p>
       </div>
       <div className="grid gap-2">
-        <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate()}>
+        {!DEMO && <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate()}>
           <Download aria-hidden />{download.isPending ? t('common.loading') : t('yourData.download')}
-        </Button>
+        </Button>}
         <Button variant="outline" disabled={everywhere.isPending} onClick={() => everywhere.mutate()}>
           <LogOut aria-hidden />{t('yourData.signOutEverywhere')}
         </Button>

@@ -1,4 +1,5 @@
 import { getToken, setToken } from './auth'
+import { send } from './demo'
 
 /** Base URL is empty in dev (Vite proxies /api) and set via VITE_API_BASE_URL in production builds. */
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
@@ -21,7 +22,7 @@ async function request<T>(method: string, path: string, body?: BodyInit, json = 
   if (body !== undefined && json) headers['Content-Type'] = 'application/json'
   let res: Response
   try {
-    res = await fetch(`${API_BASE}${path}`, { method, headers, body })
+    res = await send(`${API_BASE}${path}`, path, { method, headers, body })
   } catch {
     throw new ApiError(0, 'network', 'You seem to be offline. Check your connection and try again.')
   }

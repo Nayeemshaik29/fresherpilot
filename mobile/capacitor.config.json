@@ -1,0 +1,8 @@
+{
+  "appId": "in.noscambro.demo",
+  "appName": "NoScamBro Demo",
+  "webDir": "www",
+  "backgroundColor": "#06302f",
+  "android": { "allowMixedContent": false },
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

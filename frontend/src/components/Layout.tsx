@@ -1,7 +1,9 @@
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
 import { Suspense, useEffect } from 'react'
 import { Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useToken } from '@/lib/auth'
+import { DEMO } from '@/lib/demo'
 import { useMe } from '@/lib/queries'
 import { BottomNav } from './BottomNav'
 
@@ -12,6 +14,7 @@ const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extens
 const CONSENT_FREE = ['/consent', '/privacy', '/signin', '/auth/callback']
 
 export function Layout() {
+  const { t } = useTranslation()
   const { pathname, key } = useLocation()
   const token = useToken()
   const me = useMe()
@@ -34,6 +37,7 @@ export function Layout() {
     <MotionConfig reducedMotion="user">
     <div className="min-h-dvh pt-safe" style={{ paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}>
       <main className={`mx-auto max-w-lg px-4 pt-4 ${showNav ? 'pb-nav' : 'pb-6'}`}>
+        {DEMO && pathname !== '/' && <p className="mb-3 rounded-lg bg-secondary px-3 py-2 text-xs text-secondary-foreground">{t('demo.banner')}</p>}
         {waiting ? <div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Loading" /> : (
           <m.div key={pathname} initial={opened ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
             <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Loading" />}><Outlet /></Suspense>

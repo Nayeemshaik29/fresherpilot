@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { DEMO } from './demo'
 
 /** The parts of the Web Speech API we use. TypeScript's DOM types don't include recognition. */
 interface Recognition {
@@ -14,6 +15,8 @@ interface Recognition {
 type RecognitionCtor = new () => Recognition
 
 const ctor = () => {
+  // Android app web views list the API but refuse to listen.
+  if (DEMO) return undefined
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }

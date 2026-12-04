@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NoScamBro Demo</string>
+    <string name="title_activity_main">NoScamBro Demo</string>
+    <string name="package_name">in.noscambro.demo</string>
+    <string name="custom_url_scheme">in.noscambro.demo</string>
+</resources>
