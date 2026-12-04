@@ -8,7 +8,7 @@ Brand: **NoScamBro** (renamed from FresherPilot, 2026-12-04). Internal names sta
 **Phase 8 done** (`extension/`: MV3, fill form, save job, Naukri reminder; scoped token; `profile_contacts`). Naukri auto-refresh is untested on the live site (needs a login).
 Phase 7: (`infra/deploy`: Caddy auto-TLS → prod + staging backends → one Postgres+pgvector on the Oracle VM; GHCR multi-arch image; staging auto-deploy + ZAP, prod by approval; backups, Alloy → Grafana Cloud, Sentry, `ProdSafetyCheck`). Not live until the user creates the VM (docs/runbook.md).
 Also done: daily company openings (`companies/`), hiring mailboxes, LinkedIn referral searches, rebrand + Motion.
-Next: **Phase 9** — mock interview.
+**Phase 9 done** (mock interview). All planned phases are built; next is going live (docs/runbook.md "First deploy").
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
@@ -17,6 +17,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Background work: `queue.TaskQueue` (Postgres, SKIP LOCKED) + `TaskHandler` beans; types in `jobs.JobTasks`. Scheduling + ShedLock off in tests (`app.scheduling.enabled=false`); tests call `TaskWorker.drain()`.
 - Jobs: `jobs.sources.JobSources` (one class per source), `JobIngestionService`, `JobClassifier`, `MatchScorer` (pure), `MatchService`, `JobController`.
 - Companies: `content/companies.json` (one entry per company; `source`+`board` = public feed: greenhouse, lever, ashby, smartrecruiters; none = link only). `ContactExtractor` keeps team mailboxes on the company's own domain only, labelled APPLY/VERIFY/ACCESSIBILITY. Never fetch LinkedIn or store people; `Referral` only builds search links.
+- Interviews: `interview/` + `content/interview.json` (question bank; `InterviewRulesTest` is its quality gate: samples must cover their own points, questions must not give them away). Key-point check is rules only; AI project questions + review only via `availableForPersonalData()`. Voice = browser Web Speech API (`lib/speech.ts`), text only to the server.
 - Gmail: `gmail.GmailApi` (interface; tests mock it), `GmailConnectService`, `InboxService` (sync/draft/send), `ScamDetector` (rules only), `EmailClassifier` (job filter + batched LLM + keywords), `common.TokenCipher` (AES-GCM).
 - Tracker: `tracker.TrackerService` listens to `JobStatusChangedEvent` + `EmailClassifiedEvent` (forward-only auto moves). Notify: `PushGateway`/`WebPushSender` (allow-listed hosts), `EmailSender`, `DigestService` (hourly), `NotificationService`; SW push handler `frontend/public/push-sw.js`.
 - Learn: `/content` JSON → backend `learn.ContentCatalog` (bundled in jar; Docker context = repo root) + frontend `lib/content.ts` (`import.meta.glob`). `SkillGapService` (SQL, no LLM), `LearnService` (progress, IST streaks).
@@ -33,6 +34,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Extension: `cd extension && npm test && npm run e2e` (real Chromium); build origins via `FP_WEB_ORIGIN` / `FP_API_ORIGIN`.
 - Content links: `node content/check-links.mjs`. Never rename a roadmap step id (orphans progress).
 - Design: teal `#06302f`, pearl `#f6f3ec`, lime `#c8ff2e` (tokens in `index.css`). Lime is a fill or on teal, never text on pearl. Motion: `m.*` from `motion/react` only (LazyMotion strict); the first paint never animates from hidden.
+- React effects: use braces, never `useEffect(() => window.scrollTo(...))` (returns a promise in newer Chrome and crashes on unmount).
 - PWA: never add `webmanifest` to workbox `globPatterns` (duplicate precache entry breaks the SW). `e2e/offline.spec.ts` guards it.
 - Add shadcn component: `npx shadcn@latest add <name> -y </dev/null` then bump sizes to h-12 / text-base.
 

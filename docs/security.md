@@ -70,6 +70,10 @@
 ## In place (company pages)
 - **No personal contacts**: named people's addresses and anything outside the company's own domain are dropped (DPDP, and off-domain "HR" addresses are the usual scam). No LinkedIn scraping.
 
+## In place (mock interview)
+- Answers are personal data: sent to an AI only when the provider doesn't train on API data, inside delimiters with `<` and `>` removed; AI notes are shown as plain text. Included in the export, deleted with the account, 30 interviews kept.
+- No audio reaches the server. The microphone starts only after a tap and a one-time notice about where the browser sends speech.
+
 ## Accepted risks (reviewed 2026-12-01)
 | Item | Why accepted |
 |---|---|

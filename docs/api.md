@@ -89,6 +89,15 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | `payload_too_large` (413) | JSON body over 256 KB |
 | `unauthorized` (401) | missing/expired/invalid token |
 
+## Mock interviews
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/interviews` | `{jobId?}` → 7 questions (that job's skills first). 400 `profile_needed` without a confirmed profile. 10/hour |
+| GET | `/api/interviews`, `/api/interviews/{id}` | History (latest 30) and one interview. Key points and sample answers appear only after a question is answered |
+| PUT | `/api/interviews/{id}/answers/{position}` | `{answer}` → the question with feedback. Repeatable until finished |
+| POST | `/api/interviews/{id}/finish` | → `review`: key points mentioned, topics to revise, `ai` notes or null. 10/hour |
+| DELETE | `/api/interviews/{id}` | 204 |
+
 ## Companies
 | Method | Path | Purpose |
 |---|---|---|

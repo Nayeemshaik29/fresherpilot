@@ -23,6 +23,7 @@
 - **Matching**: `MatchScorer` weights skills, semantic similarity, target role, location and fresher-fit; freshers never see 3+ years / senior roles; generic skills (DSA, Git…) can't create a match alone. Top 200 per user stored in `job_matches` (`missing_skills` feeds Phase 3). One batched LLM call writes reasons for the top 5.
 - **Company openings**: `content/companies.json` lists the companies. Those with a public job-board feed (Greenhouse, Lever, Ashby, SmartRecruiters: 50 of 80) are read in the daily ingest; the rest are link-only because they have no public feed and scraping their portals isn't allowed or reliable. "New" = first seen in the last 24 h, excluding a board's first import. A job is open if it was on the board at the last check.
 - **Hiring contacts and referrals**: only shared mailboxes a company published in its own posts or careers page, on its own domain, shown with the sentence and source (most are for scam checks or accommodations, not resumes). Referral help opens LinkedIn people searches in the user's own account; the server never reads LinkedIn and stores no names.
+- **Mock interview**: 7 questions (introduction, 2 on the user's own projects, 3 technical, 1 HR) planned by rules from the profile, so it works with no AI. Technical questions come from `content/interview.json`; feedback is which key points an answer mentions, and the UI says it can't judge correctness. If `AI_PERSONAL_DATA_ALLOWED=true`, one AI call writes the project questions and one writes the final notes. Questions are stored as asked. Speech to text happens in the browser; the user is told that most browsers send the sound to their maker.
 - **Task queue**: `task_queue` table, `FOR UPDATE SKIP LOCKED`, exponential backoff, dedupe keys, stuck-task recovery. `TaskQueue` interface so Kafka can replace it.
 - **PWA, not native**: no store fees. Code stays Capacitor-ready (no browser-only API without a fallback).
 - **Content in Git** (`/content`): 11 roadmaps + per-skill resources as JSON, one source for both apps. The backend jar bundles it (Maven resource, so the Docker build context is the repo root); the PWA imports it via `import.meta.glob` as lazy chunks that the service worker precaches (offline). `content/check-links.mjs` checks every link in CI.
@@ -50,4 +51,4 @@
 | 6 | Security hardening, full CI security gates, DPDP pages | Done |
 | 7 | Deploy backend (Oracle VM, Docker + Caddy), staging + prod, monitoring | Done |
 | 8 | Chrome extension: fill applications, save jobs, Naukri reminder | Done |
-| 9 | Mock interview | Next |
+| 9 | Mock interview: own projects, skills, HR; voice or typing | Done |
