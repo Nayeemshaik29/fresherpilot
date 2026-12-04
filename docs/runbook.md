@@ -102,11 +102,11 @@ Stack (`infra/deploy/`): Caddy (auto-TLS) → `backend-prod` + `backend-staging`
 3. **DNS**: two A records to the VM's public IP, e.g. free DuckDNS `api-noscambro.duckdns.org` and `staging-api-noscambro.duckdns.org` (or a domain on Cloudflare, DNS-only/grey cloud).
 4. **CI deploy key**: `ssh-keygen -t ed25519 -N "" -f fp_deploy -C github-actions-deploy`.
 5. **Bootstrap**: `ssh ubuntu@VM`, download `infra/deploy/bootstrap.sh`, read it, `sudo bash bootstrap.sh "$(cat fp_deploy.pub)"`. It installs Docker, opens 80/443 in iptables, adds swap, hardens SSH, enables fail2ban + unattended upgrades, creates the `deploy` user (CI key = forced command, can only run `deploy.sh`), `/opt/fresherpilot`, and the nightly backup timer.
-6. **Secrets**: fill `/opt/fresherpilot/{.env,prod.env,staging.env}` from `env.example` (chmod 600). Separate JWT/token keys and Google OAuth clients per environment. **Copy `backup.key` to your password manager.**
+6. **Secrets**: `sudo -u deploy /opt/fresherpilot/setup-env.sh <api-domain> <staging-api-domain> <website-domain> <email>` creates the three env files with separate random secrets for prod and staging. Google and other keys can be added later (then `docker compose up -d` again). **Copy `backup.key` to your password manager.**
 7. **Google OAuth**: add `https://<api>/login/oauth2/code/google` and `https://<api>/api/gmail/oauth/callback` (and staging's) as redirect URIs.
 8. **Start**: `cd /opt/fresherpilot && sudo -u deploy docker compose up -d` → `curl https://<api>/api/health`.
 9. **GitHub** (Settings → Environments): create `staging` and `production`; on `production` add yourself as **required reviewer** and restrict to `main`. Repo secrets: `VM_HOST`, `VM_SSH_KEY` (private `fp_deploy`), `VM_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <VM>`). Variables: `BACKEND_DEPLOY_ENABLED=true`, `STAGING_API_URL`, `PROD_API_URL`, `STAGING_WEB_URL`, `VITE_API_BASE_URL` (prod API), `VITE_STAGING_API_BASE_URL`.
-10. **GHCR**: after the first push, GitHub → Packages → `fresherpilot-backend` → Package settings → visibility **Public** (no registry login needed on the VM).
+10. **GHCR**: the image is already public, so the VM needs no registry login.
 
 ### Routine
 - Deploy: merge to `main`. Staging updates automatically; approve the `production` job in Actions when staging looks right.

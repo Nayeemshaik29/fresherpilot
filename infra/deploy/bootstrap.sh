@@ -4,7 +4,7 @@
 #   curl -fsSLO https://raw.githubusercontent.com/Nayeemshaik29/fresherpilot/main/infra/deploy/bootstrap.sh
 #   less bootstrap.sh   # read it first
 #   sudo bash bootstrap.sh "ssh-ed25519 AAAA... github-actions-deploy"
-# Afterwards: fill the env files in /opt/fresherpilot (see env.example) and run `docker compose up -d` as 'deploy'.
+# Afterwards: run setup-env.sh, then `docker compose up -d` as 'deploy' (printed at the end).
 set -euo pipefail
 
 DEPLOY_KEY="${1:?pass the CI deploy public key (ssh-ed25519 ...) as the first argument}"
@@ -68,7 +68,7 @@ chown deploy:deploy /home/deploy/.ssh/authorized_keys && chmod 600 /home/deploy/
 
 echo "== app directory $APP_DIR"
 install -d -m 750 -o deploy -g deploy "$APP_DIR" "$APP_DIR/postgres" "$APP_DIR/alloy" "$APP_DIR/backups"
-for f in docker-compose.yml Caddyfile deploy.sh ci-deploy.sh backup.sh postgres/init.sh alloy/config.alloy env.example; do
+for f in docker-compose.yml Caddyfile deploy.sh ci-deploy.sh backup.sh setup-env.sh postgres/init.sh alloy/config.alloy env.example; do
   curl -fsSL "$REPO_RAW/$f" -o "$APP_DIR/$f"
 done
 chmod +x "$APP_DIR"/*.sh "$APP_DIR/postgres/init.sh"
@@ -102,11 +102,9 @@ systemctl enable --now fresherpilot-backup.timer
 cat <<DONE
 
 Done. Next (as root or via 'sudo -u deploy -i'):
-  1. Fill $APP_DIR/.env, prod.env, staging.env (and monitoring.env) from env.example. Generate secrets with
-     'openssl rand -base64 32'. Copy backup.key somewhere safe OFF this VM (password manager): without it,
-     backups cannot be restored.
-  2. Point DNS (A records) for API_DOMAIN and STAGING_API_DOMAIN at this VM's public IP.
-  3. Log in to GHCR only if the image is private: echo \$TOKEN | docker login ghcr.io -u <user> --password-stdin
+  1. Point DNS (A records) for the two API domains at this VM's public IP.
+  2. sudo -u deploy $APP_DIR/setup-env.sh <api-domain> <staging-api-domain> <website-domain> <your-email>
+  3. Copy $APP_DIR/backup.key somewhere safe OFF this VM (password manager): without it, backups cannot be restored.
   4. cd $APP_DIR && sudo -u deploy docker compose up -d   (add --profile monitoring for Grafana Alloy)
   5. curl https://\$API_DOMAIN/api/health
 DONE
