@@ -17,7 +17,7 @@ export const NOTICE_SUMMARY: string[] = [
   'Your resume and emails are read by rules on our own server. They are sent to an AI service only if that service has agreed not to use them to train its models.',
   'Gmail and email digests are optional. Nothing is ever sent from your Gmail without you tapping Send.',
   'You can download all your data or delete your account at any time from your Profile.',
-  'FresherPilot is for people aged 18 or older.',
+  'NoScamBro is for people aged 18 or older.',
 ]
 
 export const NOTICE_SECTIONS: NoticeSection[] = [
@@ -51,6 +51,7 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'Job descriptions and your skill list may be sent to an AI service (Google Gemini, with Groq as a backup) to explain job matches.',
       'Your resume text and emails are sent to an AI service only when it is a paid service that does not use the data to train or improve its models. Otherwise our own rules on our server do the work.',
       'Scam warnings never use AI. They come from fixed rules.',
+      'Company pages show only job openings and team email addresses that companies published themselves. LinkedIn searches open in your own LinkedIn account: we do not read LinkedIn or store anyone\'s LinkedIn details.',
       'Gmail data is used only to provide the inbox features you see, in line with the Google API Services User Data Policy, including its Limited Use requirements. It is not used for ads or to train AI models.',
       'Our servers and database run on cloud providers (Oracle Cloud and Cloudflare). Emails are sent with Brevo or Resend if you turn on email digests.',
     ],

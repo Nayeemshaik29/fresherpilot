@@ -57,7 +57,7 @@ public class ProfileService {
 	/** Not transactional on purpose: the LLM call must not hold a DB connection open. */
 	ProfileView uploadResume(UUID userId, byte[] pdfBytes, boolean consent) {
 		if (!consent && users.get(userId).getAiConsentAt() == null) {
-			throw new BadRequestException("consent_required", "Please agree to let FresherPilot read your resume.");
+			throw new BadRequestException("consent_required", "Please agree to let NoScamBro read your resume.");
 		}
 		users.recordAiConsent(userId);
 		String text = pdf.extract(pdfBytes);

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Logo } from '@/components/Logo'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api, googleSignInUrl } from '@/lib/api'
@@ -24,7 +25,7 @@ export function SignInPage() {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-sm flex-col justify-center gap-6">
       <div className="space-y-2 text-center">
-        <img src="/logo.svg" alt="" width={64} height={64} className="mx-auto rounded-2xl" />
+        <Logo className="mx-auto mb-6 w-52" />
         <h1 className="text-2xl font-bold">{t('signin.title')}</h1>
         <p className="text-muted-foreground">{t('signin.subtitle')}</p>
       </div>
@@ -61,7 +62,7 @@ export function SignInPage() {
 function DevLogin() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('dev@fresherpilot.local')
+  const [email, setEmail] = useState('dev@noscambro.local')
   const [name, setName] = useState('Dev Fresher')
   const login = useMutation({
     mutationFn: () => api.post<{ token: string }>('/api/auth/dev-login', { email, name }),

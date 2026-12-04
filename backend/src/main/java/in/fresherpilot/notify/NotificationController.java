@@ -83,7 +83,7 @@ class NotificationController {
 	@PostMapping("/test")
 	Map<String, Integer> test(@AuthenticationPrincipal Jwt jwt) {
 		int sent = notifications.pushToUser(userId(jwt),
-				"{\"title\":\"FresherPilot\",\"body\":\"Notifications are working. See you tomorrow morning!\",\"url\":\"/\",\"tag\":\"test\"}");
+				"{\"title\":\"NoScamBro\",\"body\":\"Notifications are working. See you tomorrow morning!\",\"url\":\"/\",\"tag\":\"test\"}");
 		return Map.of("sent", sent);
 	}
 

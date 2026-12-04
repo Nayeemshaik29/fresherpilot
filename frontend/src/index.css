@@ -2,16 +2,22 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* Headings only, Latin subset (the rest of the app uses system fonts: nothing to download). */
+@font-face {
+  font-family: 'Montserrat';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2-variations');
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand scale (indigo). System font stack: no web-font download on slow 4G. */
+/* NoScamBro palette: Deep Midnight Teal, Soft Pearl, Neon Lime.
+   Lime is a fill or sits on teal; it is never text on pearl (contrast 1.2:1). */
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
+  --color-teal-deep: #06302f;
+  --color-pearl: #f6f3ec;
+  --color-lime: #c8ff2e;
 }
 
 :root {
@@ -24,52 +30,52 @@
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 
-  /* shadcn/ui tokens (radix-nova), primary = brand indigo */
+  /* shadcn/ui tokens (radix-nova), primary = teal (light) / lime (dark) */
   --radius: 0.75rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.21 0.034 264.665);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.034 264.665);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.034 264.665);
-  --primary: oklch(0.511 0.262 276.966);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.962 0.018 272.314);
-  --secondary-foreground: oklch(0.359 0.144 278.697);
-  --muted: oklch(0.967 0.003 264.542);
-  --muted-foreground: oklch(0.446 0.03 256.802);
-  --accent: oklch(0.962 0.018 272.314);
-  --accent-foreground: oklch(0.359 0.144 278.697);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.928 0.006 264.531);
-  --input: oklch(0.872 0.01 258.338);
-  --ring: oklch(0.585 0.233 277.117);
+  --background: #f6f3ec;
+  --foreground: #06302f;
+  --card: #fffefb;
+  --card-foreground: #06302f;
+  --popover: #fffefb;
+  --popover-foreground: #06302f;
+  --primary: #06302f;
+  --primary-foreground: #f6f3ec;
+  --secondary: #e2ecdf;
+  --secondary-foreground: #0a3b39;
+  --muted: #eae7de;
+  --muted-foreground: #48605d;
+  --accent: #e2ecdf;
+  --accent-foreground: #0a3b39;
+  --destructive: #b3261e;
+  --border: #dcd8cb;
+  --input: #b9bdb0;
+  --ring: #1c7a6d;
 }
 
 .dark {
-  --background: oklch(0.165 0.015 280);
-  --foreground: oklch(0.967 0.003 264.542);
-  --card: oklch(0.205 0.02 280);
-  --card-foreground: oklch(0.967 0.003 264.542);
-  --popover: oklch(0.205 0.02 280);
-  --popover-foreground: oklch(0.967 0.003 264.542);
-  --primary: oklch(0.673 0.182 276.935);
-  --primary-foreground: oklch(0.165 0.015 280);
-  --secondary: oklch(0.257 0.09 281.288);
-  --secondary-foreground: oklch(0.93 0.034 272.788);
-  --muted: oklch(0.26 0.02 280);
-  --muted-foreground: oklch(0.75 0.02 264);
-  --accent: oklch(0.257 0.09 281.288);
-  --accent-foreground: oklch(0.93 0.034 272.788);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.673 0.182 276.935);
+  --background: #052423;
+  --foreground: #f6f3ec;
+  --card: #0a3331;
+  --card-foreground: #f6f3ec;
+  --popover: #0a3331;
+  --popover-foreground: #f6f3ec;
+  --primary: #c8ff2e;
+  --primary-foreground: #06302f;
+  --secondary: #1a5a51;
+  --secondary-foreground: #e6f5d0;
+  --muted: #0f3d3a;
+  --muted-foreground: #a9c2bb;
+  --accent: #1a5a51;
+  --accent-foreground: #e6f5d0;
+  --destructive: #ff8a7a;
+  --border: rgb(246 243 236 / 14%);
+  --input: rgb(246 243 236 / 24%);
+  --ring: #c8ff2e;
 }
 
 @theme inline {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
-  --font-heading: var(--font-sans);
+  --font-heading: 'Montserrat', var(--font-sans);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -105,6 +111,11 @@
   body {
     @apply bg-background text-foreground;
     overscroll-behavior-y: none;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
   }
   /* 16px+ inputs stop iOS Safari auto-zoom on focus. */
   input,

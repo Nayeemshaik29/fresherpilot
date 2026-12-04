@@ -31,16 +31,16 @@ export default defineConfig({
       pwaAssets: { config: true, overrideManifestIcons: true },
       includeAssets: ['logo.svg'],
       manifest: {
-        name: 'FresherPilot',
-        short_name: 'FresherPilot',
-        description: 'Free AI career agent for IT freshers: learn, find jobs, handle recruiter emails.',
+        name: 'NoScamBro',
+        short_name: 'NoScamBro',
+        description: 'Real openings from company career pages, scam checks and free learning for IT freshers.',
         lang: 'en-IN',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#4f46e5',
-        background_color: '#ffffff',
+        theme_color: '#06302f',
+        background_color: '#06302f',
         categories: ['education', 'productivity', 'business'],
       },
       workbox: {
@@ -54,7 +54,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//, /^\/login\/oauth2\//],
         // No 'webmanifest' here: the plugin already precaches the manifest, and a duplicate entry makes Workbox throw.
         // Learning roadmaps are bundled JS chunks, so they are precached here and work offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       },
       devOptions: { enabled: false },
     }),

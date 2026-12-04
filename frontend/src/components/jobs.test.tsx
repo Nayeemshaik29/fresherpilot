@@ -44,7 +44,7 @@ afterEach(() => {
 describe('JobCard', () => {
   it('shows match, skills you have vs to learn, and a safe external apply link', () => {
     wrap(<JobCard job={job()} />)
-    expect(screen.getByText('82% match')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '82% match' })).toBeInTheDocument()
     expect(within(screen.getByRole('list', { name: 'You have' })).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['Java', 'SQL'])
     expect(within(screen.getByRole('list', { name: 'Skills to learn' })).getByText('Docker')).toBeInTheDocument()
     const apply = screen.getByRole('link', { name: /Apply/ })

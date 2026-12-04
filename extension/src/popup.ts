@@ -29,7 +29,7 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new Error("Can't reach FresherPilot. Check your connection and try again.")
+    throw new Error("Can't reach NoScamBro. Check your connection and try again.")
   }
   if (res.status === 401) {
     await chrome.storage.local.remove('token')
@@ -97,7 +97,7 @@ onClick('fill', async () => {
   const frames = await inPage(tab.id, true, (p: Autofill): FillResult => fresherpilot.fill(p), profile)
   const filled = frames.reduce((n, f) => n + f.filled, 0)
   const missing = [...new Set(frames.flatMap((f) => f.missing))].map((k) => LABELS[k]).filter(Boolean)
-  const tip = missing.length ? ` Add your ${missing.join(', ')} in FresherPilot → Profile to fill more.` : ''
+  const tip = missing.length ? ` Add your ${missing.join(', ')} in NoScamBro → Profile to fill more.` : ''
   status(filled
     ? `Filled ${filled} ${filled === 1 ? 'field' : 'fields'}, outlined in blue. Check them, attach your resume and submit yourself.${tip}`
     : `No empty fields we recognise here. If the form is embedded from another site, open it in its own tab.${tip}`)

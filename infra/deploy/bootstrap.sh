@@ -81,7 +81,7 @@ chown -R deploy:deploy "$APP_DIR"
 echo "== nightly backups at 02:30 IST (21:00 UTC)"
 cat > /etc/systemd/system/fresherpilot-backup.service <<UNIT
 [Unit]
-Description=FresherPilot encrypted database backup
+Description=NoScamBro encrypted database backup
 [Service]
 Type=oneshot
 User=deploy
@@ -89,7 +89,7 @@ ExecStart=$APP_DIR/backup.sh
 UNIT
 cat > /etc/systemd/system/fresherpilot-backup.timer <<'UNIT'
 [Unit]
-Description=Nightly FresherPilot backup
+Description=Nightly NoScamBro backup
 [Timer]
 OnCalendar=*-*-* 21:00:00 UTC
 Persistent=true

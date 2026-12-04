@@ -1,21 +1,26 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
-import { ConsentPage } from './pages/ConsentPage'
-import { EmailPage } from './pages/EmailPage'
-import { ExtensionConnectPage } from './pages/ExtensionConnectPage'
 import { HomePage } from './pages/HomePage'
 import { InboxPage } from './pages/InboxPage'
 import { JobsPage } from './pages/JobsPage'
 import { LearnPage } from './pages/LearnPage'
-import { OnboardingPage } from './pages/OnboardingPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { ProfilePage } from './pages/ProfilePage'
-import { RoadmapPage } from './pages/RoadmapPage'
 import { SignInPage } from './pages/SignInPage'
-import { TrackerPage } from './pages/TrackerPage'
+
+/** Not needed for the first screen. The service worker precaches these chunks, so they still work offline. */
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage').then((x) => ({ default: x.CompaniesPage })))
+const CompanyPage = lazy(() => import('./pages/CompanyPage').then((x) => ({ default: x.CompanyPage })))
+const ConsentPage = lazy(() => import('./pages/ConsentPage').then((x) => ({ default: x.ConsentPage })))
+const EmailPage = lazy(() => import('./pages/EmailPage').then((x) => ({ default: x.EmailPage })))
+const ExtensionConnectPage = lazy(() => import('./pages/ExtensionConnectPage').then((x) => ({ default: x.ExtensionConnectPage })))
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((x) => ({ default: x.OnboardingPage })))
+const RoadmapPage = lazy(() => import('./pages/RoadmapPage').then((x) => ({ default: x.RoadmapPage })))
+const TrackerPage = lazy(() => import('./pages/TrackerPage').then((x) => ({ default: x.TrackerPage })))
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, refetchOnWindowFocus: false } },
@@ -33,6 +38,8 @@ export function AppRoutes() {
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="extension/connect" element={<RequireAuth><ExtensionConnectPage /></RequireAuth>} />
         <Route path="jobs" element={<JobsPage />} />
+        <Route path="jobs/companies" element={<RequireAuth><CompaniesPage /></RequireAuth>} />
+        <Route path="jobs/companies/:id" element={<RequireAuth><CompanyPage /></RequireAuth>} />
         <Route path="jobs/applications" element={<TrackerPage />} />
         <Route path="learn" element={<LearnPage />} />
         <Route path="learn/:id" element={<RoadmapPage />} />

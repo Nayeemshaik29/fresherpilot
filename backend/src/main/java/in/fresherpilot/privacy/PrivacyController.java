@@ -50,7 +50,7 @@ class PrivacyController {
 	@GetMapping("/export")
 	ResponseEntity<Map<String, Object>> export(@AuthenticationPrincipal Jwt jwt) {
 		return ResponseEntity.ok()
-			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"fresherpilot-data-" + LocalDate.now() + ".json\"")
+			.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"noscambro-data-" + LocalDate.now() + ".json\"")
 			.header(HttpHeaders.CACHE_CONTROL, "no-store")
 			.contentType(MediaType.APPLICATION_JSON)
 			.body(privacy.export(userId(jwt)));

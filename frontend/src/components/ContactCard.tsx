@@ -28,7 +28,7 @@ export function ContactCard() {
   const { t } = useTranslation()
   const contact = useQuery({ queryKey: ['contact'], queryFn: () => api.get<Contact>('/api/profile/contact'), retry: false })
   return (
-    <section aria-labelledby="contact-title" className="space-y-3 rounded-2xl border p-4">
+    <section aria-labelledby="contact-title" className="space-y-3 rounded-2xl border bg-card p-4">
       <div>
         <h2 id="contact-title" className="font-semibold">{t('contact.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('contact.body')}</p>

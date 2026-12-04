@@ -30,9 +30,9 @@ await build({
 const icons = { 16: 'icon16.png', 48: 'icon48.png', 128: 'icon128.png' }
 writeFileSync('dist/manifest.json', JSON.stringify({
   manifest_version: 3,
-  name: 'FresherPilot',
+  name: 'NoScamBro',
   version,
-  description: 'Fill job applications from your FresherPilot profile and save jobs to your board. Acts only when you click.',
+  description: 'Fill job applications from your NoScamBro profile and save jobs to your board. Acts only when you click.',
   minimum_chrome_version: '120',
   icons,
   action: { default_popup: 'popup.html', default_icon: icons },
@@ -46,7 +46,7 @@ writeFileSync('dist/manifest.json', JSON.stringify({
 }, null, 2))
 
 if (release) {
-  const zip = `fresherpilot-extension-${version}.zip`
+  const zip = `noscambro-extension-${version}.zip`
   rmSync(zip, { force: true })
   execFileSync('zip', ['-qr', `../${zip}`, '.'], { cwd: 'dist' })
   console.log(`wrote ${zip}`)

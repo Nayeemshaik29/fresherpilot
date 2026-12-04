@@ -67,6 +67,9 @@
 - **Page access**: no host permissions. Filling skips hidden, transparent, clipped and off-screen fields (data-harvesting traps), never overwrites, never submits, and is offered only on https pages. The popup names the site first.
 - **Portal terms**: the popup always shows that job sites may restrict such tools. Naukri refresh needs a click, runs at most once a day and re-saves the user's own unchanged text.
 
+## In place (company pages)
+- **No personal contacts**: named people's addresses and anything outside the company's own domain are dropped (DPDP, and off-domain "HR" addresses are the usual scam). No LinkedIn scraping.
+
 ## Accepted risks (reviewed 2026-12-01)
 | Item | Why accepted |
 |---|---|

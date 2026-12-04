@@ -1,4 +1,4 @@
-# FresherPilot
+# NoScamBro
 
 A free AI career agent for IT freshers in India: learning roadmaps, job matching from legal public
 sources, a recruiter-email assistant with scam checks, and a skill-gap engine that links the two.

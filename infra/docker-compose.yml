@@ -47,7 +47,7 @@ services:
       GMAIL_REDIRECT_URI: ${GMAIL_REDIRECT_URI:-http://localhost:5173/api/gmail/oauth/callback}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-https://fresherpilot.pages.dev}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-https://noscambro.pages.dev}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-brevo}
       EMAIL_API_KEY: ${EMAIL_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-}

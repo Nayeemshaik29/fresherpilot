@@ -89,6 +89,12 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | `payload_too_large` (413) | JSON body over 256 KB |
 | `unauthorized` (401) | missing/expired/invalid token |
 
+## Companies
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/companies` | `{companies, openings, newToday, checkedAt, items[]}`. `live: false` = no public feed, counts unknown |
+| GET | `/api/companies/{id}` | Openings (fresher-friendly first, senior titles last), published hiring mailboxes with purpose and source, referral searches and messages |
+
 ## Chrome extension
 Only the extension token works here (the app token gets 403), and the extension token gets 403 everywhere else. CORS allows `chrome-extension://` origins on these paths only.
 | Method | Path | Purpose |

@@ -4,14 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { JobCard as Job } from '@/lib/api'
+import { ScoreRing } from '@/components/ScoreRing'
 import { timeAgo, useJobDetail, useSetJobStatus } from '@/lib/jobs'
 import { useCreateApplication } from '@/lib/tracker'
-
-function scoreTone(score: number) {
-  if (score >= 70) return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
-  if (score >= 45) return 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
-  return 'bg-muted text-muted-foreground'
-}
 
 export function JobCard({ job }: { job: Job }) {
   const { t, i18n } = useTranslation()
@@ -25,15 +20,13 @@ export function JobCard({ job }: { job: Job }) {
   const titleId = `job-${job.id}-title`
 
   return (
-    <article aria-labelledby={titleId} className="space-y-3 rounded-2xl border p-4">
+    <article aria-labelledby={titleId} className="space-y-3 rounded-2xl border bg-card p-4">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={titleId} className="font-semibold leading-snug">{job.title}</h2>
           <p className="text-sm text-muted-foreground">{job.company}</p>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${scoreTone(job.score)}`}>
-          {t('jobs.match', { score: job.score })}
-        </span>
+        <ScoreRing score={job.score} label={t('jobs.match', { score: job.score })} />
       </header>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
@@ -132,7 +125,7 @@ function SkillList({ label, skills, tone }: { label: string; skills: string[]; t
 
 export function JobCardSkeleton() {
   return (
-    <div className="space-y-3 rounded-2xl border p-4" aria-hidden>
+    <div className="space-y-3 rounded-2xl border bg-card p-4" aria-hidden>
       <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
       <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
       <div className="h-4 w-full animate-pulse rounded bg-muted" />

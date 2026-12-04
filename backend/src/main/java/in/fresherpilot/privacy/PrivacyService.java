@@ -49,7 +49,7 @@ public class PrivacyService {
 			throw new BadRequestException("privacy_version_mismatch", "The privacy notice has changed. Please read the latest version.");
 		}
 		if (!adult) {
-			throw new BadRequestException("age_required", "FresherPilot is for people aged 18 or older.");
+			throw new BadRequestException("age_required", "NoScamBro is for people aged 18 or older.");
 		}
 		users.acceptPrivacy(userId, version);
 	}

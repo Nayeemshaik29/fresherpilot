@@ -12,7 +12,7 @@
 
 ## Google sign-in setup (one time)
 1. https://console.cloud.google.com → create project `fresherpilot`.
-2. **APIs & Services → OAuth consent screen**: External, app name FresherPilot, your support email. Scopes: `openid`, `email`, `profile`. Publishing status **Testing**; add up to 100 test users' Gmail addresses.
+2. **APIs & Services → OAuth consent screen**: External, app name NoScamBro, your support email. Scopes: `openid`, `email`, `profile`. Publishing status **Testing**; add up to 100 test users' Gmail addresses.
 3. **Credentials → Create credentials → OAuth client ID → Web application.**
    - Authorised redirect URIs:
      - `http://localhost:5173/login/oauth2/code/google` (local: Vite proxies to the backend)
@@ -66,6 +66,9 @@ False positives: Dependency-Check → `backend/dependency-check-suppressions.xml
 - **User asks for deletion by email**: they can do it in Profile → Your data. If they can't sign in, verify ownership of the email, then `DELETE FROM users WHERE email = ?` (cascades) and revoke any Gmail grant from the Google Cloud console.
 - **Turning on AI for resumes/emails**: only after enabling billing on the Gemini project (paid-tier data terms) set `AI_PERSONAL_DATA_ALLOWED=true`, and update the privacy notice if providers change.
 
+## Adding a company
+Add an entry to `content/companies.json` (`id`, `name`, email `domain`, `careersUrl`). If its careers page is hosted on Greenhouse, Lever, Ashby or SmartRecruiters, also set `source` and `board` (the name in the board URL). Then run `node content/check-links.mjs`. Hand-added `contacts` need a `purpose`, the company's own wording in `note`, and a `sourceUrl`.
+
 ## Learning content
 - Edit or add `content/roadmaps/<id>.json` (`id`, `title`, `summary`, `level`, `estHours`, `skills` = canonical names from `SkillCatalog`, `steps[{id, title, description, resources[{title, url, type}]}]`). Free resources only.
 - Extra links for skills without a roadmap: `content/skills.json`.
@@ -81,12 +84,12 @@ False positives: Dependency-Check → `backend/dependency-check-suppressions.xml
 `.github/workflows/deploy-frontend.yml` builds `frontend/` and deploys `dist/` with Wrangler on every push to `main` that touches `frontend/`.
 
 One-time setup:
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → **Direct Upload**, project name `fresherpilot`.
+1. Cloudflare dashboard → Workers & Pages → Create → Pages → **Direct Upload**, project name `noscambro`.
 2. Create an API token with **Account → Cloudflare Pages → Edit**.
 3. GitHub repo → Settings → Secrets and variables → Actions:
    - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
    - Variables: `CLOUDFLARE_PAGES_ENABLED=true` (the deploy job is skipped until this is set), and `VITE_API_BASE_URL` (optional until Phase 7)
-4. The site is served at `https://fresherpilot.pages.dev` (free subdomain).
+4. The site is served at `https://noscambro.pages.dev` (free subdomain).
 
 SPA routing: `frontend/public/_redirects`. Headers/CSP: `frontend/public/_headers`.
 
@@ -96,7 +99,7 @@ Stack (`infra/deploy/`): Caddy (auto-TLS) → `backend-prod` + `backend-staging`
 ### First deploy (one time)
 1. **VM**: Oracle Cloud → Compute → Create instance → Ubuntu 24.04, shape `VM.Standard.A1.Flex` 2 OCPU / 12 GB (Always Free; if "out of capacity", retry another availability domain or later). Upload your own SSH key. Mumbai/Hyderabad region for low latency.
 2. **Network**: VCN → default security list → add ingress TCP 80, TCP 443, UDP 443 from 0.0.0.0/0.
-3. **DNS**: two A records to the VM's public IP, e.g. free DuckDNS `api-fresherpilot.duckdns.org` and `staging-api-fresherpilot.duckdns.org` (or a domain on Cloudflare, DNS-only/grey cloud).
+3. **DNS**: two A records to the VM's public IP, e.g. free DuckDNS `api-noscambro.duckdns.org` and `staging-api-noscambro.duckdns.org` (or a domain on Cloudflare, DNS-only/grey cloud).
 4. **CI deploy key**: `ssh-keygen -t ed25519 -N "" -f fp_deploy -C github-actions-deploy`.
 5. **Bootstrap**: `ssh ubuntu@VM`, download `infra/deploy/bootstrap.sh`, read it, `sudo bash bootstrap.sh "$(cat fp_deploy.pub)"`. It installs Docker, opens 80/443 in iptables, adds swap, hardens SSH, enables fail2ban + unattended upgrades, creates the `deploy` user (CI key = forced command, can only run `deploy.sh`), `/opt/fresherpilot`, and the nightly backup timer.
 6. **Secrets**: fill `/opt/fresherpilot/{.env,prod.env,staging.env}` from `env.example` (chmod 600). Separate JWT/token keys and Google OAuth clients per environment. **Copy `backup.key` to your password manager.**
@@ -117,7 +120,7 @@ Stack (`infra/deploy/`): Caddy (auto-TLS) → `backend-prod` + `backend-staging`
 - Whole VM lost or reclaimed: new VM → steps 1–8 → restore the latest dump from Object Storage → redeploy the last tag.
 
 ### Monitoring (all free tiers)
-- **UptimeRobot**: HTTP(s) keyword monitors on `https://<api>/api/health` and staging, keyword `UP`, 5-min interval, email alerts. Also monitor `https://fresherpilot.pages.dev`.
+- **UptimeRobot**: HTTP(s) keyword monitors on `https://<api>/api/health` and staging, keyword `UP`, 5-min interval, email alerts. Also monitor `https://noscambro.pages.dev`.
 - **Grafana Cloud**: create a stack (Mumbai region) → Connections → Prometheus/Loki details + an access-policy token with `metrics:write`, `logs:write` → fill `monitoring.env` → `docker compose --profile monitoring up -d`. Import dashboard "JVM (Micrometer)" (ID 4701); alert on `up == 0`, 5xx rate, and heap > 85 %.
 - **Sentry**: create a Spring Boot project → `SENTRY_DSN` in `prod.env`/`staging.env` (environment tagged automatically; no PII, no request bodies, 4xx ignored).
 - Oracle idle reclamation: Always Free VMs with < 20 % CPU/network/memory for 7 days may be reclaimed. Two JVMs + Postgres normally keep memory above that; if Oracle emails a warning, upgrade the account to Pay-As-You-Go (stays free within Always Free limits).

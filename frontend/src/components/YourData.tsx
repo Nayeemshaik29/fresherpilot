@@ -33,7 +33,7 @@ export function YourData() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `fresherpilot-data-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `noscambro-data-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       URL.revokeObjectURL(url)
     },
@@ -48,7 +48,7 @@ export function YourData() {
   })
 
   return (
-    <section aria-labelledby="your-data" className="space-y-3 rounded-2xl border p-4">
+    <section aria-labelledby="your-data" className="space-y-3 rounded-2xl border bg-card p-4">
       <div>
         <h2 id="your-data" className="font-semibold">{t('yourData.title')}</h2>
         <p className="text-sm text-muted-foreground">

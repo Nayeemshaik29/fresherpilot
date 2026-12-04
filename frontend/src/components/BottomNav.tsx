@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { m } from 'motion/react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { HomeIcon, InboxIcon, JobsIcon, LearnIcon, ProfileIcon } from './Icons'
 
@@ -12,21 +13,35 @@ const items = [
 
 export function BottomNav() {
   const { t } = useTranslation()
+  const { pathname } = useLocation()
+  const active = items.findIndex(({ to }) => (to === '/' ? pathname === '/' : pathname.startsWith(to)))
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0b0b14]/95"
+      className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur"
       style={{ paddingBottom: 'var(--safe-bottom)', paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}
     >
-      <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
+      <ul className="relative mx-auto grid h-16 max-w-lg grid-cols-5">
+        {active >= 0 && (
+          <m.li
+            aria-hidden
+            role="presentation"
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-1/5 justify-center pt-2"
+            initial={false}
+            animate={{ x: `${active * 100}%` }}
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+          >
+            <span className="mt-px h-7 w-14 rounded-full bg-lime" />
+          </m.li>
+        )}
         {items.map(({ to, key, Icon }) => (
           <li key={key}>
             <NavLink
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `flex h-full min-h-12 flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-brand-600 ${
-                  isActive ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'
+                `relative flex h-full min-h-12 flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-ring ${
+                  isActive ? 'text-foreground [&>svg]:text-teal-deep' : 'text-muted-foreground'
                 }`
               }
             >

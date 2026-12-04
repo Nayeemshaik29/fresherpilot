@@ -1,4 +1,4 @@
-# FresherPilot — build spec (summary)
+# NoScamBro — build spec (summary)
 
 The full original build prompt was supplied in the Claude Code session that created this repo. This is the
 condensed spec the project follows; `CLAUDE.md` tracks the current phase.

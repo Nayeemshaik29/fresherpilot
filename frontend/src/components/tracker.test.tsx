@@ -77,7 +77,7 @@ describe('NotificationSettings', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => settings })))
     wrap(<NotificationSettings email="ravi@example.com" />)
-    expect(await screen.findByText(/add FresherPilot to your Home Screen/)).toBeInTheDocument()
+    expect(await screen.findByText(/add NoScamBro to your Home Screen/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Turn on notifications' })).not.toBeInTheDocument()
   })
 

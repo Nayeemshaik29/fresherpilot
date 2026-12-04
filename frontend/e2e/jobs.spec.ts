@@ -62,7 +62,7 @@ test('home shows top jobs and the job feed supports details, save and hide', asy
 
   await expect(page.getByRole('heading', { name: 'Jobs', exact: true })).toBeVisible()
   const first = page.getByRole('article', { name: 'Junior Java Developer' })
-  await expect(first.getByText('79% match')).toBeVisible()
+  await expect(first.getByRole('img', { name: '79% match' })).toBeVisible()
   await expect(first.getByRole('list', { name: 'Skills to learn' })).toContainText('Docker')
   await expect(first.getByRole('link', { name: /Apply/ })).toHaveAttribute('href', 'https://acme.test/jobs/1')
 

@@ -136,7 +136,7 @@ public class DigestService {
 		List<String> channels = new ArrayList<>();
 		if (!d.isEmpty()) {
 			if (settings.digestPush() && settings.devices() > 0) {
-				String payload = json.writeValueAsString(java.util.Map.of("title", "Your FresherPilot plan for today",
+				String payload = json.writeValueAsString(java.util.Map.of("title", "Your NoScamBro plan for today",
 						"body", d.summary(), "url", d.scamAlerts() > 0 ? "/inbox" : "/", "tag", "daily-digest"));
 				if (notifications.pushToUser(userId, payload) > 0) {
 					channels.add("push");
@@ -166,7 +166,7 @@ public class DigestService {
 	}
 
 	static String subject(Digest d) {
-		return d.scamAlerts() > 0 ? "⚠ Job scam alert + your plan for today" : "Your FresherPilot plan for today";
+		return d.scamAlerts() > 0 ? "⚠ Job scam alert + your plan for today" : "Your NoScamBro plan for today";
 	}
 
 	String html(Digest d, String unsubscribeUrl) {
@@ -202,7 +202,7 @@ public class DigestService {
 	}
 
 	String text(Digest d, String unsubscribeUrl) {
-		StringBuilder sb = new StringBuilder("Your FresherPilot plan for today\n\n").append(d.summary()).append("\n");
+		StringBuilder sb = new StringBuilder("Your NoScamBro plan for today\n\n").append(d.summary()).append("\n");
 		d.topJobs().forEach(j -> sb.append("- ").append(j).append('\n'));
 		return sb.append("\nOpen the app: ").append(auth.frontendUrl()).append("\n\nUnsubscribe: ").append(unsubscribeUrl).toString();
 	}

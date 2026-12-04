@@ -1,4 +1,4 @@
-# FresherPilot Chrome extension (Manifest V3)
+# NoScamBro Chrome extension (Manifest V3)
 
 Runs in the user's own browser and acts only when they click:
 - **Fill this form**: types the profile and contact details into the visible, empty fields of the current page. Never overwrites, never touches hidden fields, never submits. The user attaches the resume and submits.
@@ -17,7 +17,7 @@ npm run e2e     # built extension in real Chromium (needs localhost:5173 and :80
 Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → `extension/dist`. Then click the icon → Connect.
 
 ## Release
-`FP_WEB_ORIGIN=https://… FP_API_ORIGIN=https://… npm run package` writes `fresherpilot-extension-<version>.zip`.
+`FP_WEB_ORIGIN=https://… FP_API_ORIGIN=https://… npm run package` writes `noscambro-extension-<version>.zip`.
 Free: share the zip (users unzip and "Load unpacked"). Chrome Web Store: one-time developer registration fee, needs a privacy policy URL (`/privacy`).
 
 ## Files

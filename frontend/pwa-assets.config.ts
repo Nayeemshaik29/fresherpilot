@@ -12,7 +12,7 @@ export default defineConfig({
     appleSplashScreens: createAppleSplashScreens(
       {
         padding: 0.4,
-        resizeOptions: { background: '#4f46e5', fit: 'contain' },
+        resizeOptions: { background: '#06302f', fit: 'contain' },
         linkMediaOptions: { log: false, addMediaScreen: true, basePath: '/', xhtml: false },
       },
       ['iPhone 6', 'iPhone 11', 'iPhone 13', 'iPhone 14 Pro', 'iPhone 15 Pro Max', 'iPad Air 9.7"'],

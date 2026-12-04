@@ -51,7 +51,7 @@ public interface EmailSender {
 		@Override
 		public void send(String to, String subject, String html, String text, String unsubscribeUrl) {
 			http.post().uri("/smtp/email").contentType(MediaType.APPLICATION_JSON)
-				.body(Map.of("sender", Map.of("name", "FresherPilot", "email", from), "to", List.of(Map.of("email", to)),
+				.body(Map.of("sender", Map.of("name", "NoScamBro", "email", from), "to", List.of(Map.of("email", to)),
 						"subject", subject, "htmlContent", html, "textContent", text, "headers", unsubscribeHeaders(unsubscribeUrl)))
 				.retrieve().toBodilessEntity();
 		}
@@ -77,7 +77,7 @@ public interface EmailSender {
 		@Override
 		public void send(String to, String subject, String html, String text, String unsubscribeUrl) {
 			http.post().uri("/emails").contentType(MediaType.APPLICATION_JSON)
-				.body(Map.of("from", "FresherPilot <" + from + ">", "to", List.of(to), "subject", subject, "html", html,
+				.body(Map.of("from", "NoScamBro <" + from + ">", "to", List.of(to), "subject", subject, "html", html,
 						"text", text, "headers", unsubscribeHeaders(unsubscribeUrl)))
 				.retrieve().toBodilessEntity();
 		}

@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { EmailsCard } from '@/components/EmailsCard'
 import { SkillGapCard, TodayTaskCard } from '@/components/HomeLearnCards'
+import { CompanyNewsCard } from '@/components/CompanyNewsCard'
+import { Landing } from '@/components/Landing'
 import { InstallBanner } from '@/components/InstallBanner'
 import { TopJobs } from '@/components/TopJobs'
 import { Button } from '@/components/ui/button'
@@ -17,6 +19,7 @@ export function HomePage() {
   const me = useMe()
   const health = useQuery({ queryKey: ['health'], queryFn: () => api.get<Health>('/api/health'), retry: 1 })
   const firstName = me.data?.name?.split(' ')[0]
+  if (!token) return <Landing />
   const ready = Boolean(token) && me.data?.profileStatus === 'CONFIRMED'
 
   return (
@@ -37,9 +40,6 @@ export function HomePage() {
         </span>
       </header>
 
-      {!token && (
-        <CtaCard title={t('home.signInTitle')} body={t('home.signInBody')} to="/signin" cta={t('home.signInCta')} />
-      )}
       {token && me.data?.profileStatus === 'NONE' && (
         <CtaCard title={t('home.finishTitle')} body={t('home.finishBody')} to="/onboarding" cta={t('home.finishCta')} />
       )}
@@ -49,6 +49,7 @@ export function HomePage() {
 
       <InstallBanner />
       <TopJobs enabled={ready} />
+      <CompanyNewsCard />
       <EmailsCard enabled={ready} />
       <TodayTaskCard enabled={ready} />
       <SkillGapCard enabled={ready} />

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '@/components/Card'
 import { JobCard, JobCardSkeleton } from '@/components/JobCard'
+import { StaggerItem } from '@/components/StaggerItem'
 import { JobsNav } from '@/components/JobsNav'
 import { Button } from '@/components/ui/button'
 import type { JobFilter } from '@/lib/api'
@@ -89,8 +90,8 @@ function Feed({ filter }: { filter: JobFilter }) {
         </p>
       )}
       {items.length === 0 && first?.state === 'READY' && <EmptyState text={t(`jobs.empty_${filter}`)} />}
-      {items.map((job) => (
-        <JobCard key={job.id} job={job} />
+      {items.map((job, i) => (
+        <StaggerItem key={job.id} index={i}><JobCard job={job} /></StaggerItem>
       ))}
       {feed.hasNextPage && (
         <Button variant="outline" className="w-full" disabled={feed.isFetchingNextPage} onClick={() => feed.fetchNextPage()}>

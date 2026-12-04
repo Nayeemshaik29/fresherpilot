@@ -9,8 +9,8 @@ test('new user signs in, uploads a resume, reviews and saves the profile', async
   const api = await mockApi(page)
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(page.getByRole('heading', { name: 'Real jobs. No scams, bro.' })).toBeVisible()
+  await page.getByRole('link', { name: 'Sign in' }).first().click()
 
   await expect(page.getByRole('link', { name: 'Continue with Google' })).toHaveAttribute('href', '/oauth2/authorization/google')
   await page.getByRole('button', { name: 'Sign in (dev)' }).click()

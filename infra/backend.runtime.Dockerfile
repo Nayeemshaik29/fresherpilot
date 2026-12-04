@@ -13,6 +13,6 @@ ENV APP_VERSION=${VERSION} \
     JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080 8081
 LABEL org.opencontainers.image.source="https://github.com/Nayeemshaik29/fresherpilot" \
-      org.opencontainers.image.description="FresherPilot backend" \
+      org.opencontainers.image.description="NoScamBro backend" \
       org.opencontainers.image.licenses="UNLICENSED"
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
