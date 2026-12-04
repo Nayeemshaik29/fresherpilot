@@ -49,7 +49,12 @@ class ExtensionFlowIntegrationTest {
 	void connect() throws Exception {
 		email = "ext-" + UUID.randomUUID() + "@example.com";
 		app = token(post("/api/auth/dev-login").contentType(MediaType.APPLICATION_JSON)
-			.content("{\"email\":\"" + email + "\",\"name\":\"Asha Rao\",\"acceptPrivacy\":true}"));
+			.content("{\"email\":\"" + email + "\",\"name\":\"Asha Rao\",\"acceptPrivacy\":true}")
+			// Own address: dev-login allows 10/minute per IP, and test classes share one running context.
+			.with(r -> {
+				r.setRemoteAddr("10.8.0.1");
+				return r;
+			}));
 		ext = token(as(app, post("/api/me/extension-token")));
 	}
 
