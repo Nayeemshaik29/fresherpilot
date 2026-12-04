@@ -22,10 +22,8 @@ export function ConsentPage() {
   const [agree, setAgree] = useState(false)
   const accept = useMutation({
     mutationFn: () => api.post<void>('/api/me/consent', { version: me.data!.privacyVersion, adult }),
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['me'] })
-      navigate(me.data?.profileStatus === 'CONFIRMED' ? '/' : '/onboarding', { replace: true })
-    },
+    // The redirect below takes over as soon as the account says consent is given.
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
   })
   const decline = useMutation({
     mutationFn: () => api.del('/api/me', { confirm: 'DELETE' }),
@@ -36,7 +34,7 @@ export function ConsentPage() {
     },
   })
 
-  if (me.data && !me.data.consentRequired) return <Navigate to="/" replace />
+  if (me.data && !me.data.consentRequired) return <Navigate to={me.data.profileStatus === 'CONFIRMED' ? '/' : '/onboarding'} replace />
 
   return (
     <div className="space-y-5">

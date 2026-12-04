@@ -54,6 +54,19 @@ describe('consent gate', () => {
     expect(JSON.parse(String(call[1]?.body))).toEqual({ version: '2026-12-04', adult: true })
   })
 
+  it('takes a new user straight to the resume upload after they agree', async () => {
+    setToken('a.b.c')
+    let agreed = false
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === '/api/me/consent') agreed = true
+      return { ok: true, status: url === '/api/me/consent' ? 204 : 200, json: async () => (url === '/api/me' ? me({ consentRequired: !agreed }) : {}) }
+    }))
+    renderAt('/consent')
+    for (const box of await screen.findAllByRole('checkbox')) fireEvent.click(box)
+    fireEvent.click(screen.getByRole('button', { name: 'Agree and continue' }))
+    expect(await screen.findByRole('heading', { name: 'Upload your resume' })).toBeInTheDocument()
+  })
+
   it('the privacy notice is public', async () => {
     mockApi({})
     renderAt('/privacy')
