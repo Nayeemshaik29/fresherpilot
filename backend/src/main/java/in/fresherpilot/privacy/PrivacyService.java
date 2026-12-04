@@ -77,6 +77,9 @@ public class PrivacyService {
 				"roadmaps", many("SELECT roadmap_id, started_at, last_activity_at FROM learning_plans WHERE user_id = ?", userId),
 				"completedSteps", many("SELECT roadmap_id, step_id, completed_at FROM learning_progress WHERE user_id = ?", userId),
 				"activityDays", many("SELECT day, steps FROM learning_activity WHERE user_id = ? ORDER BY day", userId)));
+		out.put("interviews", many("""
+				SELECT i.role, i.company, i.created_at, i.finished_at, q.question, q.answer, q.answered_at, i.ai_review::text AS ai_review
+				FROM interviews i JOIN interview_questions q ON q.interview_id = i.id WHERE i.user_id = ? ORDER BY i.id, q.position""", userId));
 		out.put("gmail", one("SELECT email, scopes, connected_at, last_sync_at FROM gmail_accounts WHERE user_id = ?", userId));
 		out.put("jobEmails", many("""
 				SELECT from_name, from_email, reply_to, subject, body, received_at, category, company, role, summary, needs_reply,

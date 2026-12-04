@@ -50,6 +50,8 @@ class RateLimitFilter extends OncePerRequestFilter {
 			new Rule("extension-token", "POST", Pattern.compile("^/api/me/extension-token$"), 10, Duration.ofHours(1), false),
 			new Rule("extension-autofill", "GET", Pattern.compile("^/api/extension/autofill$"), 120, Duration.ofHours(1), false),
 			new Rule("extension-save", "POST", Pattern.compile("^/api/extension/applications$"), 60, Duration.ofHours(1), false),
+			new Rule("interview-start", "POST", Pattern.compile("^/api/interviews$"), 10, Duration.ofHours(1), false),
+			new Rule("interview-finish", "POST", Pattern.compile("^/api/interviews/\\d+/finish$"), 10, Duration.ofHours(1), false),
 			new Rule("export", "GET", Pattern.compile("^/api/me/export$"), 5, Duration.ofHours(1), false));
 
 	/** Paths usable before accepting the privacy notice. */
