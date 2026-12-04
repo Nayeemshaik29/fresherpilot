@@ -3,8 +3,9 @@
 Free AI career agent PWA for IT freshers in India. Full spec: `PROMPT.md`. Budget: ₹0/month (free tiers only).
 
 ## Current phase
-**Phase 7 done** (`infra/deploy`: Caddy auto-TLS → prod + staging backends → one Postgres+pgvector on the Oracle VM; GHCR multi-arch image; staging auto-deploy + ZAP, prod by approval; backups, Alloy → Grafana Cloud, Sentry, `ProdSafetyCheck`). Not live until the user creates the VM (docs/runbook.md).
-Next: **Phase 8** — Chrome extension (MV3).
+**Phase 8 done** (`extension/`: MV3, fill form, save job, Naukri reminder; scoped token; `profile_contacts`). Naukri auto-refresh is untested on the live site (needs a login).
+Phase 7: (`infra/deploy`: Caddy auto-TLS → prod + staging backends → one Postgres+pgvector on the Oracle VM; GHCR multi-arch image; staging auto-deploy + ZAP, prod by approval; backups, Alloy → Grafana Cloud, Sentry, `ProdSafetyCheck`). Not live until the user creates the VM (docs/runbook.md).
+Next: **Phase 9** — mock interview.
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
@@ -17,6 +18,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Learn: `/content` JSON → backend `learn.ContentCatalog` (bundled in jar; Docker context = repo root) + frontend `lib/content.ts` (`import.meta.glob`). `SkillGapService` (SQL, no LLM), `LearnService` (progress, IST streaks).
 - DB: Postgres 17 + pgvector (`pgvector/pgvector:pg17`, same image in Testcontainers). Prod: self-hosted on the VM (`infra/deploy`), not Neon (queue polling exceeds Neon's free compute).
 - frontend/: React 19 + Vite 8 + TS 7 + Tailwind v4 + shadcn/ui (radix-nova, in `src/components/ui`, sizes raised to 48px) + vite-plugin-pwa + TanStack Query + react-router 7 + react-i18next. `@/` = `src/`.
+- extension/: TypeScript + esbuild, no host permissions (`activeTab`). Its token (`scope=extension`) works only on `/api/extension/**`; functions passed to `executeScript` may use only their args and the `fresherpilot` global.
 - Hosting: frontend → Cloudflare Pages; backend → Oracle Always Free VM (Docker + Caddy).
 
 ## Commands
@@ -24,6 +26,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - Ports 5432/5433/8080 are often busy on this machine → `DB_HOST_PORT=5440 BACKEND_HOST_PORT=8090`; preview `fresherpilot-web` (port 5174) proxies to 8090.
 - Backend test: `cd backend && ./mvnw verify` (Testcontainers, needs Docker).
 - Frontend: `npm run dev` · `npm test` (vitest, src only) · `npm run e2e` (Playwright, Pixel 7 + iPhone 14, API mocked) · `npm run build` · `npx oxlint`
+- Extension: `cd extension && npm test && npm run e2e` (real Chromium); build origins via `FP_WEB_ORIGIN` / `FP_API_ORIGIN`.
 - Content links: `node content/check-links.mjs`. Never rename a roadmap step id (orphans progress).
 - PWA: never add `webmanifest` to workbox `globPatterns` (duplicate precache entry breaks the SW). `e2e/offline.spec.ts` guards it.
 - Add shadcn component: `npx shadcn@latest add <name> -y </dev/null` then bump sizes to h-12 / text-base.
@@ -44,6 +47,6 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - One small commit per feature. Report file names + 1-line purpose, not whole files.
 
 ## CI (.github/workflows)
-- `ci.yml`: backend verify, frontend lint/test/build + Playwright, docker build. `deploy-frontend.yml`: Cloudflare Pages (needs secrets).
+- `ci.yml`: backend verify, frontend lint/test/build + Playwright, Lighthouse, extension, docker build. `deploy-frontend.yml`: Cloudflare Pages (needs secrets).
 - `security.yml`: CodeQL, Gitleaks, Trivy, Dependency-Check, ZAP (local stack). `deploy-backend.yml`: after CI on main → GHCR `sha-<commit>` → staging → ZAP staging → prod (env approval). Skips until `vars.BACKEND_DEPLOY_ENABLED`.
 - VM deploy: `infra/deploy/deploy.sh <env> <tag>` (health check + auto rollback); CI key is a forced command (`ci-deploy.sh`). Compose project `fresherpilot-vm` (never reuse `fresherpilot`: dev volumes).

@@ -33,6 +33,7 @@
 - **Privacy**: `privacy.PrivacyService` handles consent (versioned notice, 18+), export (every table, secrets excluded) and hard delete (FK cascades; audit rows keep `user_id NULL`). `llm_cache` rows are owned per user and deleted with the account. Personal content reaches an LLM only when `AI_PERSONAL_DATA_ALLOWED=true`.
 - **Deployment**: one Oracle Always Free VM (ARM A1) runs Caddy (auto-TLS, h3) → `backend-prod` + `backend-staging` → one Postgres 17 + pgvector with two databases and two least-privilege users. Postgres is self-hosted, not Neon: the always-on queue poller would use ~180 compute-hours/month vs Neon's free 100. CI builds the tested jar once, wraps it in a multi-arch image (amd64 + arm64) on GHCR, deploys staging automatically, runs ZAP against staging, then waits for a human approval for prod. The CI SSH key is a forced command (can only run `deploy.sh`), which health-checks and rolls back. Staging ingests jobs weekly to save free quotas.
 - **Observability**: Sentry (backend errors, only with `SENTRY_DSN`, no PII, no request bodies), Micrometer → `/actuator/prometheus` on an internal port (8081, never routed by Caddy) → Grafana Alloy → Grafana Cloud with Docker logs (ECS JSON) to Loki. UptimeRobot pings `/api/health` on both hosts. `ProdSafetyCheck` refuses to start the prod profile with dev login, weak DB password, missing secrets, or non-HTTPS origins.
+- **Chrome extension**: no host permissions; `activeTab` + `scripting` inject one bundled script into the tab the user clicked on. The PWA page `/extension/connect` mints a scoped token (`scope=extension`) and passes it by same-origin `postMessage` to a content script that runs only on that page. Contact details live in `profile_contacts`, separate from the AI-parsed profile, and never go to an LLM. Field matching is rules only (label first, then markup hints; other people's details excluded).
 - **PWA service worker**: Workbox `generateSW` with the runtime inlined, so precache errors fail loudly. An e2e test goes offline and opens a roadmap.
 
 ## Phase status
@@ -46,5 +47,5 @@
 | 5 | Application tracker + daily digest (Web Push + email) | Done |
 | 6 | Security hardening, full CI security gates, DPDP pages | Done |
 | 7 | Deploy backend (Oracle VM, Docker + Caddy), staging + prod, monitoring | Done |
-| 8 | See `PROMPT.md` | Next |
-| 9 | See `PROMPT.md` | Planned |
+| 8 | Chrome extension: fill applications, save jobs, Naukri reminder | Done |
+| 9 | Mock interview | Next |

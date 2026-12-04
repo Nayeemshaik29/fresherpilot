@@ -61,6 +61,12 @@
 - **AI and personal data**: resumes and emails go to an LLM only if `AI_PERSONAL_DATA_ALLOWED=true`. The Gemini API terms state that unpaid-tier prompts/responses are used to improve Google products and may be read by human reviewers; paid (billing-enabled) use is not. Gmail data must not be used that way under Google's Limited Use policy. Default is off: on-server rules and templates.
 - **CI gates** (`.github/workflows/security.yml`): Gitleaks (full history), CodeQL (Java + TS), Trivy (Maven + npm deps and the backend image; fails on fixable HIGH/CRITICAL), OWASP Dependency-Check (CVSS ≥ 7; runs when `NVD_API_KEY` is set, SARIF uploaded to code scanning), OWASP ZAP baseline against the running stack (backend in Docker + PWA served by Cloudflare's Pages emulator so real `_headers` are scanned; fails on FAIL rules or if a target is unreachable). `npm audit --audit-level=high` in CI. Dependabot weekly.
 
+## In place (Phase 8, Chrome extension)
+- **Scoped token**: works only on `/api/extension/**` (read autofill fields, add a job); can't read the inbox or profile, export, delete, or mint tokens. Stored in `chrome.storage.local` limited to trusted contexts, so web pages and content scripts can't read it. Expires in 30 days; "Sign out on all devices" revokes it.
+- **Connecting**: the token is created only after the user clicks Connect on our own page; the worker accepts it only from that origin, path and top frame.
+- **Page access**: no host permissions. Filling skips hidden, transparent, clipped and off-screen fields (data-harvesting traps), never overwrites, never submits, and is offered only on https pages. The popup names the site first.
+- **Portal terms**: the popup always shows that job sites may restrict such tools. Naukri refresh needs a click, runs at most once a day and re-saves the user's own unchanged text.
+
 ## Accepted risks (reviewed 2026-12-01)
 | Item | Why accepted |
 |---|---|

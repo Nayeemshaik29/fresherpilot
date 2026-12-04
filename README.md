@@ -21,7 +21,7 @@ Open http://localhost:5173. See [CLAUDE.md](CLAUDE.md) for commands and conventi
 |---|---|
 | `backend/` | Spring Boot API |
 | `frontend/` | React PWA |
-| `extension/` | Chrome extension (Phase 8) |
+| `extension/` | Chrome extension: fill applications, save jobs, Naukri reminder |
 | `content/` | Learning roadmaps (Phase 3) |
 | `infra/` | docker-compose, Dockerfiles, Caddy (Phase 7) |
 | `docs/` | Architecture, API, security, runbook |

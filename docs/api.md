@@ -27,6 +27,8 @@ Errors are RFC 9457 problem JSON with a stable `code` the UI translates:
 | POST | `/api/profile/resume?consent=true` | multipart `file` (PDF ≤2 MB). Parses the resume → `ProfileView` with `status: DRAFT` |
 | GET | `/api/profile` | `ProfileView` (404 `not_found` before first upload) |
 | PUT | `/api/profile` | `ProfileData` (validated + normalised) → `ProfileView` with `status: CONFIRMED` |
+| GET/PUT | `/api/profile/contact` | `{phone, currentCity, linkedinUrl, githubUrl, portfolioUrl}`, all optional, links https only. Used to fill applications |
+| POST | `/api/me/extension-token` | `{token}`: 30-day token that works only on `/api/extension/**`. 10/hour |
 | GET | `/api/jobs/feed?filter=all\|saved\|remote\|cities&page=0&size=20` | `{state: NO_PROFILE\|MATCHING\|READY, items: JobCard[], hasMore, matchedAt}` |
 | GET | `/api/jobs/{id}` | `{job: JobCard, description}` (plain text, never HTML) |
 | PUT | `/api/jobs/{id}/status` | `{status: NEW\|SAVED\|HIDDEN}` → `JobCard` |
@@ -86,3 +88,10 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | `rate_limited` (429) | per-IP / per-user / per-endpoint limit hit; `Retry-After` header says when to retry |
 | `payload_too_large` (413) | JSON body over 256 KB |
 | `unauthorized` (401) | missing/expired/invalid token |
+
+## Chrome extension
+Only the extension token works here (the app token gets 403), and the extension token gets 403 everywhere else. CORS allows `chrome-extension://` origins on these paths only.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/extension/autofill` | Name, email, contact details, and from a CONFIRMED profile: headline, skills, latest education |
+| POST | `/api/extension/applications` | `{role, company, url, applied}` → `{id, stage}`. One card per URL; `applied` moves Saved → Applied |
