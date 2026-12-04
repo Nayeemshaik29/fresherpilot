@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FresherPilot</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1><img src="icon48.png" alt="" width="24" height="24">FresherPilot</h1>
+
+  <section id="signed-out" hidden>
+    <p>Connect your FresherPilot account to fill job applications from your profile.</p>
+    <button id="connect" class="primary">Connect</button>
+  </section>
+
+  <div id="signed-in" hidden>
+    <section id="page-actions" hidden>
+      <h2>On <span id="site"></span></h2>
+      <button id="fill" class="primary">Fill this form</button>
+      <p class="hint">Your details go into this site's form. You check and submit it.</p>
+      <button id="read-job">Save this job</button>
+      <div id="job-form" hidden>
+        <label>Role <input id="role" maxlength="200"></label>
+        <label>Company <input id="company" maxlength="200"></label>
+        <label class="check"><input id="applied" type="checkbox"> I have applied</label>
+        <button id="save-job" class="primary">Save to my board</button>
+      </div>
+    </section>
+    <p id="no-page" hidden>Open a job or application page to fill it or save it.</p>
+
+    <section>
+      <h2>Naukri profile</h2>
+      <p id="naukri-last" class="hint"></p>
+      <button id="naukri">Open my Naukri profile</button>
+      <label class="check"><input id="reminder" type="checkbox"> Remind me every 3 days</label>
+    </section>
+  </div>
+
+  <p id="status" role="status"></p>
+
+  <footer>
+    <p>Job sites may restrict tools like this in their terms. FresherPilot acts only when you click, never submits a form and never sees your passwords. Use it at your own discretion.</p>
+    <button id="disconnect" class="link">Disconnect</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>
