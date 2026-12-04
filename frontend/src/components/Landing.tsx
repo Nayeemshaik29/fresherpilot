@@ -64,9 +64,9 @@ function ScamDemo() {
     <figure className="mt-10">
       <m.div
         className="rounded-2xl rounded-bl-sm bg-pearl p-4 text-teal-deep"
-        initial={{ opacity: 0, y: 30, rotate: -2 }}
-        animate={{ opacity: 1, y: 0, rotate: -1 }}
-        transition={{ type: 'spring', stiffness: 160, damping: 18, delay: 0.7 }}
+        initial={{ y: 30, rotate: -3 }}
+        animate={{ y: 0, rotate: -1 }}
+        transition={{ type: 'spring', stiffness: 160, damping: 18, delay: 0.3 }}
       >
         <p className="flex items-center justify-between gap-2 text-sm"><strong>{t('landing.demoFrom')}</strong><span className="text-xs text-[#48605d]">{t('landing.demoVia')}</span></p>
         <p className="mt-2 leading-7">

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 /**
- * Learning content lives in /content (repo root) and is shared with the backend. Vite bundles it into lazy chunks that
+ * Learning content lives in /content (repo root) and is shared with the backend. Vite bundles it into a lazy chunk that
  * the service worker precaches, so roadmaps work offline.
  */
 export type ResourceType = 'docs' | 'video' | 'course' | 'practice' | 'article' | 'repo'
@@ -29,12 +29,7 @@ export interface Roadmap {
   steps: Step[]
 }
 
-const roadmapModules = import.meta.glob<{ default: Roadmap }>('../../../content/roadmaps/*.json')
-
-export async function loadRoadmaps(): Promise<Roadmap[]> {
-  const all = await Promise.all(Object.values(roadmapModules).map((load) => load().then((m) => m.default)))
-  return all.sort((a, b) => a.title.localeCompare(b.title))
-}
+export const loadRoadmaps = (): Promise<Roadmap[]> => import('./roadmaps').then((m) => m.roadmaps)
 
 export function useRoadmaps() {
   return useQuery({ queryKey: ['content', 'roadmaps'], queryFn: loadRoadmaps, staleTime: Infinity, gcTime: Infinity })
