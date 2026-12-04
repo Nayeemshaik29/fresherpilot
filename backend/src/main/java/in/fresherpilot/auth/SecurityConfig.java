@@ -11,6 +11,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -61,7 +64,9 @@ class SecurityConfig {
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers("/api/health", "/api/auth/providers", "/api/auth/dev-login", "/api/gmail/oauth/callback", "/api/notifications/unsubscribe", "/error").permitAll()
 				.requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
-				.requestMatchers("/api/**").authenticated()
+				// The extension token and the app token are not interchangeable: each works only on its own endpoints.
+				.requestMatchers("/api/extension/**").hasAuthority("SCOPE_" + JwtService.EXTENSION_SCOPE)
+				.requestMatchers("/api/**").access((auth, ctx) -> new AuthorizationDecision(isAppUser(auth.get())))
 				.anyRequest().denyAll())
 			.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(jwt.decoder())))
 			// Rate limits + body cap + consent gate, after the JWT is authenticated so limits can be per user.
@@ -78,6 +83,11 @@ class SecurityConfig {
 		return http.build();
 	}
 
+	private static boolean isAppUser(Authentication a) {
+		return a != null && a.isAuthenticated() && !(a instanceof AnonymousAuthenticationToken)
+				&& a.getAuthorities().stream().noneMatch(g -> ("SCOPE_" + JwtService.EXTENSION_SCOPE).equals(g.getAuthority()));
+	}
+
 	@Bean
 	JwtDecoder jwtDecoder(JwtService jwt) {
 		return jwt.decoder();
@@ -91,6 +101,14 @@ class SecurityConfig {
 		cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 		cors.setMaxAge(3600L);
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		// Extension pages call with Origin chrome-extension://<id>. No cookies are involved, so the origin grants nothing:
+		// the scoped bearer token is the only credential.
+		CorsConfiguration extension = new CorsConfiguration();
+		extension.setAllowedOriginPatterns(List.of("chrome-extension://*"));
+		extension.setAllowedMethods(List.of("GET", "POST"));
+		extension.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+		extension.setMaxAge(3600L);
+		source.registerCorsConfiguration("/api/extension/**", extension);
 		source.registerCorsConfiguration("/api/**", cors);
 		return source;
 	}

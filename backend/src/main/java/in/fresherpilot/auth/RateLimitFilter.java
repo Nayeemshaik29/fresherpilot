@@ -47,6 +47,9 @@ class RateLimitFilter extends OncePerRequestFilter {
 			new Rule("sync", "POST", Pattern.compile("^/api/(inbox/sync|jobs/refresh)$"), 20, Duration.ofHours(1), false),
 			new Rule("gmail-connect", "POST", Pattern.compile("^/api/gmail/connect$"), 10, Duration.ofHours(1), false),
 			new Rule("push-test", "POST", Pattern.compile("^/api/notifications/test$"), 10, Duration.ofHours(1), false),
+			new Rule("extension-token", "POST", Pattern.compile("^/api/me/extension-token$"), 10, Duration.ofHours(1), false),
+			new Rule("extension-autofill", "GET", Pattern.compile("^/api/extension/autofill$"), 120, Duration.ofHours(1), false),
+			new Rule("extension-save", "POST", Pattern.compile("^/api/extension/applications$"), 60, Duration.ofHours(1), false),
 			new Rule("export", "GET", Pattern.compile("^/api/me/export$"), 5, Duration.ofHours(1), false));
 
 	/** Paths usable before accepting the privacy notice. */

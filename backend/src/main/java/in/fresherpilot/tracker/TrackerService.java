@@ -100,6 +100,18 @@ public class TrackerService {
 		return get(userId, id);
 	}
 
+	/** From the Chrome extension: one card per page URL; "applied" moves an existing Saved card forward, never back. */
+	@Transactional
+	public Application saveFromPage(UUID userId, String company, String role, String url, boolean applied) {
+		var existing = jdbc.sql("SELECT id FROM applications WHERE user_id = ? AND apply_url = ? ORDER BY id LIMIT 1").params(userId, url)
+			.query(Long.class).optional();
+		if (existing.isEmpty()) {
+			return create(userId, null, company, role, url, applied ? Stage.APPLIED : Stage.SAVED, null);
+		}
+		Application a = get(userId, existing.get());
+		return applied && a.stage() == Stage.SAVED ? move(userId, a.id(), Stage.APPLIED, "user", null) : a;
+	}
+
 	@Transactional
 	public Application update(UUID userId, long id, Stage stage, String notes) {
 		Application a = get(userId, id);

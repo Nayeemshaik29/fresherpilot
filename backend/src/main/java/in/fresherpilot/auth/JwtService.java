@@ -1,6 +1,7 @@
 package in.fresherpilot.auth;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.UUID;
@@ -31,6 +32,11 @@ public class JwtService {
 
 	static final String ISSUER = "fresherpilot";
 
+	/** Scope of Chrome extension tokens: valid only on /api/extension/** (see SecurityConfig). */
+	static final String EXTENSION_SCOPE = "extension";
+
+	private static final Duration EXTENSION_TTL = Duration.ofDays(30);
+
 	private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
 	private final JwtEncoder encoder;
@@ -50,16 +56,27 @@ public class JwtService {
 	}
 
 	public String issue(AppUser user) {
+		return issue(user, props.tokenTtl(), null);
+	}
+
+	/** Least privilege: can read the autofill fields and add jobs to the board, nothing else. */
+	public String issueForExtension(AppUser user) {
+		return issue(user, EXTENSION_TTL, EXTENSION_SCOPE);
+	}
+
+	private String issue(AppUser user, Duration ttl, String scope) {
 		Instant now = Instant.now();
-		JwtClaimsSet claims = JwtClaimsSet.builder()
+		JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
 			.issuer(ISSUER)
 			.subject(user.getId().toString())
 			.issuedAt(now)
-			.expiresAt(now.plus(props.tokenTtl()))
-			.id(UUID.randomUUID().toString())
-			.build();
+			.expiresAt(now.plus(ttl))
+			.id(UUID.randomUUID().toString());
+		if (scope != null) {
+			claims.claim("scope", scope);
+		}
 		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-		return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+		return encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
 	}
 
 	JwtDecoder decoder() {

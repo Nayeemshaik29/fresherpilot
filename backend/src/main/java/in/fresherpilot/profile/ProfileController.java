@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import in.fresherpilot.common.BadRequestException;
+import in.fresherpilot.profile.ContactService.Contact;
 import in.fresherpilot.profile.ProfileService.ProfileView;
 import jakarta.validation.Valid;
 
@@ -29,8 +30,11 @@ class ProfileController {
 
 	private final ProfileService service;
 
-	ProfileController(ProfileService service) {
+	private final ContactService contacts;
+
+	ProfileController(ProfileService service, ContactService contacts) {
 		this.service = service;
+		this.contacts = contacts;
 	}
 
 	@GetMapping
@@ -64,6 +68,17 @@ class ProfileController {
 	@PostMapping("/skills")
 	ProfileView addSkill(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SkillRequest req) {
 		return service.addSkill(userId(jwt), req.skill());
+	}
+
+	/** Contact details for filling job applications (empty fields when not set). */
+	@GetMapping("/contact")
+	Contact contact(@AuthenticationPrincipal Jwt jwt) {
+		return contacts.get(userId(jwt));
+	}
+
+	@PutMapping("/contact")
+	Contact saveContact(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Contact contact) {
+		return contacts.save(userId(jwt), contact);
 	}
 
 	private static UUID userId(Jwt jwt) {
