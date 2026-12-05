@@ -75,10 +75,10 @@
 - No audio reaches the server. The microphone starts only after a tap and a one-time notice about where the browser sends speech.
 
 ## In place (payments)
-- The Cashfree secret key stays on the server. Pro turns on only when our server asks Cashfree's API (`GET /orders/{id}/payments`) and it reports a SUCCESS payment for the exact order amount and currency; nothing the browser sends is trusted. Webhooks need a valid signature (base64 HMAC-SHA256 of timestamp + raw body with the secret key) and then trigger the same API check. Both are idempotent per order, and crediting runs in a transaction with a row lock.
-- Orders belong to the user who created them; confirming someone else's order fails. Checkout and confirm are rate limited; the webhook is limited per IP.
-- No card, UPI or bank details reach NoScamBro: Cashfree's own window collects them. The mobile number Cashfree requires is passed to Cashfree and not stored by us (the browser keeps it in localStorage for next time). CSP allows only `sdk.cashfree.com` scripts and Cashfree frames. COOP is `same-origin-allow-popups` so bank and UPI pop-ups can return to checkout.
-- Staging can't run live keys (`ProdSafetyCheck`).
+- Pro is paid by UPI to the owner's business UPI id; nothing unlocks until an admin (`ADMIN_EMAILS`) checks the money in their UPI app and approves. The app never sees UPI PINs or bank details, and there are no payment secrets to leak.
+- A UTR can unlock only one order (UNIQUE `payment_id`); claims are rate limited (20/hour); only the order's owner can claim it. Admin endpoints answer 404 to everyone else. Approve runs in a transaction with a row lock and is idempotent.
+- CSP allows no third-party scripts or frames; the QR is drawn in the browser.
+- Staging can't take UPI payments, and production needs `ADMIN_EMAILS` when `UPI_ID` is set (`ProdSafetyCheck`).
 
 ## Accepted risks (reviewed 2026-12-01)
 | Item | Why accepted |

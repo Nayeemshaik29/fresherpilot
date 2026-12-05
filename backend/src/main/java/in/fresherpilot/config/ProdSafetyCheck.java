@@ -64,8 +64,11 @@ class ProdSafetyCheck implements SmartInitializingSingleton {
 		if (auth.google().configured() && (tokenKey == null || tokenKey.isBlank())) {
 			p.add("TOKEN_ENCRYPTION_KEY is required when Google sign-in/Gmail is configured");
 		}
-		if (billing.enabled() && "staging".equals(appEnv) && billing.live()) {
-			p.add("Staging must use Cashfree test keys (app id starting TEST), never production ones");
+		if (billing.enabled() && "staging".equals(appEnv)) {
+			p.add("Staging must not take real UPI payments: leave UPI_ID empty there");
+		}
+		if (billing.enabled() && billing.adminEmails().isEmpty()) {
+			p.add("ADMIN_EMAILS is required with UPI_ID set (someone has to approve payments)");
 		}
 		if (dbPassword == null || dbPassword.length() < 16 || "fresherpilot".equals(dbPassword)) {
 			p.add("DB_PASSWORD must be a real secret (16+ characters, not the dev default)");

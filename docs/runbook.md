@@ -66,18 +66,17 @@ False positives: Dependency-Check → `backend/dependency-check-suppressions.xml
 - **User asks for deletion by email**: they can do it in Profile → Your data. If they can't sign in, verify ownership of the email, then `DELETE FROM users WHERE email = ?` (cascades) and revoke any Gmail grant from the Google Cloud console.
 - **Turning on AI for resumes/emails**: only after enabling billing on the Gemini project (paid-tier data terms) set `AI_PERSONAL_DATA_ALLOWED=true`, and update the privacy notice if providers change.
 
-## Payments (Cashfree, NoScamBro Pro)
-Pro = ₹79 for 30 days, paid once (Cashfree Payment Gateway, API 2023-08-01, JS SDK v3 modal). No subscription, no auto-debit. Free users get 3 answered mock interviews a month; Pro adds unlimited interviews and the Chrome extension. With no keys set, nothing is limited.
-Razorpay rejected NoScamBro (2026-12-05: "job search services" are outside its supported categories), so payments use Cashfree.
+## Payments (UPI, approved by the owner)
+Pro = ₹79 for 30 days, paid once by UPI. No subscription, no auto-debit. Free users get 3 answered mock interviews a month; Pro adds unlimited interviews and the Chrome extension. With `UPI_ID` empty, nothing is limited.
+Why no gateway: Razorpay (website rejected) and Cashfree (PG rejected) both refuse "job search" businesses as a restricted category (2026-12-05). Other gateways apply the same risk rules.
 
-Only two settings: `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` (Cashfree → Developers → API keys). An app id starting `TEST` = sandbox. Each order sets its own `notify_url` (`https://<api>/api/billing/webhook`), so no webhook has to be configured in the dashboard, and Cashfree signs webhooks with the same secret key (base64 HMAC-SHA256 of timestamp + raw body).
+Settings (none secret): `UPI_ID` (your business UPI id from PhonePe Business / Paytm for Business / BharatPe), `UPI_PAYEE_NAME`, `ADMIN_EMAILS` (Google accounts that approve; required when `UPI_ID` is set).
 
-Flow: `POST /api/billing/checkout {phone}` creates order `nsb_<24 hex>` → browser opens Cashfree's modal with `payment_session_id` → `POST /api/billing/confirm {orderId}` makes the server ask Cashfree (`GET /orders/{id}/payments`) for a SUCCESS payment of the exact amount → +30 days. The webhook only triggers the same check. Idempotent; amount/currency mismatches are stored as MISMATCH, never unlock Pro.
+Flow: Pricing → **Get Pro** → `POST /api/billing/checkout` (reuses the user's open order `nsb_<24 hex>`) → the app shows a QR and an "Open my UPI app" `upi://pay?...&am=79.00&tn=NoScamBro Pro <8 chars of the order>` link → the user pays and types the 12-digit UTR → `POST /api/billing/claim` (status CLAIMED; the UTR goes in `payments.payment_id`, which is UNIQUE, so one UTR unlocks one order).
 
-1. **Test first**: Cashfree sandbox keys in Render (or locally). Pay with Cashfree's test UPI/card, then check Profile → Your plan shows Pro.
-2. **Go live**: complete Cashfree KYC (individual/sole proprietor: PAN + bank) and website review (`/about`, `/contact`, `/pricing`, `/terms`, `/privacy`, `/refunds` must show `VITE_BUSINESS_*`). Then put the production keys in Render. `ProdSafetyCheck` refuses production keys on staging.
-3. Refunds: Cashfree dashboard → Transactions → the payment → Refund. Then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
-4. Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
+**Daily job for the owner:** Profile → **Payments to check** (`/admin/payments`). For each claim, open your business UPI app, find a ₹79 payment with that UTR, then **Approve** (+30 days; approving twice is harmless) or **Reject** (no such payment; the user sees "we couldn't find your payment" and the UTR is freed in case it was a typo).
+Refunds: send the money back by UPI from your business app, then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
+Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
 
 ## Adding a company
 Add an entry to `content/companies.json` (`id`, `name`, email `domain`, `careersUrl`). If its careers page is hosted on Greenhouse, Lever, Ashby or SmartRecruiters, also set `source` and `board` (the name in the board URL). Then run `node content/check-links.mjs`. Hand-added `contacts` need a `purpose`, the company's own wording in `note`, and a `sourceUrl`.
@@ -117,7 +116,7 @@ No staging here (the hours cover one service only).
    Turn it into: `DB_URL=jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require`,
    `DB_USERNAME=postgres.<project-ref>`, `DB_PASSWORD=<that password>`. Flyway creates the tables and the `vector` extension on first start.
 2. **Backend (Render)**: render.com → New → **Blueprint** → this repo (`render.yaml`). Type in the `sync:false` values
-   (DB_* from step 1; leave Google and Cashfree empty for now). `JWT_SECRET` and `TOKEN_ENCRYPTION_KEY` are generated by Render.
+   (DB_* from step 1; leave Google and UPI empty for now). `JWT_SECRET` and `TOKEN_ENCRYPTION_KEY` are generated by Render.
    API URL = `https://noscambro-api.onrender.com` → check `/api/health`.
 3. **Keep it awake**: `.github/workflows/keepalive.yml` pings `<API>/api/health` every 10 minutes (repo variable
    `PROD_API_URL`). This also keeps Supabase active. (UptimeRobot every 5 minutes works too.)

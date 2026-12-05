@@ -1,25 +1,23 @@
 package in.fresherpilot.billing;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import in.fresherpilot.common.BadRequestException;
+import in.fresherpilot.user.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 
 @RestController
 @RequestMapping("/api/billing")
@@ -27,11 +25,11 @@ class BillingController {
 
 	private final BillingService billing;
 
-	private final JsonMapper json;
+	private final UserService users;
 
-	BillingController(BillingService billing, JsonMapper json) {
+	BillingController(BillingService billing, UserService users) {
 		this.billing = billing;
-		this.json = json;
+		this.users = users;
 	}
 
 	@GetMapping
@@ -39,37 +37,40 @@ class BillingController {
 		return billing.plan(userId(jwt));
 	}
 
-	/** Cashfree needs a mobile number on every order. */
-	record StartCheckout(@NotBlank @Pattern(regexp = "[6-9][0-9]{9}") String phone) {
-	}
-
 	@PostMapping("/checkout")
-	BillingService.Checkout checkout(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody StartCheckout c) {
-		String notify = ServletUriComponentsBuilder.fromCurrentContextPath().path("/api/billing/webhook").toUriString();
-		return billing.checkout(userId(jwt), c.phone(), notify);
+	BillingService.Checkout checkout(@AuthenticationPrincipal Jwt jwt) {
+		return billing.checkout(userId(jwt));
 	}
 
-	record Confirm(@NotBlank @Pattern(regexp = "nsb_[a-f0-9]{24}") String orderId) {
+	/** utr: the 12-digit UPI reference number from the payer's UPI app. */
+	record Claim(@NotBlank @Pattern(regexp = "nsb_[a-f0-9]{24}") String orderId, @NotBlank @Pattern(regexp = "[0-9]{12}") String utr) {
 	}
 
-	@PostMapping("/confirm")
-	BillingService.Plan confirm(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Confirm c) {
-		return billing.confirm(userId(jwt), c.orderId());
+	@PostMapping("/claim")
+	BillingService.Plan claim(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Claim c) {
+		return billing.claim(userId(jwt), c.orderId(), c.utr());
 	}
 
-	/** Called by Cashfree, not the app. Public, but only a correctly signed body makes us check the order with Cashfree. */
-	@PostMapping("/webhook")
+	/** Owner only (ADMIN_EMAILS); everyone else gets 404. */
+	@GetMapping("/claims")
+	List<BillingService.Claim> claims(@AuthenticationPrincipal Jwt jwt) {
+		return billing.claims(email(jwt));
+	}
+
+	@PostMapping("/claims/{orderId}/approve")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void webhook(@RequestBody String body, @RequestHeader(name = "x-webhook-timestamp", required = false) String timestamp,
-			@RequestHeader(name = "x-webhook-signature", required = false) String signature) {
-		String orderId;
-		try {
-			orderId = json.readTree(body).path("data").path("order").path("order_id").asString(null);
-		}
-		catch (JacksonException e) {
-			throw new BadRequestException("bad_request", "Not JSON.");
-		}
-		billing.webhook(body, timestamp, signature, orderId);
+	void approve(@AuthenticationPrincipal Jwt jwt, @PathVariable @Pattern(regexp = "nsb_[a-f0-9]{24}") String orderId) {
+		billing.approve(email(jwt), orderId);
+	}
+
+	@PostMapping("/claims/{orderId}/reject")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void reject(@AuthenticationPrincipal Jwt jwt, @PathVariable @Pattern(regexp = "nsb_[a-f0-9]{24}") String orderId) {
+		billing.reject(email(jwt), orderId);
+	}
+
+	private String email(Jwt jwt) {
+		return users.get(userId(jwt)).getEmail();
 	}
 
 	private static UUID userId(Jwt jwt) {

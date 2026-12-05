@@ -41,8 +41,10 @@ app:
   version: ${APP_VERSION:dev}
   billing:
     # Empty = no payments: everything is free (local dev, tests, the demo app).
-    app-id: ${CASHFREE_APP_ID:}             # Cashfree → Developers → API keys (TEST… = sandbox)
-    secret-key: ${CASHFREE_SECRET_KEY:}
+    # Pro is paid by UPI to the owner's business QR and approved by an admin (gateways refuse job-search businesses).
+    upi-id: ${UPI_ID:}                      # e.g. noscambro@ybl
+    payee-name: ${UPI_PAYEE_NAME:NoScamBro}
+    admin-emails: ${ADMIN_EMAILS:}          # comma-separated Google accounts that approve payments
     price-paise: ${PRO_PRICE_PAISE:7900}
     pass-days: 30
     free-interviews-per-month: 3

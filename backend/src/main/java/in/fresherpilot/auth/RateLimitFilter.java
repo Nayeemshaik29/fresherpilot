@@ -52,13 +52,12 @@ class RateLimitFilter extends OncePerRequestFilter {
 			new Rule("extension-save", "POST", Pattern.compile("^/api/extension/applications$"), 60, Duration.ofHours(1), false),
 			new Rule("interview-start", "POST", Pattern.compile("^/api/interviews$"), 10, Duration.ofHours(1), false),
 			new Rule("interview-finish", "POST", Pattern.compile("^/api/interviews/\\d+/finish$"), 10, Duration.ofHours(1), false),
-			new Rule("billing-checkout", "POST", Pattern.compile("^/api/billing/(checkout|confirm)$"), 20, Duration.ofHours(1), false),
-			new Rule("billing-webhook", "POST", Pattern.compile("^/api/billing/webhook$"), 120, Duration.ofMinutes(1), true),
+			new Rule("billing-checkout", "POST", Pattern.compile("^/api/billing/(checkout|claim)$"), 20, Duration.ofHours(1), false),
 			new Rule("export", "GET", Pattern.compile("^/api/me/export$"), 5, Duration.ofHours(1), false));
 
 	/** Paths usable before accepting the privacy notice. */
 	private static final Pattern CONSENT_FREE = Pattern.compile(
-			"^/api/(health|auth/.*|me|me/consent|me/export|gmail/oauth/callback|notifications/unsubscribe|billing/webhook)$");
+			"^/api/(health|auth/.*|me|me/consent|me/export|gmail/oauth/callback|notifications/unsubscribe)$");
 
 	private record Entry(Bucket bucket, long lastUsedNanos) {
 	}

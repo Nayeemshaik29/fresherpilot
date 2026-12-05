@@ -101,10 +101,11 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 ## Billing (NoScamBro Pro)
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/billing` | `{available, live, pro, proUntil, priceRupees, days, freeInterviewsPerMonth, interviewsThisMonth, payments[]}` |
-| POST | `/api/billing/checkout` | `{phone}` (10-digit Indian mobile) → Cashfree order → `{mode, orderId, paymentSessionId, amount}` for the JS SDK. 20/hour |
-| POST | `/api/billing/confirm` | `{orderId}` → server asks Cashfree for a successful payment of the exact amount → plan |
-| POST | `/api/billing/webhook` | Cashfree only (public). `x-webhook-timestamp` + `x-webhook-signature` required; then the same API check |
+| GET | `/api/billing` | `{available, live, pro, proUntil, priceRupees, days, freeInterviewsPerMonth, interviewsThisMonth, payments[], pendingSince, rejectedAt, admin}` |
+| POST | `/api/billing/checkout` | Opens (or reuses) a UPI order → `{orderId, upiId, payeeName, amount, upiLink}`. 20/hour |
+| POST | `/api/billing/claim` | `{orderId, utr}` (12 digits) → plan with `pendingSince`. 409-style `utr_used` if the UTR was used. 20/hour |
+| GET | `/api/billing/claims` | Admin only (else 404): claims waiting for a check |
+| POST | `/api/billing/claims/{orderId}/approve` / `reject` | Admin only. Approve adds the days once; reject frees the UTR |
 
 Pro-only calls answer 402 `pro_required` when payments are on.
 

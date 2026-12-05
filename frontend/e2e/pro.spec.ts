@@ -1,43 +1,62 @@
 import { expect, test, type Route } from '@playwright/test'
 
-/** Buying Pro with a stand-in for Cashfree's window: the app must ask our server to check the order, never trust the window. */
-test('buy Pro, then it shows as active', async ({ page }) => {
-  let plan = { available: true, live: false, pro: false, proUntil: null as string | null, priceRupees: 79, days: 30, freeInterviewsPerMonth: 3, interviewsThisMonth: 3, payments: [] as unknown[] }
-  let started: unknown = null
-  let confirmed: unknown = null
+const basePlan = { available: true, live: true, pro: false, proUntil: null as string | null, priceRupees: 79, days: 30, freeInterviewsPerMonth: 3,
+  interviewsThisMonth: 3, payments: [] as unknown[], pendingSince: null as string | null, rejectedAt: null as string | null, admin: false }
+const me = { id: 'u1', email: 'p@example.com', name: 'Priya', avatarUrl: null, aiConsent: true, profileStatus: 'CONFIRMED', consentRequired: false }
+
+/** Paying by UPI: the pay screen shows our UPI id, a QR and an app link; the UTR goes to our server, then it waits for a check. */
+test('pay by UPI and send the UTR', async ({ page }) => {
+  let plan = { ...basePlan }
+  let claimed: unknown = null
   await page.addInitScript(() => localStorage.setItem('fp-token', 'e2e.header.signature'))
-  await page.route('https://sdk.cashfree.com/js/v3/cashfree.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `
-    window.Cashfree = function (o) { window.__cfMode = o.mode; return { checkout: function (c) { window.__cf = c; return new Promise(function (res) { setTimeout(function () { res({ paymentDetails: { paymentMessage: 'ok' } }) }, 50) }) } } }` }))
   await page.route('**/api/**', (r: Route) => {
     const { pathname } = new URL(r.request().url())
-    if (pathname === '/api/me') return r.fulfill({ json: { id: 'u1', email: 'p@example.com', name: 'Priya', avatarUrl: null, aiConsent: true, profileStatus: 'CONFIRMED', consentRequired: false } })
+    if (pathname === '/api/me') return r.fulfill({ json: me })
     if (pathname === '/api/billing') return r.fulfill({ json: plan })
     if (pathname === '/api/billing/checkout') {
-      started = r.request().postDataJSON()
-      return r.fulfill({ json: { mode: 'sandbox', orderId: 'nsb_0123456789abcdef01234567', paymentSessionId: 'session_fake', amount: 7900 } })
+      return r.fulfill({ json: { orderId: 'nsb_0123456789abcdef01234567', upiId: 'noscambro@ybl', payeeName: 'NoScamBro', amount: 7900,
+        upiLink: 'upi://pay?pa=noscambro%40ybl&pn=NoScamBro&am=79.00&cu=INR&tn=NoScamBro%20Pro%2001234567' } })
     }
-    if (pathname === '/api/billing/confirm') {
-      confirmed = r.request().postDataJSON()
-      plan = { ...plan, pro: true, proUntil: '2027-01-04T00:00:00Z', payments: [{ paymentId: '5114910002', amountRupees: 79, paidAt: '2026-12-05T00:00:00Z', days: 30 }] }
+    if (pathname === '/api/billing/claim') {
+      claimed = r.request().postDataJSON()
+      plan = { ...plan, pendingSince: '2026-12-05T10:00:00Z' }
       return r.fulfill({ json: plan })
     }
     return r.fulfill({ json: {} })
   })
   await page.goto('/pricing')
-  await expect(page.getByText('Test mode: no real money is taken.')).toBeVisible()
-  const buy = page.getByRole('button', { name: 'Get Pro for ₹79' })
-  // Cashfree needs a mobile number: the button waits for a valid one.
-  await expect(buy).toBeDisabled()
-  await page.getByLabel('Mobile number').fill('98765 43210')
-  await buy.click()
-  await expect(page.getByText('Payment received. Pro is on. Thank you!')).toBeVisible()
-  expect(started).toEqual({ phone: '9876543210' })
-  expect(confirmed).toEqual({ orderId: 'nsb_0123456789abcdef01234567' })
-  expect(await page.evaluate(() => [(window as unknown as { __cfMode: string }).__cfMode, (window as unknown as { __cf: { paymentSessionId: string } }).__cf.paymentSessionId]))
-    .toEqual(['sandbox', 'session_fake'])
-  await expect(page.getByText(/You have Pro until/)).toBeVisible()
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Profile' }).click()
-  await expect(page.getByText(/Pro until/)).toBeVisible()
+  await page.getByRole('button', { name: 'Get Pro for ₹79' }).click()
+  await expect(page.getByRole('link', { name: 'Open my UPI app' })).toHaveAttribute('href', /^upi:\/\/pay\?pa=noscambro%40ybl&pn=NoScamBro&am=79\.00/)
+  await expect(page.getByRole('img', { name: 'UPI QR code to pay noscambro@ybl' })).toBeVisible()
+  const paid = page.getByRole('button', { name: "I've paid" })
+  await expect(paid).toBeDisabled()
+  await page.getByRole('textbox', { name: /12-digit UTR/ }).fill('5123 4567 8901')
+  await paid.click()
+  await expect(page.getByText(/Payment received for checking/).first()).toBeVisible()
+  expect(claimed).toEqual({ orderId: 'nsb_0123456789abcdef01234567', utr: '512345678901' })
+})
+
+test('the owner approves a payment', async ({ page }) => {
+  let reviewed = ''
+  await page.addInitScript(() => localStorage.setItem('fp-token', 'e2e.header.signature'))
+  await page.route('**/api/**', (r: Route) => {
+    const { pathname } = new URL(r.request().url())
+    if (pathname === '/api/me') return r.fulfill({ json: me })
+    if (pathname === '/api/billing') return r.fulfill({ json: { ...basePlan, admin: true } })
+    if (pathname === '/api/billing/claims') {
+      return r.fulfill({ json: reviewed ? [] : [{ orderId: 'nsb_0123456789abcdef01234567', utr: '512345678901', amountRupees: 79, email: 'a@example.com', name: 'Asha', claimedAt: '2026-12-05T10:00:00Z' }] })
+    }
+    if (pathname.startsWith('/api/billing/claims/')) {
+      reviewed = pathname
+      return r.fulfill({ status: 204, body: '' })
+    }
+    return r.fulfill({ json: {} })
+  })
+  await page.goto('/admin/payments')
+  await expect(page.getByText('UTR 512345678901')).toBeVisible()
+  await page.getByRole('button', { name: 'Approve' }).click()
+  await expect(page.getByText('Nothing to check right now.')).toBeVisible()
+  expect(reviewed).toBe('/api/billing/claims/nsb_0123456789abcdef01234567/approve')
 })
 
 test('legal pages payment partners check are public and linked from the home page', async ({ page }) => {

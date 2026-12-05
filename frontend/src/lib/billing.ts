@@ -13,64 +13,51 @@ export interface Plan {
   freeInterviewsPerMonth: number
   interviewsThisMonth: number
   payments: { paymentId: string; amountRupees: number; paidAt: string; days: number }[]
+  /** A UTR is waiting for the owner's check. */
+  pendingSince: string | null
+  /** The latest claim was refused (no matching money). */
+  rejectedAt: string | null
+  /** This account approves payments. */
+  admin: boolean
 }
 
-interface Checkout { mode: 'production' | 'sandbox'; orderId: string; paymentSessionId: string; amount: number }
-interface CashfreeResult { error?: { message?: string; code?: string }; paymentDetails?: unknown; redirect?: boolean }
-interface CashfreeInstance { checkout(o: { paymentSessionId: string; redirectTarget: '_modal' | '_self' }): Promise<CashfreeResult> }
-type CashfreeFactory = (o: { mode: 'production' | 'sandbox' }) => CashfreeInstance
+export interface UpiCheckout { orderId: string; upiId: string; payeeName: string; amount: number; upiLink: string }
+export interface Claim { orderId: string; utr: string; amountRupees: number; email: string | null; name: string | null; claimedAt: string }
 
 export function usePlan() {
   const token = useToken()
   return useQuery({ queryKey: ['billing'], queryFn: () => api.get<Plan>('/api/billing'), enabled: Boolean(token) && !DEMO })
 }
 
-/** Cashfree's own checkout script, loaded only when someone taps Pay. */
-let script: Promise<CashfreeFactory> | null = null
-function cashfree(): Promise<CashfreeFactory> {
-  script ??= new Promise((resolve, reject) => {
-    const s = document.createElement('script')
-    s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'
-    s.onload = () => resolve((window as unknown as { Cashfree: CashfreeFactory }).Cashfree)
-    s.onerror = () => {
-      script = null
-      reject(new ApiError(0, 'checkout_blocked', "Cashfree's payment window couldn't load. Check your connection, turn off ad blockers for this site, and try again."))
-    }
-    document.head.append(s)
-  })
-  return script
+
+/** The UPI reference number: exactly 12 digits (spaces allowed while typing). */
+export const cleanUtr = (u: string) => u.replace(/\D/g, '')
+export const validUtr = (u: string) => /^[0-9]{12}$/.test(cleanUtr(u))
+
+/** Opens (or reuses) a UPI order: our UPI id, the amount, and a link that opens the payer's UPI app. */
+export function useUpiCheckout() {
+  return useMutation({ mutationFn: () => api.post<UpiCheckout>('/api/billing/checkout', {}) })
 }
 
-export class Cancelled extends Error {}
-
-/** A 10-digit Indian mobile number (Cashfree requires one on every order). */
-export const validPhone = (p: string) => /^[6-9][0-9]{9}$/.test(p.replace(/\D/g, '').slice(-10))
-export const cleanPhone = (p: string) => p.replace(/\D/g, '').slice(-10)
-
-/** Asks our server to check an order with Cashfree. The Plan it returns is the source of truth. */
-export const confirmOrder = (orderId: string) => api.post<Plan>('/api/billing/confirm', { orderId })
-
-/** Opens Cashfree's checkout. Resolves after our server has asked Cashfree whether the order was paid. */
-export function usePayForPro() {
+/** "I've paid": sends the UTR. Pro turns on when the owner has checked the money arrived. */
+export function useClaimPayment() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (phone: string) => {
-      const [factory, order] = await Promise.all([cashfree(), api.post<Checkout>('/api/billing/checkout', { phone: cleanPhone(phone) })])
-      const result = await factory({ mode: order.mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: '_modal' })
-      // Whatever the window says, our server asks Cashfree; it never trusts the browser.
-      const plan = await confirmOrder(order.orderId)
-      if (!plan.pro && result.error) {
-        const msg = result.error.message ?? ''
-        if (/clos|cancel|abort|dismiss/i.test(msg + (result.error.code ?? ''))) throw new Cancelled()
-        throw new ApiError(0, 'payment_failed', msg || 'The payment did not go through. No money was taken.')
-      }
-      return plan
-    },
-    onSuccess: (plan) => {
-      qc.setQueryData(['billing'], plan)
-      // Cashfree's notice can finish a payment a few seconds later.
-      if (!plan.pro) setTimeout(() => void qc.invalidateQueries({ queryKey: ['billing'] }), 4000)
-    },
+    mutationFn: ({ orderId, utr }: { orderId: string; utr: string }) => api.post<Plan>('/api/billing/claim', { orderId, utr: cleanUtr(utr) }),
+    onSuccess: (plan) => qc.setQueryData(['billing'], plan),
+  })
+}
+
+/** Owner only: payments waiting for a check. */
+export function useClaims(enabled: boolean) {
+  return useQuery({ queryKey: ['billing', 'claims'], queryFn: () => api.get<Claim[]>('/api/billing/claims'), enabled })
+}
+
+export function useReviewClaim() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ orderId, approve }: { orderId: string; approve: boolean }) => api.post<void>(`/api/billing/claims/${orderId}/${approve ? 'approve' : 'reject'}`, {}),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['billing'] }),
   })
 }
 

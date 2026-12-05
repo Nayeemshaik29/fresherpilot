@@ -9,11 +9,11 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.client.RestClientException;
 
 import in.fresherpilot.audit.AuditService;
 import in.fresherpilot.common.BadRequestException;
@@ -21,10 +21,12 @@ import in.fresherpilot.user.AppUser;
 import in.fresherpilot.user.UserService;
 
 /**
- * Pro passes: order → Cashfree checkout → we ask Cashfree whether the order has a successful payment of the right amount
- * → 30 more days of Pro. The browser and the webhook only tell us to check; Cashfree's API is the proof. Idempotent.
+ * Pro passes paid by UPI to the owner's business QR. The payer types the 12-digit UTR from their UPI app; the owner
+ * checks the money arrived and approves, which adds 30 days. One UTR unlocks one order (UNIQUE payment_id). Approving
+ * twice never adds time twice.
  */
 @Service
+@EnableConfigurationProperties(BillingProperties.class)
 public class BillingService {
 
 	private static final Logger log = LoggerFactory.getLogger(BillingService.class);
@@ -40,22 +42,23 @@ public class BillingService {
 
 	}
 
+	/** pendingSince: a UTR is waiting for the owner's check. rejectedAt: the latest claim was refused (after any payment). */
 	public record Plan(boolean available, boolean live, boolean pro, Instant proUntil, int priceRupees, int days, int freeInterviewsPerMonth,
-			int interviewsThisMonth, List<Paid> payments) {
+			int interviewsThisMonth, List<Paid> payments, Instant pendingSince, Instant rejectedAt, boolean admin) {
 	}
 
 	public record Paid(String paymentId, int amountRupees, Instant paidAt, int days) {
 	}
 
-	/** mode = "production" or "sandbox", for Cashfree's browser SDK. */
-	public record Checkout(String mode, String orderId, String paymentSessionId, int amount) {
+	/** upiLink opens the payer's UPI app with everything filled in; the note carries the order id for matching. */
+	public record Checkout(String orderId, String upiId, String payeeName, int amount, String upiLink) {
+	}
+
+	/** A claim for the owner to check: find this UTR and amount in the business UPI app. */
+	public record Claim(String orderId, String utr, int amountRupees, String email, String name, Instant claimedAt) {
 	}
 
 	private final BillingProperties props;
-
-	private final CashfreeClient cashfree;
-
-	private final String frontendUrl;
 
 	private final TransactionTemplate tx;
 
@@ -65,12 +68,9 @@ public class BillingService {
 
 	private final AuditService audit;
 
-	BillingService(BillingProperties props, CashfreeClient cashfree, JdbcClient jdbc, UserService users, AuditService audit,
-			in.fresherpilot.auth.AuthProperties auth, PlatformTransactionManager txManager) {
+	BillingService(BillingProperties props, JdbcClient jdbc, UserService users, AuditService audit, PlatformTransactionManager txManager) {
 		this.props = props;
 		this.tx = new TransactionTemplate(txManager);
-		this.cashfree = cashfree;
-		this.frontendUrl = auth.frontendUrl();
 		this.jdbc = jdbc;
 		this.users = users;
 		this.audit = audit;
@@ -80,8 +80,14 @@ public class BillingService {
 		Instant until = proUntil(userId);
 		List<Paid> paid = jdbc.sql("SELECT payment_id, amount, paid_at, days FROM payments WHERE user_id = ? AND status = 'PAID' ORDER BY paid_at DESC")
 			.param(userId).query((rs, n) -> new Paid(rs.getString(1), rs.getInt(2) / 100, rs.getTimestamp(3).toInstant(), rs.getInt(4))).list();
+		Instant pending = jdbc.sql("SELECT max(claimed_at) FROM payments WHERE user_id = ? AND status = 'CLAIMED'").param(userId)
+			.query(Timestamp.class).optional().map(Timestamp::toInstant).orElse(null);
+		Instant rejected = jdbc.sql("""
+				SELECT max(claimed_at) FROM payments WHERE user_id = ? AND status = 'REJECTED'
+				  AND claimed_at > coalesce((SELECT max(paid_at) FROM payments WHERE user_id = ? AND status = 'PAID'), 'epoch')
+				""").params(userId, userId).query(Timestamp.class).optional().map(Timestamp::toInstant).orElse(null);
 		return new Plan(props.enabled(), props.live(), isPro(userId), until, props.pricePaise() / 100, props.passDays(), props.freeInterviewsPerMonth(),
-				interviewsThisMonth(userId), paid);
+				interviewsThisMonth(userId), paid, pending, pending == null ? rejected : null, isAdmin(users.get(userId).getEmail()));
 	}
 
 	public boolean isPro(UUID userId) {
@@ -105,88 +111,104 @@ public class BillingService {
 		}
 	}
 
-	/** phone: 10-digit Indian mobile number; Cashfree requires one on every order. */
-	public Checkout checkout(UUID userId, String phone, String notifyUrl) {
+	/** Reuses the user's open order, so opening the pay screen again doesn't pile up rows. */
+	public Checkout checkout(UUID userId) {
 		if (!props.enabled()) {
 			throw new BadRequestException("payments_off", "Payments aren't switched on here yet.");
 		}
-		AppUser u = users.get(userId);
-		String orderId = "nsb_" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
-		jdbc.sql("INSERT INTO payments (user_id, order_id, amount, currency, status, days, live) VALUES (?, ?, ?, 'INR', 'CREATED', ?, ?)")
-			.params(userId, orderId, props.pricePaise(), props.passDays(), props.live()).update();
-		CashfreeClient.Session session;
-		try {
-			session = cashfree.createOrder(orderId, props.pricePaise(),
-					new CashfreeClient.Customer("u_" + userId.toString().replace("-", ""), u.getName(), u.getEmail(), phone),
-					"NoScamBro Pro " + props.passDays() + " days", frontendUrl + "/pricing?order_id={order_id}", notifyUrl);
+		String orderId = jdbc.sql("""
+				SELECT order_id FROM payments WHERE user_id = ? AND status = 'CREATED' AND created_at > now() - interval '1 day'
+				ORDER BY created_at DESC LIMIT 1""").param(userId).query(String.class).optional().orElse(null);
+		if (orderId == null) {
+			orderId = "nsb_" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
+			jdbc.sql("INSERT INTO payments (user_id, order_id, amount, currency, status, days, live) VALUES (?, ?, ?, 'INR', 'CREATED', ?, true)")
+				.params(userId, orderId, props.pricePaise(), props.passDays()).update();
+			audit.record(userId, "PAYMENT_STARTED", orderId);
 		}
-		catch (RestClientException e) {
-			log.warn("Cashfree order failed: {}", e.getMessage());
-			jdbc.sql("UPDATE payments SET status = 'FAILED' WHERE order_id = ?").param(orderId).update();
-			throw new BadRequestException("payment_unavailable", "Payments are not working right now. Nothing was charged. Please try again later.");
-		}
-		audit.record(userId, "PAYMENT_STARTED", orderId);
-		return new Checkout(props.live() ? "production" : "sandbox", orderId, session.paymentSessionId(), props.pricePaise());
+		String amount = java.math.BigDecimal.valueOf(props.pricePaise(), 2).toPlainString();
+		String note = "NoScamBro Pro " + orderId.substring(4, 12);
+		String link = "upi://pay?pa=" + enc(props.upiId().strip()) + "&pn=" + enc(payee()) + "&am=" + amount + "&cu=INR&tn=" + enc(note);
+		return new Checkout(orderId, props.upiId().strip(), payee(), props.pricePaise(), link);
 	}
 
-	/** After checkout (or when the user comes back from a bank page): ask Cashfree whether this order was paid. */
-	public Plan confirm(UUID userId, String orderId) {
-		String owner = jdbc.sql("SELECT user_id::text FROM payments WHERE order_id = ?").param(orderId).query(String.class).optional().orElse(null);
+	/** The payer says "I've paid" with the UTR. Nothing unlocks until the owner checks it. */
+	public Plan claim(UUID userId, String orderId, String utr) {
+		String owner = jdbc.sql("SELECT user_id::text FROM payments WHERE order_id = ? AND status = 'CREATED'").param(orderId)
+			.query(String.class).optional().orElse(null);
 		if (!userId.toString().equals(owner)) {
 			audit.record(userId, "PAYMENT_REJECTED", orderId);
-			throw new BadRequestException("payment_not_verified", "We couldn't confirm this payment. If money left your account, contact us and we'll sort it out.");
+			throw new BadRequestException("payment_not_verified", "This payment can't be claimed. Start again from Pricing.");
 		}
-		settle(orderId);
+		try {
+			jdbc.sql("UPDATE payments SET status = 'CLAIMED', payment_id = ?, claimed_at = now() WHERE order_id = ? AND status = 'CREATED'")
+				.params(utr, orderId).update();
+		}
+		catch (org.springframework.dao.DuplicateKeyException e) {
+			audit.record(userId, "PAYMENT_UTR_REUSED", orderId);
+			throw new BadRequestException("utr_used", "This UTR has already been used. Check the 12-digit UTR in your UPI app.");
+		}
+		audit.record(userId, "PAYMENT_CLAIMED", orderId);
 		return plan(userId);
 	}
 
-	/** Cashfree's own notice: covers people who close the app before it returns. Only a correct signature is read. */
-	public void webhook(String body, String timestamp, String signature, String orderId) {
-		if (!CashfreeClient.validWebhook(timestamp, body, signature, props.secretKey())) {
-			throw new BadRequestException("bad_signature", "Bad signature.");
-		}
-		if (orderId != null && orderId.matches("nsb_[a-f0-9]{24}")) {
-			settle(orderId);
+	/** For the owner: claims waiting for a check, oldest first. Anyone else gets "not found". */
+	public List<Claim> claims(String adminEmail) {
+		requireAdmin(adminEmail);
+		return jdbc.sql("""
+				SELECT p.order_id, p.payment_id, p.amount, u.email, u.name, p.claimed_at FROM payments p LEFT JOIN users u ON u.id = p.user_id
+				WHERE p.status = 'CLAIMED' ORDER BY p.claimed_at""")
+			.query((rs, n) -> new Claim(rs.getString(1), rs.getString(2), rs.getInt(3) / 100, rs.getString(4), rs.getString(5),
+					rs.getTimestamp(6).toInstant()))
+			.list();
+	}
+
+	/** The owner saw the money arrive: 30 more days of Pro. Approving twice does nothing the second time. */
+	public void approve(String adminEmail, String orderId) {
+		requireAdmin(adminEmail);
+		tx.executeWithoutResult(status -> {
+			record Row(UUID userId, String status, int days, String utr) {
+			}
+			Row row = jdbc.sql("SELECT user_id, status, days, payment_id FROM payments WHERE order_id = ? FOR UPDATE").param(orderId)
+				.query((rs, n) -> new Row(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3), rs.getString(4))).optional().orElse(null);
+			if (row == null || !"CLAIMED".equals(row.status())) {
+				return;
+			}
+			jdbc.sql("UPDATE payments SET status = 'PAID', paid_at = now(), reviewed_by = ? WHERE order_id = ?").params(adminEmail, orderId).update();
+			if (row.userId() != null) {
+				// Paying early adds to the time left; it never shortens it.
+				jdbc.sql("UPDATE users SET pro_until = greatest(coalesce(pro_until, now()), now()) + (? * interval '1 day') WHERE id = ?")
+					.params(row.days(), row.userId()).update();
+				audit.record(row.userId(), "PAYMENT_PAID", row.utr());
+			}
+		});
+	}
+
+	/** No matching money: the claim is refused and its UTR freed (it may have been a typo). The user can try again. */
+	public void reject(String adminEmail, String orderId) {
+		requireAdmin(adminEmail);
+		String user = jdbc.sql("UPDATE payments SET status = 'REJECTED', payment_id = NULL, reviewed_by = ? WHERE order_id = ? AND status = 'CLAIMED' RETURNING user_id::text")
+			.params(adminEmail, orderId).query(String.class).optional().orElse(null);
+		if (user != null) {
+			audit.record(UUID.fromString(user), "PAYMENT_REJECTED", orderId);
 		}
 	}
 
-	private void settle(String orderId) {
-		java.util.Optional<CashfreeClient.Paid> paid;
-		try {
-			paid = cashfree.successfulPayment(orderId);
-		}
-		catch (RestClientException e) {
-			log.warn("Cashfree status check failed for {}: {}", orderId, e.getMessage());
-			return;
-		}
-		paid.ifPresent(p -> markPaid(orderId, p));
+	public boolean isAdmin(String email) {
+		return props.enabled() && props.isAdmin(email);
 	}
 
-	/** Runs in its own transaction, so the row lock really serialises the app's check and the webhook (no double 30 days). */
-	void markPaid(String orderId, CashfreeClient.Paid p) {
-		tx.executeWithoutResult(status -> markPaidLocked(orderId, p));
+	private void requireAdmin(String email) {
+		if (!isAdmin(email)) {
+			throw new in.fresherpilot.common.NotFoundException("Not found.");
+		}
 	}
 
-	private void markPaidLocked(String orderId, CashfreeClient.Paid p) {
-		record Row(UUID userId, int amount, String currency, String status, int days) {
-		}
-		Row row = jdbc.sql("SELECT user_id, amount, currency, status, days FROM payments WHERE order_id = ? FOR UPDATE").param(orderId)
-			.query((rs, n) -> new Row(rs.getObject(1, UUID.class), rs.getInt(2), rs.getString(3), rs.getString(4), rs.getInt(5))).optional().orElse(null);
-		if (row == null || "PAID".equals(row.status())) {
-			return;
-		}
-		if (p.amountPaise() != row.amount() || !row.currency().equals(p.currency())) {
-			log.error("Payment {} for order {} has amount {} {} but the order was {} {}", p.paymentId(), orderId, p.amountPaise(), p.currency(), row.amount(), row.currency());
-			jdbc.sql("UPDATE payments SET status = 'MISMATCH', payment_id = ? WHERE order_id = ?").params(p.paymentId(), orderId).update();
-			return;
-		}
-		jdbc.sql("UPDATE payments SET status = 'PAID', payment_id = ?, paid_at = now() WHERE order_id = ?").params(p.paymentId(), orderId).update();
-		if (row.userId() != null) {
-			// Paying early adds to the time left; it never shortens it.
-			jdbc.sql("UPDATE users SET pro_until = greatest(coalesce(pro_until, now()), now()) + (? * interval '1 day') WHERE id = ?")
-				.params(row.days(), row.userId()).update();
-			audit.record(row.userId(), "PAYMENT_PAID", p.paymentId());
-		}
+	private String payee() {
+		return props.payeeName() == null || props.payeeName().isBlank() ? "NoScamBro" : props.payeeName().strip();
+	}
+
+	private static String enc(String s) {
+		return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
 	}
 
 	private Instant proUntil(UUID userId) {

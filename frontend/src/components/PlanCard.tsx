@@ -15,6 +15,8 @@ export function PlanCard() {
       <h2 id="plan-title" className="flex items-center gap-2 font-semibold"><Crown className="size-5 text-ring" aria-hidden />{t('plan.title')}</h2>
       {p.pro ? <p>{t('plan.pro', { date: date(p.proUntil!) })}</p> : <p>{t('plan.free', { used: Math.min(p.interviewsThisMonth, p.freeInterviewsPerMonth), total: p.freeInterviewsPerMonth })}</p>}
       <Link to="/pricing" className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground">{p.pro ? t('plan.extend') : t('plan.get', { price: p.priceRupees })}</Link>
+      {p.pendingSince && <p role="status" className="text-sm">{t('pricing.upi.pending')}</p>}
+      {p.admin && <Link to="/admin/payments" className="flex min-h-12 items-center justify-center rounded-xl border px-4 font-semibold">{t('profile.adminPayments')}</Link>}
       {p.payments.length > 0 && (
         <details className="text-sm">
           <summary className="min-h-11 cursor-pointer content-center">{t('plan.payments')}</summary>
