@@ -1,6 +1,7 @@
 package in.fresherpilot.queue;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -31,9 +32,28 @@ public class TaskWorker {
 		this.handlers = handlers.stream().collect(Collectors.toMap(TaskHandler::type, Function.identity()));
 	}
 
+	private final AtomicBoolean busy = new AtomicBoolean();
+
+	/**
+	 * Runs the batch on its own virtual thread: a long task (job collection takes many minutes on a small server) must
+	 * not hold the single scheduler thread, or housekeeping, digests and the daily triggers all stop until it ends.
+	 */
 	@Scheduled(fixedDelayString = "${app.queue.poll-interval:5s}", initialDelayString = "10s")
 	void poll() {
-		runOnce();
+		if (!busy.compareAndSet(false, true)) {
+			return;
+		}
+		Thread.ofVirtual().name("task-worker").start(() -> {
+			try {
+				runOnce();
+			}
+			catch (RuntimeException e) {
+				log.warn("Task batch failed: {}", e.toString());
+			}
+			finally {
+				busy.set(false);
+			}
+		});
 	}
 
 	/** Processes one batch of ready tasks. Returns how many were claimed. Tests call this directly. */
@@ -85,10 +105,10 @@ public class TaskWorker {
 		}
 	}
 
-	/** Re-queues tasks stuck in RUNNING (crashed instance) and deletes old finished tasks. */
+	/** Re-queues tasks stuck in RUNNING for an hour (crashed or restarted instance) and deletes old finished tasks. */
 	@Scheduled(fixedDelayString = "PT10M", initialDelayString = "PT1M")
 	void housekeeping() {
-		jdbc.sql("UPDATE task_queue SET status = 'PENDING', locked_at = NULL WHERE status = 'RUNNING' AND locked_at < now() - interval '15 minutes'")
+		jdbc.sql("UPDATE task_queue SET status = 'PENDING', locked_at = NULL WHERE status = 'RUNNING' AND locked_at < now() - interval '60 minutes'")
 			.update();
 		jdbc.sql("DELETE FROM task_queue WHERE status IN ('DONE', 'FAILED') AND updated_at < now() - interval '7 days'")
 			.update();
