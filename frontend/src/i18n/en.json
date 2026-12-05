@@ -239,6 +239,7 @@
     "promise2": "We never send anything on our own. You review every reply and tap Send.",
     "promise3": "Disconnect any time: we delete your emails and access token.",
     "connect": "Connect Gmail",
+    "unverifiedNote": "Google will say \"Google hasn't verified this app\". That's expected: Google's review costs money we don't charge you for. Tap Advanced, then \"Go to noscambro-api.onrender.com\", then Allow. You can disconnect any time.",
     "unavailable": "Gmail connection isn't set up on this server yet. You can still check emails for scams below.",
     "disconnect": "Disconnect Gmail",
     "disconnectConfirm": "Disconnect Gmail? We'll delete your stored emails and access.",

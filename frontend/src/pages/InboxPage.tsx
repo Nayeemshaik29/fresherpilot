@@ -63,7 +63,10 @@ export function InboxPage() {
             <li>{t('inbox.promise3')}</li>
           </ul>
           {status.data.available ? (
-            <Button className="w-full" disabled={connect.isPending} onClick={() => connect.mutate()}>{t('inbox.connect')}</Button>
+            <>
+              <p className="rounded-xl bg-background/60 p-3 text-sm" data-testid="gmail-unverified-note">{t('inbox.unverifiedNote')}</p>
+              <Button className="w-full" disabled={connect.isPending} onClick={() => connect.mutate()}>{t('inbox.connect')}</Button>
+            </>
           ) : (
             <p className="text-sm">{t('inbox.unavailable')}</p>
           )}
