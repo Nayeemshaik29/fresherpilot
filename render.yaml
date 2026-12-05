@@ -55,6 +55,13 @@ services:
     envVars:
       - key: VITE_API_BASE_URL
         value: https://noscambro-api.onrender.com
+      # Shown on Contact/Terms/Refunds: Razorpay checks the name matches the account (owner agreed to publish these).
+      - key: VITE_BUSINESS_NAME
+        value: Shaik Nayeem Basha
+      - key: VITE_CONTACT_EMAIL
+        value: bashanayeem79@gmail.com
+      - key: VITE_BUSINESS_ADDRESS
+        value: Hyderabad, Telangana, India
     routes:
       - type: rewrite
         source: /*
