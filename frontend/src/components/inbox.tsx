@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
-import { type EmailCard, type EmailCategory, type Risk, useCheckEmail } from '@/lib/inbox'
+import { type EmailCard, type EmailCategory, realSummary, type Risk, useCheckEmail } from '@/lib/inbox'
 import { timeAgo } from '@/lib/jobs'
 
 const CATEGORY_TONE: Record<EmailCategory, string> = {
@@ -82,7 +82,7 @@ export function EmailRow({ email }: { email: EmailCard }) {
           <span className="line-clamp-2 text-sm text-muted-foreground">
             {email.company || email.fromName || email.fromEmail} · {timeAgo(email.receivedAt, i18n.language)}
           </span>
-          {email.summary && <span className="block text-sm">{email.summary}</span>}
+          {realSummary(email) && <span className="block text-sm">{realSummary(email)}</span>}
           {email.deadline && <span className="block text-sm font-medium text-primary">{t('inbox.deadline', { deadline: email.deadline })}</span>}
         </span>
         <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />

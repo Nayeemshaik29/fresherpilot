@@ -1,4 +1,9 @@
 {
+  "notFound": {
+    "title": "Page not found",
+    "body": "This link is wrong or the page has moved.",
+    "home": "Go to Home"
+  },
   "nav": {
     "home": "Home",
     "jobs": "Jobs",
@@ -8,6 +13,7 @@
   },
   "common": {
     "loading": "Loading…",
+    "wakingUp": "Waking up the free server. The first load can take up to a minute.",
     "retry": "Try again",
     "save": "Save",
     "cancel": "Cancel",
@@ -420,6 +426,7 @@
     "summary": "{{openings}} openings in India on company career pages",
     "newToday": "{{count}} new since yesterday",
     "noneNew": "Nothing new since yesterday",
+    "notCheckedYet": "First check of career pages is running. Openings appear here within the hour.",
     "checked": "Checked {{when}}",
     "search": "Search companies",
     "filter": "Filter companies",

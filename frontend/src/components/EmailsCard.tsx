@@ -2,7 +2,7 @@ import { ArrowRight, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { useGmailStatus, useInbox } from '@/lib/inbox'
+import { realSummary, useGmailStatus, useInbox } from '@/lib/inbox'
 import { Card, EmptyState } from './Card'
 
 /** Home: emails waiting for a reply, plus a red count of likely scams. */
@@ -17,7 +17,9 @@ export function EmailsCard({ enabled }: { enabled: boolean }) {
 
   return (
     <Card title={t('home.emails')}>
-      {!connected ? (
+      {enabled && status.isPending ? (
+        <div className="h-16 animate-pulse rounded-xl bg-muted" aria-busy="true" aria-label={t('common.loading', { defaultValue: 'Loading' })} />
+      ) : !connected ? (
         <div className="space-y-3">
           <EmptyState text={t('home.emailsEmpty')} />
           {enabled && (
@@ -42,7 +44,7 @@ export function EmailsCard({ enabled }: { enabled: boolean }) {
                 <li key={e.id}>
                   <Link to={`/inbox/${e.id}`} className="block min-h-14 rounded-lg px-2 py-2 hover:bg-muted">
                     <span className="line-clamp-2 font-medium">{e.subject}</span>
-                    <span className="line-clamp-2 text-sm text-muted-foreground">{e.summary ?? e.company ?? e.fromName}</span>
+                    <span className="line-clamp-2 text-sm text-muted-foreground">{realSummary(e) ?? e.company ?? e.fromName}</span>
                   </Link>
                 </li>
               ))}

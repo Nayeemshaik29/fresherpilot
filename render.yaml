@@ -15,6 +15,10 @@ services:
       # Render sends traffic to $PORT; the app listens on 8080.
       - key: PORT
         value: "8080"
+      # Collect jobs + company openings on every start too (the daily run is 05:30 IST); a fresh deploy would
+      # otherwise show no jobs until the next morning.
+      - key: JOBS_INGEST_ON_STARTUP
+        value: "true"
       # Supabase allows few connections on its free plan.
       - key: DB_POOL_SIZE
         value: "4"

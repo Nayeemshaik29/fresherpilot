@@ -1,5 +1,5 @@
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useToken } from '@/lib/auth'
@@ -38,7 +38,7 @@ export function Layout() {
     <div className="min-h-dvh pt-safe" style={{ paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}>
       <main className={`mx-auto max-w-lg px-4 pt-4 ${showNav ? 'pb-nav' : 'pb-6'}`}>
         {DEMO && pathname !== '/' && <p className="mb-3 rounded-lg bg-secondary px-3 py-2 text-xs text-secondary-foreground">{t('demo.banner')}</p>}
-        {waiting ? <div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Loading" /> : (
+        {waiting ? <Waiting /> : (
           <m.div key={pathname} initial={opened ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
             <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Loading" />}><Outlet /></Suspense>
           </m.div>
@@ -48,5 +48,23 @@ export function Layout() {
     </div>
     </MotionConfig>
     </LazyMotion>
+  )
+}
+
+/** First load on the free server can take a while: after 3 s, say why instead of showing an empty box. */
+function Waiting() {
+  const { t } = useTranslation()
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const id = window.setTimeout(() => setSlow(true), 3000)
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [])
+  return (
+    <div role="status" aria-label={t('common.loading')} className="space-y-3">
+      <div className="h-40 animate-pulse rounded-2xl bg-muted" />
+      {slow && <p className="text-center text-sm text-muted-foreground">{t('common.wakingUp')}</p>}
+    </div>
   )
 }

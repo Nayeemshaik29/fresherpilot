@@ -64,15 +64,23 @@ public class EmailClassifier {
 	private static final Pattern ATS_SENDER = Pattern.compile(
 			"(?i)@([a-z0-9-]+\\.)*(greenhouse\\.io|greenhouse-mail\\.io|lever\\.co|hire\\.lever\\.co|myworkday\\.com|workday\\.com|naukri\\.com|linkedin\\.com|instahyre\\.com|wellfound\\.com|internshala\\.com|hackerrank\\.com|hackerearth\\.com|mettl\\.com|codesignal\\.com|smartrecruiters\\.com|ashbyhq\\.com|icims\\.com|successfactors\\.com|foundit\\.in|indeed\\.com|unstop\\.com)>?$");
 
+	/** Account/security notices from platforms: they mention "application" (an OAuth app) but are never about a job. */
+	private static final Pattern NOTICE_SENDER = Pattern.compile(
+			"(?i)(no-?reply|notifications?|security|alerts?|accounts?|mailer-daemon)@([a-z0-9-]+\\.)*(github\\.com|google\\.com|microsoft\\.com|apple\\.com|render\\.com|razorpay\\.com|supabase\\.(com|io)|vercel\\.com|netlify\\.com|cloudflare\\.com|paypal\\.com|zoom\\.us|slack\\.com|atlassian\\.net)>?$");
+
+	/** Marketing from job sites (contests, vouchers, webinars, job alerts): kept as SPAM so it never moves the tracker. */
+	static final Pattern PROMO = Pattern.compile(
+			"(?i)(\\bwin\\b[^.\\n]{0,30}(₹|rs\\.?|inr|\\$|voucher|prize|cash|goodies)|voucher|giveaway|get featured|\\bcontest\\b|\\bwebinar\\b|\\bmasterclass\\b|register now|final call|last chance|limited (time|seats)|\\d+% off|\\bdiscount\\b|cashback|\\bcoupon\\b|job alert|jobs? (matching|recommended)|new jobs? for you|newsletter|weekly digest)");
+
 	private static final Map<Category, Pattern> RULES = new java.util.LinkedHashMap<>();
 
 	static {
+		RULES.put(Category.SPAM, PROMO);
 		RULES.put(Category.REJECTION, Pattern.compile("(?i)\\b(regret to inform|unfortunately|not (been )?selected|not moving forward|decided to (move|proceed) with other|other candidates|position has been filled)\\b"));
 		RULES.put(Category.OFFER, Pattern.compile("(?i)\\b(offer letter|pleased to offer|offer of employment|letter of intent|congratulations[^.]{0,40}selected)\\b"));
 		RULES.put(Category.ASSESSMENT, Pattern.compile("(?i)\\b(assessment|coding (test|round|challenge)|online test|aptitude test|hackerrank|hackerearth|mettl|codesignal|take[- ]home)\\b"));
 		RULES.put(Category.INTERVIEW, Pattern.compile("(?i)\\b(interview|schedule (a|your) (call|meeting)|available for a (call|chat)|meet with (our|the) team)\\b"));
 		RULES.put(Category.APPLICATION_UPDATE, Pattern.compile("(?i)\\b(application (received|submitted|under review|status)|thank(s| you) for (applying|your application)|we have received your)\\b"));
-		RULES.put(Category.SPAM, Pattern.compile("(?i)\\b(job alert|jobs? (matching|recommended)|new jobs? for you|newsletter|weekly digest)\\b"));
 		RULES.put(Category.RECRUITER_OUTREACH, Pattern.compile("(?i)\\b(came across your profile|your profile|are you (interested|open)|exciting opportunity|would you be interested)\\b"));
 	}
 
@@ -91,6 +99,9 @@ public class EmailClassifier {
 
 	/** Cheap rules: is this about a job at all? Non-job mail is skipped entirely (not stored, not sent to an LLM). */
 	static boolean isJobRelated(String from, String subject, String body) {
+		if (from != null && NOTICE_SENDER.matcher(from.strip()).find()) {
+			return false;
+		}
 		if (from != null && ATS_SENDER.matcher(from.strip()).find()) {
 			return true;
 		}
@@ -119,8 +130,8 @@ public class EmailClassifier {
 			}
 		}
 		String company = Domains.displayName(in.from());
-		String summary = in.subject() == null ? null : in.subject().strip();
-		return new Result(cat, company, null, cut(summary, 300), REPLY_EXPECTED.contains(cat), null, "basic");
+		// No summary without AI: repeating the subject only shows the same line twice in the inbox.
+		return new Result(cat, company, null, null, REPLY_EXPECTED.contains(cat), null, "basic");
 	}
 
 	public Map<String, Result> classify(UUID userId, List<Input> inputs) {

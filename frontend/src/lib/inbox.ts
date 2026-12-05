@@ -120,3 +120,10 @@ export function useCheckEmail() {
     mutationFn: (req: { from?: string; replyTo?: string; subject?: string; body: string }) => api.post<CheckResult>('/api/inbox/check', req),
   })
 }
+
+/** A summary worth showing: not empty and not just the subject again (basic sorting has no real summary). */
+export function realSummary(e: { subject?: string | null; summary?: string | null }): string | null {
+  const s = e.summary?.trim()
+  if (!s) return null
+  return s.toLowerCase() === (e.subject ?? '').trim().toLowerCase() ? null : s
+}

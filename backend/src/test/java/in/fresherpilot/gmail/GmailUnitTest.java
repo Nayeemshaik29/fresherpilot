@@ -106,6 +106,28 @@ class GmailUnitTest {
 		assertThat(EmailClassifier.isJobRelated("x <no-reply@greenhouse.io>", "Update", "...")).isTrue();
 		assertThat(EmailClassifier.isJobRelated("a@b.com", "Interview invitation", "")).isTrue();
 		assertThat(EmailClassifier.isJobRelated("a@b.com", "Hello", "We reviewed your resume for the role and the hiring team wants to talk")).isTrue();
+		// Platform security notices say "application" (an OAuth app) but are not job mail.
+		assertThat(EmailClassifier.isJobRelated("GitHub <noreply@github.com>",
+				"[GitHub] A third-party OAuth application has been added to your account", "")).isFalse();
+		assertThat(EmailClassifier.isJobRelated("Priya <priya@github.com>", "Interview for SDE 1", "")).isTrue();
+	}
+
+	@Test
+	void jobSiteMarketingIsSpamAndNeverAnOffer() {
+		var promo = EmailClassifier.heuristic(new Input("k", "Team Unstop <noreply@unstop.com>",
+				"Final call! Get featured on NDTV & win ₹500 amazon vouchers!",
+				"Congratulations, you have been selected to participate. Register now."));
+		assertThat(promo.category()).isEqualTo(Category.SPAM);
+		assertThat(promo.needsReply()).isFalse();
+		assertThat(cat("Your weekly job alert: 12 new jobs for you")).isEqualTo(Category.SPAM);
+		// Real offers and interviews are unaffected.
+		assertThat(cat("Please find attached your offer letter")).isEqualTo(Category.OFFER);
+		assertThat(cat("We would like to schedule an interview with you")).isEqualTo(Category.INTERVIEW);
+	}
+
+	@Test
+	void basicClassificationDoesNotRepeatTheSubjectAsSummary() {
+		assertThat(EmailClassifier.heuristic(new Input("k", "a@b.com", "Interview", "Let's schedule an interview")).summary()).isNull();
 	}
 
 	@Test

@@ -48,9 +48,9 @@ export function TrackerPage() {
       {apps.isLoading && <div className="h-40 animate-pulse rounded-2xl bg-muted" aria-hidden />}
       {apps.data && apps.data.length === 0 && !adding && <EmptyState text={t('tracker.empty')} />}
       {apps.data && apps.data.length > 0 && (
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2" aria-label={t('tracker.board')}>
+        <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2" aria-label={t('tracker.board')}>
           {STAGES.map((stage) => (
-            <section key={stage} aria-labelledby={`col-${stage}`} className="w-[82%] max-w-80 shrink-0 snap-start space-y-2 rounded-2xl bg-muted/60 p-3">
+            <section key={stage} aria-labelledby={`col-${stage}`} className="relative w-[82%] max-w-80 shrink-0 snap-start space-y-2 rounded-2xl bg-muted/60 p-3">
               <h2 id={`col-${stage}`} className="flex items-center justify-between text-sm font-semibold">
                 {t(`tracker.stage_${stage}`)}
                 <span className="rounded-full bg-background px-2 text-xs">{byStage(stage).length}</span>

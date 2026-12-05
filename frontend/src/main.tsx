@@ -8,7 +8,19 @@ import { DEMO } from './lib/demo'
 import { applyTheme, getTheme } from './lib/theme'
 
 applyTheme(getTheme())
-if (!DEMO) registerSW({ immediate: true })
+if (!DEMO) {
+  // A new version waits until the app is in the background, then takes over, so nobody loses a half-typed answer
+  // and nobody stays on an old version (nothing used to apply the waiting update).
+  const updateSW = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      const apply = () => {
+        if (document.visibilityState === 'hidden') void updateSW(true)
+      }
+      document.addEventListener('visibilitychange', apply)
+    },
+  })
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -34,7 +34,7 @@ export function CompaniesPage() {
       <JobsNav />
       {d && (
         <section className="rounded-2xl bg-teal-deep p-4 text-pearl dark:border">
-          <p className="font-heading text-lg font-bold">{d.newToday > 0 ? t('companies.newToday', { count: d.newToday }) : t('companies.noneNew')}</p>
+          <p className="font-heading text-lg font-bold">{!d.checkedAt ? t('companies.notCheckedYet') : d.newToday > 0 ? t('companies.newToday', { count: d.newToday }) : t('companies.noneNew')}</p>
           <p className="text-sm text-pearl/85">{t('companies.summary', { openings: d.openings.toLocaleString('en-IN') })}{checked && ` · ${t('companies.checked', { when: checked })}`}</p>
         </section>
       )}

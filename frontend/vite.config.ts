@@ -27,6 +27,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      // 'prompt': main.tsx applies a waiting update when the app goes to the background (autoUpdate reloads mid-use).
       registerType: 'prompt',
       pwaAssets: { config: true, overrideManifestIcons: true },
       includeAssets: ['logo.svg'],
