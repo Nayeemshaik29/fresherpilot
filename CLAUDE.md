@@ -25,7 +25,7 @@ Phases stop after each one for a 5-line summary and wait for "next".
 - DB: Postgres 17 + pgvector (`pgvector/pgvector:pg17`, same image in Testcontainers). Prod: self-hosted on the VM (`infra/deploy`), not Neon (queue polling exceeds Neon's free compute).
 - frontend/: React 19 + Vite 8 + TS 7 + Tailwind v4 + shadcn/ui (radix-nova, in `src/components/ui`, sizes raised to 48px) + vite-plugin-pwa + TanStack Query + react-router 7 + react-i18next. `@/` = `src/`.
 - extension/: TypeScript + esbuild, no host permissions (`activeTab`). Its token (`scope=extension`) works only on `/api/extension/**`; functions passed to `executeScript` may use only their args and the `fresherpilot` global.
-- Hosting: frontend → Cloudflare Pages; backend → Oracle Always Free VM (Docker + Caddy).
+- Hosting: frontend → Cloudflare Pages; backend → Oracle Always Free VM (Docker + Caddy), or with no credit card: Render free (`render.yaml`) + Supabase (session pooler, IPv4) + UptimeRobot keep-alive (runbook "Free hosting with no credit card"). The user has no credit card: never suggest paid or card-needing services.
 
 ## Commands
 - DB+backend (dev login on, ingest now): `APP_AUTH_DEV_LOGIN=true JOBS_INGEST_ON_STARTUP=true docker compose -f infra/docker-compose.yml --profile full up -d --build`

@@ -69,6 +69,28 @@ jobs:
           docker run --rm aquasec/trivy:0.76.1 image --quiet --exit-code 1 --severity CRITICAL --ignore-unfixed \
             "${IMAGE}:${{ steps.meta.outputs.tag }}"
 
+  # Free hosting (no card): Render pulls the image just published. Skips until the deploy hook secret exists.
+  render:
+    needs: image
+    if: ${{ vars.RENDER_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PROD_API_URL }}/api/health
+    steps:
+      - name: Ask Render to deploy this exact image
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "${HOOK}&imgURL=ghcr.io%2Fnayeemshaik29%2Ffresherpilot-backend%3A${{ needs.image.outputs.tag }}" -o /dev/null
+      # A free instance has a tenth of a CPU: a new version takes a few minutes to answer.
+      - name: Wait until the new version answers
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fsS --max-time 20 "${{ vars.PROD_API_URL }}/api/health" | grep -q '"version":"${{ needs.image.outputs.tag }}"' && exit 0
+            sleep 20
+          done
+          echo "::error::The new version did not answer within 20 minutes"; exit 1
+
   staging:
     needs: image
     # Skips cleanly until the VM exists (see docs/runbook.md "First deploy").
