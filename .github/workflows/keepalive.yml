@@ -1,0 +1,18 @@
+name: Keep the free server awake
+
+# Render's free server sleeps after 15 minutes without requests, and Supabase pauses after a week.
+# A request every 10 minutes keeps both awake (public repo: Actions minutes are free).
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: ${{ vars.PROD_API_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --retry 3 --retry-delay 10 --max-time 60 "${{ vars.PROD_API_URL }}/api/health" -o /dev/null
