@@ -20,6 +20,13 @@ const EmailPage = lazy(() => import('./pages/EmailPage').then((x) => ({ default:
 const ExtensionConnectPage = lazy(() => import('./pages/ExtensionConnectPage').then((x) => ({ default: x.ExtensionConnectPage })))
 const InterviewPage = lazy(() => import('./pages/InterviewPage').then((x) => ({ default: x.InterviewPage })))
 const InterviewsPage = lazy(() => import('./pages/InterviewsPage').then((x) => ({ default: x.InterviewsPage })))
+const InfoPage = (name: 'AboutPage' | 'ContactPage' | 'TermsPage' | 'RefundsPage' | 'ScamsPage') => lazy(() => import('./pages/InfoPages').then((x) => ({ default: x[name] })))
+const AboutPage = InfoPage('AboutPage')
+const ContactPage = InfoPage('ContactPage')
+const TermsPage = InfoPage('TermsPage')
+const RefundsPage = InfoPage('RefundsPage')
+const ScamsPage = InfoPage('ScamsPage')
+const PricingPage = lazy(() => import('./pages/PricingPage').then((x) => ({ default: x.PricingPage })))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((x) => ({ default: x.OnboardingPage })))
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage').then((x) => ({ default: x.RoadmapPage })))
 const TrackerPage = lazy(() => import('./pages/TrackerPage').then((x) => ({ default: x.TrackerPage })))
@@ -37,6 +44,12 @@ export function AppRoutes() {
         <Route path="auth/callback" element={<AuthCallbackPage />} />
         <Route path="consent" element={<RequireAuth><ConsentPage /></RequireAuth>} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="pricing" element={<PricingPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="contact" element={<ContactPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="refunds" element={<RefundsPage />} />
+        <Route path="scams" element={<ScamsPage />} />
         <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
         <Route path="extension/connect" element={<RequireAuth><ExtensionConnectPage /></RequireAuth>} />
         <Route path="jobs" element={<JobsPage />} />

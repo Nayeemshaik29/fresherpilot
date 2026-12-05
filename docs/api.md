@@ -98,6 +98,16 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | POST | `/api/interviews/{id}/finish` | → `review`: key points mentioned, topics to revise, `ai` notes or null. 10/hour |
 | DELETE | `/api/interviews/{id}` | 204 |
 
+## Billing (NoScamBro Pro)
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/billing` | `{available, live, pro, proUntil, priceRupees, days, freeInterviewsPerMonth, interviewsThisMonth, payments[]}` |
+| POST | `/api/billing/checkout` | Creates a Razorpay order → `{keyId, orderId, amount, currency, name, email}` for Checkout. 20/hour |
+| POST | `/api/billing/confirm` | `{orderId, paymentId, signature}` from Checkout → plan. Verified on the server |
+| POST | `/api/billing/webhook` | Razorpay only (public). `X-Razorpay-Signature` required |
+
+Pro-only calls answer 402 `pro_required` when payments are on.
+
 ## Companies
 | Method | Path | Purpose |
 |---|---|---|

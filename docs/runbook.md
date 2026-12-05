@@ -66,6 +66,16 @@ False positives: Dependency-Check → `backend/dependency-check-suppressions.xml
 - **User asks for deletion by email**: they can do it in Profile → Your data. If they can't sign in, verify ownership of the email, then `DELETE FROM users WHERE email = ?` (cascades) and revoke any Gmail grant from the Google Cloud console.
 - **Turning on AI for resumes/emails**: only after enabling billing on the Gemini project (paid-tier data terms) set `AI_PERSONAL_DATA_ALLOWED=true`, and update the privacy notice if providers change.
 
+## Payments (Razorpay, NoScamBro Pro)
+Pro = ₹79 for 30 days, paid once (Razorpay Orders + Standard Checkout). No subscription, no auto-debit. Free users get 3 answered mock interviews a month; Pro adds unlimited interviews and the Chrome extension. With no keys set, nothing is limited.
+
+1. **Test first**: Razorpay dashboard → Test mode → API keys. Put `RAZORPAY_KEY_ID=rzp_test_…` and `RAZORPAY_KEY_SECRET` in `staging.env` (and locally in your shell when starting compose). Webhook (test mode): `https://<staging-api>/api/billing/webhook`, events `payment.captured` and `order.paid`, secret → `RAZORPAY_WEBHOOK_SECRET`.
+2. Pay on staging with Razorpay's test card or UPI `success@razorpay`, then check Profile → Your plan shows Pro and the payment ID.
+3. **Activate live mode** (Razorpay dashboard → Account activation): KYC, bank account, and the website pages. Give these URLs: `/about`, `/contact`, `/pricing`, `/terms`, `/privacy`, `/refunds`. Build the frontend with `VITE_BUSINESS_NAME`, `VITE_CONTACT_EMAIL` and `VITE_BUSINESS_ADDRESS` set first, or the pages say "to be added" and Razorpay will reject them.
+4. **Live keys only on production** (`prod.env`): `rzp_live_…`, plus a live-mode webhook to `https://<api>/api/billing/webhook` with its own secret. `ProdSafetyCheck` refuses to start staging with live keys, and production without a webhook secret.
+5. Refunds: Razorpay dashboard → Payments → the `pay_…` ID → Refund. Then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
+6. Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
+
 ## Adding a company
 Add an entry to `content/companies.json` (`id`, `name`, email `domain`, `careersUrl`). If its careers page is hosted on Greenhouse, Lever, Ashby or SmartRecruiters, also set `source` and `board` (the name in the board URL). Then run `node content/check-links.mjs`. Hand-added `contacts` need a `purpose`, the company's own wording in `note`, and a `sourceUrl`.
 

@@ -12,7 +12,7 @@ afterEach(() => {
 
 const me = (over: Record<string, unknown> = {}) => ({
   id: 'u1', email: 'ravi@example.com', name: 'Ravi', avatarUrl: null, aiConsent: false, profileStatus: 'NONE',
-  consentRequired: true, privacyVersion: '2026-12-04', ...over,
+  consentRequired: true, privacyVersion: '2026-12-05', ...over,
 })
 
 function mockApi(routes: Record<string, unknown>) {
@@ -51,7 +51,7 @@ describe('consent gate', () => {
     fireEvent.click(accept)
     await waitFor(() => expect(spy.mock.calls.some(([u]) => u === '/api/me/consent')).toBe(true))
     const call = spy.mock.calls.find(([u]) => u === '/api/me/consent')!
-    expect(JSON.parse(String(call[1]?.body))).toEqual({ version: '2026-12-04', adult: true })
+    expect(JSON.parse(String(call[1]?.body))).toEqual({ version: '2026-12-05', adult: true })
   })
 
   it('takes a new user straight to the resume upload after they agree', async () => {

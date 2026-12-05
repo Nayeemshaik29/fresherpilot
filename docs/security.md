@@ -74,6 +74,12 @@
 - Answers are personal data: sent to an AI only when the provider doesn't train on API data, inside delimiters with `<` and `>` removed; AI notes are shown as plain text. Included in the export, deleted with the account, 30 interviews kept.
 - No audio reaches the server. The microphone starts only after a tap and a one-time notice about where the browser sends speech.
 
+## In place (payments)
+- The Razorpay key secret and webhook secret stay on the server. Pro turns on only after the checkout signature (HMAC of order|payment with the key secret) matches **and** Razorpay's API says the payment was captured for the exact order amount. Webhooks need a valid HMAC of the raw body. Both are idempotent per order.
+- Orders belong to the user who created them; confirming someone else's order fails. Checkout and confirm are rate limited; the webhook is limited per IP.
+- No card, UPI or bank details reach NoScamBro: Razorpay's own window collects them. CSP allows only `checkout.razorpay.com` scripts and Razorpay frames. COOP is `same-origin-allow-popups` so bank and UPI pop-ups can return to checkout.
+- Staging can't run live keys (`ProdSafetyCheck`).
+
 ## Accepted risks (reviewed 2026-12-01)
 | Item | Why accepted |
 |---|---|

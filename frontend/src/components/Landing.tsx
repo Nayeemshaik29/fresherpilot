@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { InstallBanner } from './InstallBanner'
 import { Logo } from './Logo'
+import { SiteFooter } from './PublicPage'
 
 /** Signed-out home. The hero shows the product doing its job: a fake offer gets picked apart. */
 export function Landing() {
@@ -51,9 +52,9 @@ export function Landing() {
       <div className="space-y-3">
         <p className="text-center text-sm text-muted-foreground">{t('landing.step')}</p>
         <Link to="/signin" className="flex min-h-14 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t('home.signInCta')}</Link>
-        <Link to="/privacy" className="block py-3 text-center text-sm text-muted-foreground underline">{t('signin.privacyLink')}</Link>
       </div>
       <InstallBanner />
+      <SiteFooter />
     </div>
   )
 }

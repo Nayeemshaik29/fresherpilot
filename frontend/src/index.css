@@ -116,6 +116,9 @@
   h2 {
     font-family: var(--font-heading);
     letter-spacing: -0.015em;
+    /* With very large text, one long word can be wider than a phone. */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   /* 16px+ inputs stop iOS Safari auto-zoom on focus. */
   input,

@@ -4,7 +4,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { StaggerItem } from '@/components/StaggerItem'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
+import { isProRequired } from '@/lib/billing'
 import { errorMessage } from '@/lib/errors'
+import { ProNeeded } from './PricingPage'
 import { type InterviewSummary, useDeleteInterview, useInterviews, useStartInterview } from '@/lib/interview'
 import { timeAgo } from '@/lib/jobs'
 
@@ -32,9 +34,10 @@ export function InterviewsPage() {
         >
           {start.isPending ? t('interview.preparing') : t('interview.start')}
         </button>
-        {start.isError && <p role="alert" className="text-sm font-medium">{errorMessage(t, start.error)}</p>}
+        {start.isError && !isProRequired(start.error) && <p role="alert" className="text-sm font-medium">{errorMessage(t, start.error)}</p>}
         {needsProfile && <Link to="/onboarding" className="block py-2 text-sm font-semibold underline">{t('home.finishTitle')}</Link>}
       </section>
+      {isProRequired(start.error) && <ProNeeded message={errorMessage(t, start.error)} />}
 
       {(past.data?.length ?? 0) > 0 && (
         <section aria-labelledby="past" className="space-y-2">

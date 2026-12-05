@@ -10,7 +10,7 @@ test('text at 200% never makes a page scroll sideways', async ({ page }) => {
     if (pathname === '/api/me') return r.fulfill({ json: { id: 'u1', email: 'a-long-address@example.com', name: 'Priya Sharma', avatarUrl: null, aiConsent: true, profileStatus: 'CONFIRMED' } })
     return r.fulfill({ status: 404, json: { code: 'not_found', detail: 'Not found.' } })
   })
-  for (const path of ['/', '/signin', '/learn', '/#in', '/inbox', '/learn/interview', '/profile', '/jobs']) {
+  for (const path of ['/', '/signin', '/learn', '/#in', '/inbox', '/learn/interview', '/profile', '/jobs', '/pricing', '/scams', '/about', '/terms', '/refunds', '/contact']) {
     await page.goto(path)
     await page.waitForTimeout(500)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(1)

@@ -11,7 +11,7 @@ import { BottomNav } from './BottomNav'
 const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extension', '/learn/interview/']
 
 /** Pages reachable before accepting the privacy notice. */
-const CONSENT_FREE = ['/consent', '/privacy', '/signin', '/auth/callback']
+const CONSENT_FREE = ['/consent', '/privacy', '/signin', '/auth/callback', '/pricing', '/about', '/contact', '/terms', '/refunds', '/scams']
 
 export function Layout() {
   const { t } = useTranslation()

@@ -167,4 +167,56 @@ export const testers = [
       await look('landing', 'Landing page')
     },
   },
+  {
+    id: 'vikram', name: 'Vikram', color: '#a16207', phone: 'iPhone SE', device: 'iPhone SE', engine: 'webkit', details: 'Text at 150%, signed out',
+    textSize: 150, context: { viewport: { width: 320, height: 568 } },
+    goal: 'Careful with money. Reads the pricing, refund and scam pages before signing up.',
+    async play({ page, look, tap }) {
+      await look('landing', 'Landing page')
+      await tap(page.getByRole('navigation', { name: 'About NoScamBro' }).getByRole('link', { name: 'Pricing' }))
+      await page.getByRole('heading', { level: 1, name: 'Pricing' }).waitFor()
+      await look('pricing', 'Pricing')
+      await tap(page.getByRole('link', { name: 'Refunds and cancellation' }).first())
+      await look('refunds', 'Refunds')
+      await tap(page.getByRole('link', { name: 'Job scam guide' }))
+      await page.getByRole('heading', { level: 1, name: 'Job scam guide' }).waitFor()
+      await tap(page.getByRole('button', { name: /See the warning signs/ }).first(), 'Turn the card')
+      await page.waitForTimeout(900)
+      await look('scams', 'Job scam guide')
+      await tap(page.getByRole('link', { name: 'Contact' }))
+      await look('contact', 'Contact')
+      await tap(page.getByRole('link', { name: 'About' }))
+      await look('about', 'About')
+    },
+  },
+  {
+    id: 'nisha', name: 'Nisha', color: '#0f766e', phone: 'Pixel 7', device: 'Pixel 7', details: 'Free plan, dark mode', context: { colorScheme: 'dark' },
+    goal: 'Practises a lot. Uses up the free interviews, then tries to buy Pro.',
+    expect: [402, 400],
+    async play(kit) {
+      const { page, look, tap, add, api } = kit
+      await withProfile(kit, 'nisha', 'Nisha Verma')
+      // Three practice interviews with an answer each: that's the free month.
+      for (let i = 0; i < 3; i++) {
+        const iv = await api('/api/interviews', { method: 'POST', body: '{}' })
+        await api(`/api/interviews/${iv.id}/answers/0`, { method: 'PUT', body: JSON.stringify({ answer: 'I studied computer science and built a Java project.' }) })
+      }
+      await tap(nav(page, 'Learn'))
+      await tap(page.getByRole('link', { name: /Mock interview/ }))
+      await tap('Start interview')
+      await page.getByText(/free mock interviews/).waitFor()
+      await look('interview-limit', 'Free limit reached')
+      await tap(page.getByRole('link', { name: /See NoScamBro Pro/ }))
+      await page.getByRole('heading', { level: 1, name: 'Pricing' }).waitFor()
+      await look('pricing', 'Pricing')
+      await tap(page.getByRole('button', { name: /Get Pro for ₹79/ }))
+      const error = page.getByRole('alert')
+      await error.waitFor()
+      if (!/Nothing was charged/.test(await error.innerText())) add('goal', `Unclear payment error: ${await error.innerText()}`)
+      await look('pay-error', 'Payment not available')
+      await tap(nav(page, 'Profile'))
+      await page.getByRole('heading', { name: 'Your plan' }).waitFor()
+      await look('profile', 'Profile with plan')
+    },
+  },
 ]

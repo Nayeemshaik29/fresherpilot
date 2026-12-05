@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
+import { isProRequired } from '@/lib/billing'
 import { errorMessage } from '@/lib/errors'
+import { ProNeeded } from './PricingPage'
 
 type Status = 'searching' | 'missing' | 'ready' | 'connected'
 
@@ -59,7 +61,7 @@ export function ExtensionConnectPage() {
           <Button className="w-full" disabled={status !== 'ready' || connect.isPending} onClick={() => connect.mutate()}>
             {t('extension.connect')}
           </Button>
-          {connect.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(t, connect.error)}</p>}
+          {connect.isError && (isProRequired(connect.error) ? <ProNeeded message={errorMessage(t, connect.error)} /> : <p role="alert" className="text-sm text-destructive">{errorMessage(t, connect.error)}</p>)}
         </>
       )}
     </div>

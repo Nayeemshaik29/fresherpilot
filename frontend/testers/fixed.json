@@ -1,13 +1,141 @@
 [
-  { "screen": "board", "testers": ["priya"], "level": "Broken", "problem": "After saving a job, My applications still said \"No applications yet\".", "fix": "Saving a job now refreshes the board." },
-  { "screen": "scam-result", "testers": ["arjun"], "level": "Broken", "problem": "On a small phone, the scam verdict appeared hidden behind the bottom bar.", "fix": "The verdict now scrolls into view." },
-  { "screen": "home", "testers": ["ravi"], "level": "Broken", "problem": "With 200% text, the page scrolled sideways and the bottom bar slid off the screen, so Ravi couldn't open Learn.", "fix": "Headers wrap, and the bottom bar always fits its five tabs." },
-  { "screen": "signin", "testers": ["ravi"], "level": "Broken", "problem": "With 200% text, the sign-in page was 89px wider than the phone.", "fix": "The logo and buttons shrink or wrap to fit." },
-  { "screen": "home", "testers": ["ravi"], "level": "Hard to use", "problem": "Job titles shrank to \"Ass…\" with large text.", "fix": "Titles use two lines before being cut." },
-  { "screen": "interview", "testers": ["ravi"], "level": "Hard to use", "problem": "\"Check my answer\" ran off the side with 200% text.", "fix": "The buttons move onto two lines." },
-  { "screen": "delete", "testers": ["kiran"], "level": "Hard to use", "problem": "With 130% text, the delete-account buttons pushed the page sideways.", "fix": "The buttons wrap." },
-  { "screen": "profile-check", "testers": ["priya"], "level": "Hard to use", "problem": "The × buttons that remove a skill were small to tap (32px).", "fix": "They are now 40px." },
-  { "screen": "signin", "testers": ["priya", "meena", "arjun", "sana", "kiran"], "level": "Hard to use", "problem": "The \"How we use your data\" link was only 20px high.", "fix": "It is now 44px high." },
-  { "screen": "job-details", "testers": ["priya"], "level": "Hard to use", "problem": "The job description could not be scrolled with a keyboard.", "fix": "It can be focused and scrolled." },
-  { "screen": "home", "testers": ["sana"], "level": "Wording", "problem": "The install banner said \"Install on iPhone\" on an iPad.", "fix": "It now says \"iPhone or iPad\"." }
+  {
+    "screen": "board",
+    "testers": [
+      "priya"
+    ],
+    "level": "Broken",
+    "problem": "After saving a job, My applications still said \"No applications yet\".",
+    "fix": "Saving a job now refreshes the board."
+  },
+  {
+    "screen": "scam-result",
+    "testers": [
+      "arjun"
+    ],
+    "level": "Broken",
+    "problem": "On a small phone, the scam verdict appeared hidden behind the bottom bar.",
+    "fix": "The verdict now scrolls into view."
+  },
+  {
+    "screen": "home",
+    "testers": [
+      "ravi"
+    ],
+    "level": "Broken",
+    "problem": "With 200% text, the page scrolled sideways and the bottom bar slid off the screen, so Ravi couldn't open Learn.",
+    "fix": "Headers wrap, and the bottom bar always fits its five tabs."
+  },
+  {
+    "screen": "signin",
+    "testers": [
+      "ravi"
+    ],
+    "level": "Broken",
+    "problem": "With 200% text, the sign-in page was 89px wider than the phone.",
+    "fix": "The logo and buttons shrink or wrap to fit."
+  },
+  {
+    "screen": "home",
+    "testers": [
+      "ravi"
+    ],
+    "level": "Hard to use",
+    "problem": "Job titles shrank to \"Ass…\" with large text.",
+    "fix": "Titles use two lines before being cut."
+  },
+  {
+    "screen": "interview",
+    "testers": [
+      "ravi"
+    ],
+    "level": "Hard to use",
+    "problem": "\"Check my answer\" ran off the side with 200% text.",
+    "fix": "The buttons move onto two lines."
+  },
+  {
+    "screen": "delete",
+    "testers": [
+      "kiran"
+    ],
+    "level": "Hard to use",
+    "problem": "With 130% text, the delete-account buttons pushed the page sideways.",
+    "fix": "The buttons wrap."
+  },
+  {
+    "screen": "profile-check",
+    "testers": [
+      "priya"
+    ],
+    "level": "Hard to use",
+    "problem": "The × buttons that remove a skill were small to tap (32px).",
+    "fix": "They are now 40px."
+  },
+  {
+    "screen": "signin",
+    "testers": [
+      "priya",
+      "meena",
+      "arjun",
+      "sana",
+      "kiran"
+    ],
+    "level": "Hard to use",
+    "problem": "The \"How we use your data\" link was only 20px high.",
+    "fix": "It is now 44px high."
+  },
+  {
+    "screen": "job-details",
+    "testers": [
+      "priya"
+    ],
+    "level": "Hard to use",
+    "problem": "The job description could not be scrolled with a keyboard.",
+    "fix": "It can be focused and scrolled."
+  },
+  {
+    "screen": "home",
+    "testers": [
+      "sana"
+    ],
+    "level": "Wording",
+    "problem": "The install banner said \"Install on iPhone\" on an iPad.",
+    "fix": "It now says \"iPhone or iPad\"."
+  },
+  {
+    "screen": "interview-limit",
+    "testers": [
+      "nisha"
+    ],
+    "level": "Broken",
+    "problem": "Interviews started but never answered used up the 3 free ones for the month.",
+    "fix": "Only interviews with at least one answer count."
+  },
+  {
+    "screen": "landing",
+    "testers": [
+      "ravi"
+    ],
+    "level": "Hard to use",
+    "problem": "With 200% text, the \"Refunds and cancellation\" footer link was wider than its space.",
+    "fix": "Footer links wrap."
+  },
+  {
+    "screen": "about",
+    "testers": [
+      "vikram"
+    ],
+    "level": "Screen readers",
+    "problem": "The 3D coin's spoken name didn't include its visible text (₹0).",
+    "fix": "It now reads \"₹0. Flip the coin\"."
+  },
+  {
+    "screen": "refunds",
+    "testers": [
+      "vikram"
+    ],
+    "level": "Hard to use",
+    "problem": "With 200% text, the word \"cancellation\" in the Refunds heading was wider than the phone, and the 3D cards on About and the scam guide nudged the page sideways while turning.",
+    "fix": "Long words in headings break onto the next line; the 3D cards stay inside the screen."
+  }
 ]
