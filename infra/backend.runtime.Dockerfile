@@ -2,7 +2,7 @@
 # Free hosts give a fraction of one CPU, so the image ships a class-data-sharing archive made at build time:
 # measured at 0.1 CPU / 512 MB, Spring starts in ~130 s instead of ~290 s.
 #   docker buildx build -f infra/backend.runtime.Dockerfile --platform linux/amd64,linux/arm64 --build-arg JAR=backend/target/app.jar .
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 ARG JAR=backend/target/app.jar
 ARG VERSION=dev
 RUN useradd --system --uid 10001 app
