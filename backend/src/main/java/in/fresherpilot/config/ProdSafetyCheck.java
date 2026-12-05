@@ -65,10 +65,7 @@ class ProdSafetyCheck implements SmartInitializingSingleton {
 			p.add("TOKEN_ENCRYPTION_KEY is required when Google sign-in/Gmail is configured");
 		}
 		if (billing.enabled() && "staging".equals(appEnv) && billing.live()) {
-			p.add("Staging must use Razorpay test keys (rzp_test_), never live ones");
-		}
-		if (billing.enabled() && (billing.webhookSecret() == null || billing.webhookSecret().length() < 12)) {
-			p.add("RAZORPAY_WEBHOOK_SECRET is required with payments on (12+ characters)");
+			p.add("Staging must use Cashfree test keys (app id starting TEST), never production ones");
 		}
 		if (dbPassword == null || dbPassword.length() < 16 || "fresherpilot".equals(dbPassword)) {
 			p.add("DB_PASSWORD must be a real secret (16+ characters, not the dev default)");

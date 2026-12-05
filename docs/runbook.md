@@ -66,15 +66,18 @@ False positives: Dependency-Check → `backend/dependency-check-suppressions.xml
 - **User asks for deletion by email**: they can do it in Profile → Your data. If they can't sign in, verify ownership of the email, then `DELETE FROM users WHERE email = ?` (cascades) and revoke any Gmail grant from the Google Cloud console.
 - **Turning on AI for resumes/emails**: only after enabling billing on the Gemini project (paid-tier data terms) set `AI_PERSONAL_DATA_ALLOWED=true`, and update the privacy notice if providers change.
 
-## Payments (Razorpay, NoScamBro Pro)
-Pro = ₹79 for 30 days, paid once (Razorpay Orders + Standard Checkout). No subscription, no auto-debit. Free users get 3 answered mock interviews a month; Pro adds unlimited interviews and the Chrome extension. With no keys set, nothing is limited.
+## Payments (Cashfree, NoScamBro Pro)
+Pro = ₹79 for 30 days, paid once (Cashfree Payment Gateway, API 2023-08-01, JS SDK v3 modal). No subscription, no auto-debit. Free users get 3 answered mock interviews a month; Pro adds unlimited interviews and the Chrome extension. With no keys set, nothing is limited.
+Razorpay rejected NoScamBro (2026-12-05: "job search services" are outside its supported categories), so payments use Cashfree.
 
-1. **Test first**: Razorpay dashboard → Test mode → API keys. Put `RAZORPAY_KEY_ID=rzp_test_…` and `RAZORPAY_KEY_SECRET` in `staging.env` (and locally in your shell when starting compose). Webhook (test mode): `https://<staging-api>/api/billing/webhook`, events `payment.captured` and `order.paid`, secret → `RAZORPAY_WEBHOOK_SECRET`.
-2. Pay on staging with Razorpay's test card or UPI `success@razorpay`, then check Profile → Your plan shows Pro and the payment ID.
-3. **Activate live mode** (Razorpay dashboard → Account activation): KYC, bank account, and the website pages. Give these URLs: `/about`, `/contact`, `/pricing`, `/terms`, `/privacy`, `/refunds`. Build the frontend with `VITE_BUSINESS_NAME`, `VITE_CONTACT_EMAIL` and `VITE_BUSINESS_ADDRESS` set first, or the pages say "to be added" and Razorpay will reject them.
-4. **Live keys only on production** (`prod.env`): `rzp_live_…`, plus a live-mode webhook to `https://<api>/api/billing/webhook` with its own secret. `ProdSafetyCheck` refuses to start staging with live keys, and production without a webhook secret.
-5. Refunds: Razorpay dashboard → Payments → the `pay_…` ID → Refund. Then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
-6. Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
+Only two settings: `CASHFREE_APP_ID` and `CASHFREE_SECRET_KEY` (Cashfree → Developers → API keys). An app id starting `TEST` = sandbox. Each order sets its own `notify_url` (`https://<api>/api/billing/webhook`), so no webhook has to be configured in the dashboard, and Cashfree signs webhooks with the same secret key (base64 HMAC-SHA256 of timestamp + raw body).
+
+Flow: `POST /api/billing/checkout {phone}` creates order `nsb_<24 hex>` → browser opens Cashfree's modal with `payment_session_id` → `POST /api/billing/confirm {orderId}` makes the server ask Cashfree (`GET /orders/{id}/payments`) for a SUCCESS payment of the exact amount → +30 days. The webhook only triggers the same check. Idempotent; amount/currency mismatches are stored as MISMATCH, never unlock Pro.
+
+1. **Test first**: Cashfree sandbox keys in Render (or locally). Pay with Cashfree's test UPI/card, then check Profile → Your plan shows Pro.
+2. **Go live**: complete Cashfree KYC (individual/sole proprietor: PAN + bank) and website review (`/about`, `/contact`, `/pricing`, `/terms`, `/privacy`, `/refunds` must show `VITE_BUSINESS_*`). Then put the production keys in Render. `ProdSafetyCheck` refuses production keys on staging.
+3. Refunds: Cashfree dashboard → Transactions → the payment → Refund. Then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
+4. Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
 
 ## Adding a company
 Add an entry to `content/companies.json` (`id`, `name`, email `domain`, `careersUrl`). If its careers page is hosted on Greenhouse, Lever, Ashby or SmartRecruiters, also set `source` and `board` (the name in the board URL). Then run `node content/check-links.mjs`. Hand-added `contacts` need a `purpose`, the company's own wording in `note`, and a `sourceUrl`.
@@ -114,7 +117,7 @@ No staging here (the hours cover one service only).
    Turn it into: `DB_URL=jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require`,
    `DB_USERNAME=postgres.<project-ref>`, `DB_PASSWORD=<that password>`. Flyway creates the tables and the `vector` extension on first start.
 2. **Backend (Render)**: render.com → New → **Blueprint** → this repo (`render.yaml`). Type in the `sync:false` values
-   (DB_* from step 1; leave Google and Razorpay empty for now). `JWT_SECRET` and `TOKEN_ENCRYPTION_KEY` are generated by Render.
+   (DB_* from step 1; leave Google and Cashfree empty for now). `JWT_SECRET` and `TOKEN_ENCRYPTION_KEY` are generated by Render.
    API URL = `https://noscambro-api.onrender.com` → check `/api/health`.
 3. **Keep it awake**: `.github/workflows/keepalive.yml` pings `<API>/api/health` every 10 minutes (repo variable
    `PROD_API_URL`). This also keeps Supabase active. (UptimeRobot every 5 minutes works too.)

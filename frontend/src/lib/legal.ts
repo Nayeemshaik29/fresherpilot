@@ -18,7 +18,7 @@ export const TERMS: { title: string; points: string[] }[] = [
     "Don't use NoScamBro to send spam, to collect other people's data, or to harm anyone. We may close accounts that do.",
   ] },
   { title: 'NoScamBro Pro', points: [
-    `Pro costs ₹${BUSINESS.price} for ${BUSINESS.days} days, paid once through Razorpay. It does not renew by itself: nothing is charged again unless you buy again.`,
+    `Pro costs ₹${BUSINESS.price} for ${BUSINESS.days} days, paid once through Cashfree Payments. It does not renew by itself: nothing is charged again unless you buy again.`,
     'Pro adds unlimited mock interviews and the Chrome extension. Everything else stays free.',
     'If you buy Pro while you still have Pro, the new days are added to the end.',
     'Prices include all taxes we must charge. Your bank or payment app may add its own charges.',
@@ -41,7 +41,7 @@ export const REFUNDS: { title: string; points: string[] }[] = [
   { title: 'Refunds', points: [
     `Changed your mind? Ask within ${BUSINESS.refundDays} days of paying and we refund the full ₹${BUSINESS.price}, no questions asked.`,
     'Charged twice, or charged but Pro did not turn on? We refund the extra payment in full, whenever you tell us.',
-    'Refunds go back to the same card, UPI account or bank you paid with, usually within 5 to 7 working days after we approve them (Razorpay and your bank decide the exact time).',
+    'Refunds go back to the same card, UPI account or bank you paid with, usually within 5 to 7 working days after we approve them (Cashfree and your bank decide the exact time).',
   ] },
   { title: 'How to ask', points: [
     `Email ${BUSINESS.email ?? 'us (address on the Contact page)'} from the email you sign in with. Include the payment ID, which starts with "pay_" and is shown in Profile, under Your plan.`,

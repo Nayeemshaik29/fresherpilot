@@ -1,12 +1,14 @@
 import { Check, Crown, Loader2, Sparkles } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { m } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { PublicPage } from '@/components/PublicPage'
 import { Tilt3D } from '@/components/Tilt3D'
 import { Button } from '@/components/ui/button'
 import { useToken } from '@/lib/auth'
-import { Cancelled, usePayForPro, usePlan } from '@/lib/billing'
+import { Cancelled, cleanPhone, confirmOrder, usePayForPro, usePlan, validPhone } from '@/lib/billing'
 import { BUSINESS } from '@/lib/business'
 import { errorMessage } from '@/lib/errors'
 
@@ -56,12 +58,36 @@ function List({ items, tone }: { items: string[]; tone?: 'pro' }) {
   )
 }
 
+const PHONE_KEY = 'fp-pay-phone'
+const savedPhone = () => {
+  try {
+    return localStorage.getItem(PHONE_KEY) ?? ''
+  }
+  catch {
+    return ''
+  }
+}
+
 /** The pay button, or why it can't be shown. Shared with Profile and the "Pro needed" prompts. */
 export function Buy() {
   const { t, i18n } = useTranslation()
   const token = useToken()
   const plan = usePlan()
   const pay = usePayForPro()
+  const qc = useQueryClient()
+  const [phone, setPhone] = useState(savedPhone)
+  const [params, setParams] = useSearchParams()
+  const returned = params.get('order_id')
+  // Back from a bank or UPI page Cashfree opened: ask our server to check that order once.
+  useEffect(() => {
+    if (!token || !returned || !/^nsb_[a-f0-9]{24}$/.test(returned)) return
+    void confirmOrder(returned).then((p) => qc.setQueryData(['billing'], p)).finally(() => {
+      setParams((x) => {
+        x.delete('order_id')
+        return x
+      }, { replace: true })
+    })
+  }, [token, returned, qc, setParams])
   const p = plan.data
   const lime = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 text-lg font-bold text-teal-deep disabled:opacity-60'
   if (!token) return <Link to="/signin" className={lime}>{t('pricing.signIn')}</Link>
@@ -69,10 +95,28 @@ export function Buy() {
   if (p && !p.available) return <p className="text-sm text-pearl/85">{t('pricing.off')}</p>
   const until = p?.proUntil && new Date(p.proUntil).toLocaleDateString(i18n.language === 'en' ? 'en-IN' : i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })
   const failed = pay.isError && !(pay.error instanceof Cancelled)
+  const phoneOk = validPhone(phone)
+  const start = () => {
+    if (!phoneOk) return
+    try {
+      localStorage.setItem(PHONE_KEY, cleanPhone(phone))
+    }
+    catch {
+      // private mode: just don't remember it
+    }
+    pay.mutate(phone)
+  }
   return (
     <div className="space-y-2">
       {p?.pro && <p className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-lime" aria-hidden />{t('pricing.youHave', { date: until })}</p>}
-      <button type="button" className={lime} disabled={pay.isPending} onClick={() => pay.mutate()}>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium">{t('pricing.phone')}</span>
+        <input type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={14} value={phone} onChange={(e) => setPhone(e.target.value)}
+          placeholder="98765 43210" aria-invalid={phone.length > 0 && !phoneOk}
+          className="h-12 w-full rounded-xl border border-pearl/30 bg-pearl/10 px-3 text-base text-pearl placeholder:text-pearl/50" />
+        <span className="block text-xs text-pearl/70">{t('pricing.phoneWhy')}</span>
+      </label>
+      <button type="button" className={lime} disabled={pay.isPending || !phoneOk} onClick={start}>
         {pay.isPending ? <><Loader2 className="size-5 animate-spin" aria-hidden />{t('pricing.paying')}</> : p?.pro ? t('pricing.extend', { price: BUSINESS.price, days: BUSINESS.days }) : t('pricing.buy', { price: BUSINESS.price })}
       </button>
       {p && !p.live && <p className="text-xs text-pearl/70">{t('pricing.testMode')}</p>}

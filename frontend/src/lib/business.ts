@@ -1,5 +1,5 @@
 /**
- * Who runs NoScamBro. Razorpay checks these on the Contact, Terms and Refunds pages before allowing live payments.
+ * Who runs NoScamBro. Payment partners (Cashfree) check these on the Contact, Terms and Refunds pages before allowing live payments.
  * Set at build time: VITE_BUSINESS_NAME (your legal name or business), VITE_CONTACT_EMAIL, VITE_BUSINESS_ADDRESS.
  */
 const env = (k: string) => ((import.meta.env as Record<string, string | undefined>)[k] || '').trim() || null

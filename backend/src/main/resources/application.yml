@@ -40,10 +40,9 @@ management:
 app:
   version: ${APP_VERSION:dev}
   billing:
-    # Empty = no payments: everything is free (local dev, tests). rzp_test_… keys for testing, rzp_live_… for real money.
-    key-id: ${RAZORPAY_KEY_ID:}
-    key-secret: ${RAZORPAY_KEY_SECRET:}
-    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    # Empty = no payments: everything is free (local dev, tests, the demo app).
+    app-id: ${CASHFREE_APP_ID:}             # Cashfree → Developers → API keys (TEST… = sandbox)
+    secret-key: ${CASHFREE_SECRET_KEY:}
     price-paise: ${PRO_PRICE_PAISE:7900}
     pass-days: 30
     free-interviews-per-month: 3

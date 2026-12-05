@@ -15,26 +15,26 @@ export interface Plan {
   payments: { paymentId: string; amountRupees: number; paidAt: string; days: number }[]
 }
 
-interface Checkout { keyId: string; orderId: string; amount: number; currency: string; name: string | null; email: string }
-interface RazorpayResult { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }
-interface RazorpayInstance { open(): void; on(event: 'payment.failed', cb: (r: { error?: { description?: string } }) => void): void }
-type RazorpayCtor = new (options: Record<string, unknown>) => RazorpayInstance
+interface Checkout { mode: 'production' | 'sandbox'; orderId: string; paymentSessionId: string; amount: number }
+interface CashfreeResult { error?: { message?: string; code?: string }; paymentDetails?: unknown; redirect?: boolean }
+interface CashfreeInstance { checkout(o: { paymentSessionId: string; redirectTarget: '_modal' | '_self' }): Promise<CashfreeResult> }
+type CashfreeFactory = (o: { mode: 'production' | 'sandbox' }) => CashfreeInstance
 
 export function usePlan() {
   const token = useToken()
   return useQuery({ queryKey: ['billing'], queryFn: () => api.get<Plan>('/api/billing'), enabled: Boolean(token) && !DEMO })
 }
 
-/** Razorpay's own checkout script, loaded only when someone taps Pay. */
-let script: Promise<RazorpayCtor> | null = null
-function razorpay(): Promise<RazorpayCtor> {
+/** Cashfree's own checkout script, loaded only when someone taps Pay. */
+let script: Promise<CashfreeFactory> | null = null
+function cashfree(): Promise<CashfreeFactory> {
   script ??= new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js'
-    s.onload = () => resolve((window as unknown as { Razorpay: RazorpayCtor }).Razorpay)
+    s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'
+    s.onload = () => resolve((window as unknown as { Cashfree: CashfreeFactory }).Cashfree)
     s.onerror = () => {
       script = null
-      reject(new ApiError(0, 'checkout_blocked', "Razorpay's payment window couldn't load. Check your connection, turn off ad blockers for this site, and try again."))
+      reject(new ApiError(0, 'checkout_blocked', "Cashfree's payment window couldn't load. Check your connection, turn off ad blockers for this site, and try again."))
     }
     document.head.append(s)
   })
@@ -43,33 +43,32 @@ function razorpay(): Promise<RazorpayCtor> {
 
 export class Cancelled extends Error {}
 
-/** Opens Razorpay. Resolves after our server has checked the payment's signature; the Plan is the source of truth. */
+/** A 10-digit Indian mobile number (Cashfree requires one on every order). */
+export const validPhone = (p: string) => /^[6-9][0-9]{9}$/.test(p.replace(/\D/g, '').slice(-10))
+export const cleanPhone = (p: string) => p.replace(/\D/g, '').slice(-10)
+
+/** Asks our server to check an order with Cashfree. The Plan it returns is the source of truth. */
+export const confirmOrder = (orderId: string) => api.post<Plan>('/api/billing/confirm', { orderId })
+
+/** Opens Cashfree's checkout. Resolves after our server has asked Cashfree whether the order was paid. */
 export function usePayForPro() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async () => {
-      const [Razorpay, order] = await Promise.all([razorpay(), api.post<Checkout>('/api/billing/checkout', {})])
-      const result = await new Promise<RazorpayResult>((resolve, reject) => {
-        const rzp = new Razorpay({
-          key: order.keyId,
-          order_id: order.orderId,
-          amount: order.amount,
-          currency: order.currency,
-          name: 'NoScamBro',
-          description: 'Pro for 30 days. Does not renew by itself.',
-          prefill: { name: order.name ?? undefined, email: order.email },
-          theme: { color: '#06302f' },
-          handler: resolve,
-          modal: { ondismiss: () => reject(new Cancelled()), confirm_close: true },
-        })
-        rzp.on('payment.failed', (r) => reject(new ApiError(0, 'payment_failed', r.error?.description ?? 'The payment did not go through. No money was taken.')))
-        rzp.open()
-      })
-      return api.post<Plan>('/api/billing/confirm', { orderId: result.razorpay_order_id, paymentId: result.razorpay_payment_id, signature: result.razorpay_signature })
+    mutationFn: async (phone: string) => {
+      const [factory, order] = await Promise.all([cashfree(), api.post<Checkout>('/api/billing/checkout', { phone: cleanPhone(phone) })])
+      const result = await factory({ mode: order.mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: '_modal' })
+      // Whatever the window says, our server asks Cashfree; it never trusts the browser.
+      const plan = await confirmOrder(order.orderId)
+      if (!plan.pro && result.error) {
+        const msg = result.error.message ?? ''
+        if (/clos|cancel|abort|dismiss/i.test(msg + (result.error.code ?? ''))) throw new Cancelled()
+        throw new ApiError(0, 'payment_failed', msg || 'The payment did not go through. No money was taken.')
+      }
+      return plan
     },
     onSuccess: (plan) => {
       qc.setQueryData(['billing'], plan)
-      // Webhooks can finish an authorized payment a few seconds later.
+      // Cashfree's notice can finish a payment a few seconds later.
       if (!plan.pro) setTimeout(() => void qc.invalidateQueries({ queryKey: ['billing'] }), 4000)
     },
   })

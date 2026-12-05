@@ -43,11 +43,10 @@ services:
         sync: false
       - key: GMAIL_REDIRECT_URI
         sync: false
-      - key: RAZORPAY_KEY_ID
+      # Payments (Cashfree). Empty = everything free. TEST… app id = sandbox.
+      - key: CASHFREE_APP_ID
         sync: false
-      - key: RAZORPAY_KEY_SECRET
-        sync: false
-      - key: RAZORPAY_WEBHOOK_SECRET
+      - key: CASHFREE_SECRET_KEY
         sync: false
 
   # The website (free static site: no instance hours). Same headers as frontend/public/_headers (Cloudflare).
@@ -77,7 +76,7 @@ services:
       - {path: /*, name: Permissions-Policy, value: "camera=(), geolocation=(), microphone=(self), payment=()"}
       - {path: /*, name: Strict-Transport-Security, value: "max-age=31536000; includeSubDomains"}
       - {path: /*, name: Cross-Origin-Opener-Policy, value: same-origin-allow-popups}
-      - {path: /*, name: Content-Security-Policy, value: "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com https://cdn.razorpay.com; connect-src 'self' https://noscambro-api.onrender.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"}
+      - {path: /*, name: Content-Security-Policy, value: "default-src 'self'; script-src 'self' https://sdk.cashfree.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com https://*.cashfree.com; connect-src 'self' https://noscambro-api.onrender.com https://*.cashfree.com; frame-src https://*.cashfree.com; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"}
       - {path: /sw.js, name: Cache-Control, value: no-cache}
       - {path: /push-sw.js, name: Cache-Control, value: no-cache}
       - {path: /assets/*, name: Cache-Control, value: "public, max-age=31536000, immutable"}

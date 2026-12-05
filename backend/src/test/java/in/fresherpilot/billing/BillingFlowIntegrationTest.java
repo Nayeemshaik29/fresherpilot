@@ -2,6 +2,7 @@ package in.fresherpilot.billing;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,7 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
-import java.util.HexFormat;
+import java.util.Base64;
+import java.util.Optional;
 import java.util.UUID;
 
 import javax.crypto.Mac;
@@ -33,17 +35,14 @@ import com.jayway.jsonpath.JsonPath;
 
 import in.fresherpilot.TestcontainersConfiguration;
 
-/** Payments switched on with fake keys; Razorpay itself is mocked. */
+/** Payments switched on with fake sandbox keys; Cashfree itself is mocked. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-@TestPropertySource(properties = { "app.auth.dev-login=true", "app.billing.key-id=rzp_test_abc", "app.billing.key-secret=" + BillingFlowIntegrationTest.SECRET,
-		"app.billing.webhook-secret=" + BillingFlowIntegrationTest.HOOK })
+@TestPropertySource(properties = { "app.auth.dev-login=true", "app.billing.app-id=TEST123abc", "app.billing.secret-key=" + BillingFlowIntegrationTest.SECRET })
 class BillingFlowIntegrationTest {
 
-	static final String SECRET = "key-secret-for-tests";
-
-	static final String HOOK = "webhook-secret-for-tests";
+	static final String SECRET = "cfsk_ma_test_secret_for_tests";
 
 	@Autowired
 	MockMvc mvc;
@@ -52,12 +51,21 @@ class BillingFlowIntegrationTest {
 	JdbcClient jdbc;
 
 	@MockitoBean
-	RazorpayClient razorpay;
+	CashfreeClient cashfree;
 
-	static String sign(String data, String secret) throws Exception {
+	static String sign(String ts, String body, String secret) throws Exception {
 		Mac mac = Mac.getInstance("HmacSHA256");
 		mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-		return HexFormat.of().formatHex(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
+		return Base64.getEncoder().encodeToString(mac.doFinal((ts + body).getBytes(StandardCharsets.UTF_8)));
+	}
+
+	private String startCheckout(String me) throws Exception {
+		when(cashfree.createOrder(anyString(), anyInt(), any(), anyString(), anyString(), any()))
+			.thenAnswer(a -> new CashfreeClient.Session(a.getArgument(0), "session_abc"));
+		String res = mvc.perform(as(me, post("/api/billing/checkout"), "{\"phone\":\"9876543210\"}")).andExpect(status().isOk())
+			.andExpect(jsonPath("$.mode").value("sandbox")).andExpect(jsonPath("$.paymentSessionId").value("session_abc"))
+			.andExpect(jsonPath("$.amount").value(7900)).andReturn().getResponse().getContentAsString();
+		return JsonPath.read(res, "$.orderId");
 	}
 
 	@Test
@@ -78,63 +86,70 @@ class BillingFlowIntegrationTest {
 		}
 		mvc.perform(as(me, post("/api/interviews"), "{}")).andExpect(status().isPaymentRequired());
 
-		when(razorpay.createOrder(anyInt(), anyString(), any())).thenReturn(new RazorpayClient.Order("order_Abc123456", 7900, "INR"));
-		mvc.perform(as(me, post("/api/billing/checkout"), "{}")).andExpect(jsonPath("$.orderId").value("order_Abc123456"))
-			.andExpect(jsonPath("$.amount").value(7900)).andExpect(jsonPath("$.keyId").value("rzp_test_abc"));
+		// Cashfree needs a real-looking mobile number.
+		mvc.perform(as(me, post("/api/billing/checkout"), "{\"phone\":\"12345\"}")).andExpect(status().isBadRequest());
+		String order = startCheckout(me);
 
-		// A forged signature, or someone else confirming my order, unlocks nothing.
-		mvc.perform(as(me, post("/api/billing/confirm"), confirm("order_Abc123456", "pay_Xyz123456", sign("order_Abc123456|pay_Xyz123456", "wrong"))))
-			.andExpect(jsonPath("$.code").value("payment_not_verified"));
+		// Not paid yet: nothing changes. Someone else confirming my order is refused.
+		when(cashfree.successfulPayment(order)).thenReturn(Optional.empty());
+		mvc.perform(as(me, post("/api/billing/confirm"), confirm(order))).andExpect(jsonPath("$.pro").value(false));
 		String other = signIn();
-		mvc.perform(as(other, post("/api/billing/confirm"), confirm("order_Abc123456", "pay_Xyz123456", sign("order_Abc123456|pay_Xyz123456", SECRET))))
-			.andExpect(jsonPath("$.code").value("payment_not_verified"));
+		mvc.perform(as(other, post("/api/billing/confirm"), confirm(order))).andExpect(jsonPath("$.code").value("payment_not_verified"));
 
 		// Paid less than the order: no Pro.
-		when(razorpay.payment("pay_Low1234567")).thenReturn(new RazorpayClient.Payment("pay_Low1234567", "order_Abc123456", 100, "INR", "captured"));
-		mvc.perform(as(me, post("/api/billing/confirm"), confirm("order_Abc123456", "pay_Low1234567", sign("order_Abc123456|pay_Low1234567", SECRET))))
-			.andExpect(jsonPath("$.pro").value(false));
+		when(cashfree.successfulPayment(order)).thenReturn(Optional.of(new CashfreeClient.Paid("5114910001", 100, "INR")));
+		mvc.perform(as(me, post("/api/billing/confirm"), confirm(order))).andExpect(jsonPath("$.pro").value(false));
 		jdbc.sql("UPDATE payments SET status = 'CREATED', payment_id = NULL").update();
 
-		when(razorpay.payment("pay_Xyz123456")).thenReturn(new RazorpayClient.Payment("pay_Xyz123456", "order_Abc123456", 7900, "INR", "captured"));
-		mvc.perform(as(me, post("/api/billing/confirm"), confirm("order_Abc123456", "pay_Xyz123456", sign("order_Abc123456|pay_Xyz123456", SECRET))))
-			.andExpect(status().isOk()).andExpect(jsonPath("$.pro").value(true)).andExpect(jsonPath("$.payments[0].amountRupees").value(79));
+		when(cashfree.successfulPayment(order)).thenReturn(Optional.of(new CashfreeClient.Paid("5114910002", 7900, "INR")));
+		mvc.perform(as(me, post("/api/billing/confirm"), confirm(order))).andExpect(status().isOk()).andExpect(jsonPath("$.pro").value(true))
+			.andExpect(jsonPath("$.payments[0].amountRupees").value(79));
 		// Confirming twice doesn't add another 30 days.
 		String until = JsonPath.read(mvc.perform(as(me, get("/api/billing"), null)).andReturn().getResponse().getContentAsString(), "$.proUntil");
-		mvc.perform(as(me, post("/api/billing/confirm"), confirm("order_Abc123456", "pay_Xyz123456", sign("order_Abc123456|pay_Xyz123456", SECRET))))
-			.andExpect(jsonPath("$.proUntil").value(until));
+		mvc.perform(as(me, post("/api/billing/confirm"), confirm(order))).andExpect(jsonPath("$.proUntil").value(until));
 
 		mvc.perform(as(me, post("/api/interviews"), "{}")).andExpect(status().isCreated());
 		mvc.perform(as(me, post("/api/me/extension-token"), "{}")).andExpect(status().isOk());
-		mvc.perform(as(me, get("/api/me/export"), null)).andExpect(jsonPath("$.payments[0].payment_id").value("pay_Xyz123456"));
+		mvc.perform(as(me, get("/api/me/export"), null)).andExpect(jsonPath("$.payments[0].payment_id").value("5114910002"));
 	}
 
 	@Test
-	void webhookOnlyTrustsRazorpaysSignature() throws Exception {
+	void webhookOnlyTrustsCashfreesSignatureAndCashfreesApi() throws Exception {
 		String me = signIn();
-		when(razorpay.createOrder(anyInt(), anyString(), any())).thenReturn(new RazorpayClient.Order("order_Hook12345", 7900, "INR"));
-		mvc.perform(as(me, post("/api/billing/checkout"), "{}")).andExpect(status().isOk());
-		String body = "{\"event\":\"payment.captured\",\"payload\":{\"payment\":{\"entity\":{\"id\":\"pay_Hook12345\",\"order_id\":\"order_Hook12345\",\"amount\":7900,\"currency\":\"INR\",\"status\":\"captured\"}}}}";
+		String order = startCheckout(me);
+		String body = "{\"type\":\"PAYMENT_SUCCESS_WEBHOOK\",\"data\":{\"order\":{\"order_id\":\"" + order
+				+ "\",\"order_amount\":79},\"payment\":{\"cf_payment_id\":\"5114910003\",\"payment_status\":\"SUCCESS\",\"payment_amount\":79}}}";
+		String ts = "1733400000000";
+		when(cashfree.successfulPayment(eq(order))).thenReturn(Optional.of(new CashfreeClient.Paid("5114910003", 7900, "INR")));
 
 		mvc.perform(post("/api/billing/webhook").contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());
-		mvc.perform(post("/api/billing/webhook").contentType(MediaType.APPLICATION_JSON).header("X-Razorpay-Signature", sign(body, "guess")).content(body))
-			.andExpect(status().isBadRequest());
+		mvc.perform(hook(body, ts, sign(ts, body, "guess"))).andExpect(status().isBadRequest());
 		mvc.perform(as(me, get("/api/billing"), null)).andExpect(jsonPath("$.pro").value(false));
 
-		mvc.perform(post("/api/billing/webhook").contentType(MediaType.APPLICATION_JSON).header("X-Razorpay-Signature", sign(body, HOOK)).content(body))
-			.andExpect(status().isNoContent());
-		mvc.perform(post("/api/billing/webhook").contentType(MediaType.APPLICATION_JSON).header("X-Razorpay-Signature", sign(body, HOOK)).content(body))
-			.andExpect(status().isNoContent());
+		mvc.perform(hook(body, ts, sign(ts, body, SECRET))).andExpect(status().isNoContent());
+		mvc.perform(hook(body, ts, sign(ts, body, SECRET))).andExpect(status().isNoContent());
 		mvc.perform(as(me, get("/api/billing"), null)).andExpect(jsonPath("$.pro").value(true)).andExpect(jsonPath("$.payments.length()").value(1));
+	}
+
+	@Test
+	void signatureHelperMatchesCashfreesScheme() throws Exception {
+		org.assertj.core.api.Assertions.assertThat(CashfreeClient.validWebhook("1", "{}", sign("1", "{}", "k"), "k")).isTrue();
+		org.assertj.core.api.Assertions.assertThat(CashfreeClient.validWebhook("2", "{}", sign("1", "{}", "k"), "k")).isFalse();
+		org.assertj.core.api.Assertions.assertThat(CashfreeClient.paise(tools.jackson.databind.json.JsonMapper.builder().build().readTree("79.00"))).isEqualTo(7900);
+	}
+
+	private static MockHttpServletRequestBuilder hook(String body, String ts, String sig) {
+		return post("/api/billing/webhook").contentType(MediaType.APPLICATION_JSON).header("x-webhook-timestamp", ts).header("x-webhook-signature", sig).content(body);
+	}
+
+	private static String confirm(String order) {
+		return "{\"orderId\":\"" + order + "\"}";
 	}
 
 	private void profile(String token) throws Exception {
 		mvc.perform(as(token, put("/api/profile"), """
 				{"fullName":"Asha Rao","experienceLevel":"FRESHER","skills":["Java"],"targetRoles":[],"preferredCities":[],"projects":[],"education":[],"experience":[]}"""))
 			.andExpect(status().isOk());
-	}
-
-	private static String confirm(String order, String pay, String sig) {
-		return "{\"orderId\":\"" + order + "\",\"paymentId\":\"" + pay + "\",\"signature\":\"" + sig + "\"}";
 	}
 
 	private String signIn() throws Exception {

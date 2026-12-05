@@ -2,7 +2,7 @@
  * The privacy notice (India DPDP Act 2023), in simple English. Keep in sync with what the code actually does, and bump
  * PRIVACY_VERSION in the backend (UserGate) for material changes so every user re-accepts.
  */
-export const PRIVACY_VERSION = '2026-12-05'
+export const PRIVACY_VERSION = '2026-12-05.2'
 
 /** Set VITE_PRIVACY_CONTACT to the grievance officer's email before public launch. */
 export const PRIVACY_CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) || null
@@ -30,7 +30,7 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'Only if you add them: contact details for job applications (phone, city, LinkedIn, GitHub and portfolio links).',
       'Only if you use the Chrome extension: the company, role and link of jobs you choose to save. It does not send us your browsing history or what is on other pages.',
       'Only if you practise mock interviews: the questions and the text of your answers. If you speak, your browser turns speech into text (most browsers send the sound to their maker, such as Google or Apple). We never receive or store your voice.',
-      'Only if you buy Pro: the payment ID, amount and date. Razorpay handles your card, UPI or bank details; we never see or store them.',
+      'Only if you buy Pro: the payment ID, amount and date. Cashfree needs your mobile number for the payment: we pass it to Cashfree and do not store it (only your own browser remembers it for next time). Cashfree Payments handles your card, UPI or bank details; we never see or store them.',
       'Only if you connect Gmail: job-related emails from the last 2 weeks (sender, subject and up to 4,000 characters of text) and an encrypted access token. Personal emails are skipped and never stored.',
       'Only if you turn them on: your notification settings and a technical push address for your device.',
       'A log of actions in your account (for example "resume uploaded" or "email sent"), without email or resume content, for security.',
@@ -55,7 +55,7 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'Scam warnings never use AI. They come from fixed rules.',
       'Company pages show only job openings and team email addresses that companies published themselves. LinkedIn searches open in your own LinkedIn account: we do not read LinkedIn or store anyone\'s LinkedIn details.',
       'Gmail data is used only to provide the inbox features you see, in line with the Google API Services User Data Policy, including its Limited Use requirements. It is not used for ads or to train AI models.',
-      'Our servers and database run on cloud providers (Oracle Cloud and Cloudflare). Emails are sent with Brevo or Resend if you turn on email digests. Payments go through Razorpay, which follows its own privacy policy.',
+      'Our server runs on Render, and our database on Supabase in Mumbai, India. Emails are sent with Brevo or Resend if you turn on email digests. Payments go through Cashfree Payments, which follows its own privacy policy.',
     ],
   },
   {

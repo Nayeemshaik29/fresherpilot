@@ -102,9 +102,9 @@ Learning content itself is static JSON in `/content`, bundled into the PWA (no A
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/billing` | `{available, live, pro, proUntil, priceRupees, days, freeInterviewsPerMonth, interviewsThisMonth, payments[]}` |
-| POST | `/api/billing/checkout` | Creates a Razorpay order → `{keyId, orderId, amount, currency, name, email}` for Checkout. 20/hour |
-| POST | `/api/billing/confirm` | `{orderId, paymentId, signature}` from Checkout → plan. Verified on the server |
-| POST | `/api/billing/webhook` | Razorpay only (public). `X-Razorpay-Signature` required |
+| POST | `/api/billing/checkout` | `{phone}` (10-digit Indian mobile) → Cashfree order → `{mode, orderId, paymentSessionId, amount}` for the JS SDK. 20/hour |
+| POST | `/api/billing/confirm` | `{orderId}` → server asks Cashfree for a successful payment of the exact amount → plan |
+| POST | `/api/billing/webhook` | Cashfree only (public). `x-webhook-timestamp` + `x-webhook-signature` required; then the same API check |
 
 Pro-only calls answer 402 `pro_required` when payments are on.
 

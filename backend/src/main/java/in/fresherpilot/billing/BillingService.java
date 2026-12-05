@@ -5,14 +5,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClientException;
 
 import in.fresherpilot.audit.AuditService;
@@ -20,7 +20,10 @@ import in.fresherpilot.common.BadRequestException;
 import in.fresherpilot.user.AppUser;
 import in.fresherpilot.user.UserService;
 
-/** Pro passes: order → Razorpay checkout → signature + payment check → 30 more days of Pro. Every step is idempotent. */
+/**
+ * Pro passes: order → Cashfree checkout → we ask Cashfree whether the order has a successful payment of the right amount
+ * → 30 more days of Pro. The browser and the webhook only tell us to check; Cashfree's API is the proof. Idempotent.
+ */
 @Service
 public class BillingService {
 
@@ -44,12 +47,17 @@ public class BillingService {
 	public record Paid(String paymentId, int amountRupees, Instant paidAt, int days) {
 	}
 
-	public record Checkout(String keyId, String orderId, int amount, String currency, String name, String email) {
+	/** mode = "production" or "sandbox", for Cashfree's browser SDK. */
+	public record Checkout(String mode, String orderId, String paymentSessionId, int amount) {
 	}
 
 	private final BillingProperties props;
 
-	private final RazorpayClient razorpay;
+	private final CashfreeClient cashfree;
+
+	private final String frontendUrl;
+
+	private final TransactionTemplate tx;
 
 	private final JdbcClient jdbc;
 
@@ -57,9 +65,12 @@ public class BillingService {
 
 	private final AuditService audit;
 
-	BillingService(BillingProperties props, RazorpayClient razorpay, JdbcClient jdbc, UserService users, AuditService audit) {
+	BillingService(BillingProperties props, CashfreeClient cashfree, JdbcClient jdbc, UserService users, AuditService audit,
+			in.fresherpilot.auth.AuthProperties auth, PlatformTransactionManager txManager) {
 		this.props = props;
-		this.razorpay = razorpay;
+		this.tx = new TransactionTemplate(txManager);
+		this.cashfree = cashfree;
+		this.frontendUrl = auth.frontendUrl();
 		this.jdbc = jdbc;
 		this.users = users;
 		this.audit = audit;
@@ -94,56 +105,69 @@ public class BillingService {
 		}
 	}
 
-	public Checkout checkout(UUID userId) {
+	/** phone: 10-digit Indian mobile number; Cashfree requires one on every order. */
+	public Checkout checkout(UUID userId, String phone, String notifyUrl) {
 		if (!props.enabled()) {
 			throw new BadRequestException("payments_off", "Payments aren't switched on here yet.");
 		}
 		AppUser u = users.get(userId);
-		RazorpayClient.Order order;
+		String orderId = "nsb_" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
+		jdbc.sql("INSERT INTO payments (user_id, order_id, amount, currency, status, days, live) VALUES (?, ?, ?, 'INR', 'CREATED', ?, ?)")
+			.params(userId, orderId, props.pricePaise(), props.passDays(), props.live()).update();
+		CashfreeClient.Session session;
 		try {
-			order = razorpay.createOrder(props.pricePaise(), "pro-" + UUID.randomUUID().toString().substring(0, 18), Map.of("purpose", "NoScamBro Pro " + props.passDays() + " days"));
+			session = cashfree.createOrder(orderId, props.pricePaise(),
+					new CashfreeClient.Customer("u_" + userId.toString().replace("-", ""), u.getName(), u.getEmail(), phone),
+					"NoScamBro Pro " + props.passDays() + " days", frontendUrl + "/pricing?order_id={order_id}", notifyUrl);
 		}
 		catch (RestClientException e) {
-			log.warn("Razorpay order failed: {}", e.getMessage());
+			log.warn("Cashfree order failed: {}", e.getMessage());
+			jdbc.sql("UPDATE payments SET status = 'FAILED' WHERE order_id = ?").param(orderId).update();
 			throw new BadRequestException("payment_unavailable", "Payments are not working right now. Nothing was charged. Please try again later.");
 		}
-		jdbc.sql("INSERT INTO payments (user_id, order_id, amount, currency, status, days, live) VALUES (?, ?, ?, ?, 'CREATED', ?, ?)")
-			.params(userId, order.id(), order.amount(), order.currency(), props.passDays(), props.live()).update();
-		audit.record(userId, "PAYMENT_STARTED", order.id());
-		return new Checkout(props.keyId(), order.id(), order.amount(), order.currency(), u.getName(), u.getEmail());
+		audit.record(userId, "PAYMENT_STARTED", orderId);
+		return new Checkout(props.live() ? "production" : "sandbox", orderId, session.paymentSessionId(), props.pricePaise());
 	}
 
-	/** After checkout. The signature proves Razorpay sent it; fetching the payment proves it was really captured. */
-	public Plan confirm(UUID userId, String orderId, String paymentId, String signature) {
+	/** After checkout (or when the user comes back from a bank page): ask Cashfree whether this order was paid. */
+	public Plan confirm(UUID userId, String orderId) {
 		String owner = jdbc.sql("SELECT user_id::text FROM payments WHERE order_id = ?").param(orderId).query(String.class).optional().orElse(null);
-		if (!userId.toString().equals(owner) || !RazorpayClient.validSignature(orderId + "|" + paymentId, signature, props.keySecret())) {
+		if (!userId.toString().equals(owner)) {
 			audit.record(userId, "PAYMENT_REJECTED", orderId);
 			throw new BadRequestException("payment_not_verified", "We couldn't confirm this payment. If money left your account, contact us and we'll sort it out.");
 		}
-		RazorpayClient.Payment p = razorpay.payment(paymentId);
-		if (!orderId.equals(p.orderId())) {
-			throw new BadRequestException("payment_not_verified", "We couldn't confirm this payment. If money left your account, contact us and we'll sort it out.");
-		}
-		if (!"captured".equals(p.status())) {
-			// Authorized but not captured yet: the webhook finishes it in a few seconds.
-			return plan(userId);
-		}
-		markPaid(orderId, p);
+		settle(orderId);
 		return plan(userId);
 	}
 
-	/** Razorpay's own notice (order.paid / payment.captured): covers people who close the app before it returns. */
-	public void webhook(String body, String signature, RazorpayClient.Payment p) {
-		if (!RazorpayClient.validSignature(body, signature, props.webhookSecret())) {
+	/** Cashfree's own notice: covers people who close the app before it returns. Only a correct signature is read. */
+	public void webhook(String body, String timestamp, String signature, String orderId) {
+		if (!CashfreeClient.validWebhook(timestamp, body, signature, props.secretKey())) {
 			throw new BadRequestException("bad_signature", "Bad signature.");
 		}
-		if (p != null && "captured".equals(p.status()) && p.orderId() != null) {
-			markPaid(p.orderId(), p);
+		if (orderId != null && orderId.matches("nsb_[a-f0-9]{24}")) {
+			settle(orderId);
 		}
 	}
 
-	@Transactional
-	void markPaid(String orderId, RazorpayClient.Payment p) {
+	private void settle(String orderId) {
+		java.util.Optional<CashfreeClient.Paid> paid;
+		try {
+			paid = cashfree.successfulPayment(orderId);
+		}
+		catch (RestClientException e) {
+			log.warn("Cashfree status check failed for {}: {}", orderId, e.getMessage());
+			return;
+		}
+		paid.ifPresent(p -> markPaid(orderId, p));
+	}
+
+	/** Runs in its own transaction, so the row lock really serialises the app's check and the webhook (no double 30 days). */
+	void markPaid(String orderId, CashfreeClient.Paid p) {
+		tx.executeWithoutResult(status -> markPaidLocked(orderId, p));
+	}
+
+	private void markPaidLocked(String orderId, CashfreeClient.Paid p) {
 		record Row(UUID userId, int amount, String currency, String status, int days) {
 		}
 		Row row = jdbc.sql("SELECT user_id, amount, currency, status, days FROM payments WHERE order_id = ? FOR UPDATE").param(orderId)
@@ -151,17 +175,17 @@ public class BillingService {
 		if (row == null || "PAID".equals(row.status())) {
 			return;
 		}
-		if (p.amount() != row.amount() || !row.currency().equals(p.currency())) {
-			log.error("Payment {} for order {} has amount {} {} but the order was {} {}", p.id(), orderId, p.amount(), p.currency(), row.amount(), row.currency());
-			jdbc.sql("UPDATE payments SET status = 'MISMATCH', payment_id = ? WHERE order_id = ?").params(p.id(), orderId).update();
+		if (p.amountPaise() != row.amount() || !row.currency().equals(p.currency())) {
+			log.error("Payment {} for order {} has amount {} {} but the order was {} {}", p.paymentId(), orderId, p.amountPaise(), p.currency(), row.amount(), row.currency());
+			jdbc.sql("UPDATE payments SET status = 'MISMATCH', payment_id = ? WHERE order_id = ?").params(p.paymentId(), orderId).update();
 			return;
 		}
-		jdbc.sql("UPDATE payments SET status = 'PAID', payment_id = ?, paid_at = now() WHERE order_id = ?").params(p.id(), orderId).update();
+		jdbc.sql("UPDATE payments SET status = 'PAID', payment_id = ?, paid_at = now() WHERE order_id = ?").params(p.paymentId(), orderId).update();
 		if (row.userId() != null) {
 			// Paying early adds to the time left; it never shortens it.
 			jdbc.sql("UPDATE users SET pro_until = greatest(coalesce(pro_until, now()), now()) + (? * interval '1 day') WHERE id = ?")
 				.params(row.days(), row.userId()).update();
-			audit.record(row.userId(), "PAYMENT_PAID", p.id());
+			audit.record(row.userId(), "PAYMENT_PAID", p.paymentId());
 		}
 	}
 

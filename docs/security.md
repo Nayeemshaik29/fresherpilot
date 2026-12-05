@@ -75,9 +75,9 @@
 - No audio reaches the server. The microphone starts only after a tap and a one-time notice about where the browser sends speech.
 
 ## In place (payments)
-- The Razorpay key secret and webhook secret stay on the server. Pro turns on only after the checkout signature (HMAC of order|payment with the key secret) matches **and** Razorpay's API says the payment was captured for the exact order amount. Webhooks need a valid HMAC of the raw body. Both are idempotent per order.
+- The Cashfree secret key stays on the server. Pro turns on only when our server asks Cashfree's API (`GET /orders/{id}/payments`) and it reports a SUCCESS payment for the exact order amount and currency; nothing the browser sends is trusted. Webhooks need a valid signature (base64 HMAC-SHA256 of timestamp + raw body with the secret key) and then trigger the same API check. Both are idempotent per order, and crediting runs in a transaction with a row lock.
 - Orders belong to the user who created them; confirming someone else's order fails. Checkout and confirm are rate limited; the webhook is limited per IP.
-- No card, UPI or bank details reach NoScamBro: Razorpay's own window collects them. CSP allows only `checkout.razorpay.com` scripts and Razorpay frames. COOP is `same-origin-allow-popups` so bank and UPI pop-ups can return to checkout.
+- No card, UPI or bank details reach NoScamBro: Cashfree's own window collects them. The mobile number Cashfree requires is passed to Cashfree and not stored by us (the browser keeps it in localStorage for next time). CSP allows only `sdk.cashfree.com` scripts and Cashfree frames. COOP is `same-origin-allow-popups` so bank and UPI pop-ups can return to checkout.
 - Staging can't run live keys (`ProdSafetyCheck`).
 
 ## Accepted risks (reviewed 2026-12-01)
