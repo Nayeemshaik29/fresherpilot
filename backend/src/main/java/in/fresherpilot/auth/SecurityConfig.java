@@ -62,7 +62,7 @@ class SecurityConfig {
 			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(a -> a
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-				.requestMatchers("/api/health", "/api/auth/providers", "/api/auth/dev-login", "/api/gmail/oauth/callback", "/api/notifications/unsubscribe", "/error").permitAll()
+				.requestMatchers("/api/health", "/api/auth/providers", "/api/auth/dev-login", "/api/gmail/oauth/callback", "/api/notifications/unsubscribe", "/api/billing/webhook", "/error").permitAll()
 				.requestMatchers("/actuator/health/**", "/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
 				// The extension token and the app token are not interchangeable: each works only on its own endpoints.
 				.requestMatchers("/api/extension/**").hasAuthority("SCOPE_" + JwtService.EXTENSION_SCOPE)

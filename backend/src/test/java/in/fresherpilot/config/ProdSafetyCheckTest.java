@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import in.fresherpilot.auth.AuthProperties;
+import in.fresherpilot.billing.BillingProperties;
 
 class ProdSafetyCheckTest {
 
@@ -19,18 +20,18 @@ class ProdSafetyCheckTest {
 	@Test
 	void safeConfigStarts() {
 		var ok = new ProdSafetyCheck(auth(false, "c2VjcmV0", "https://noscambro.pages.dev", List.of("https://noscambro.pages.dev"), "cid"),
-				"a2V5", "a-long-random-db-password");
+				"a2V5", "a-long-random-db-password", new BillingProperties("rzp_live_x", "s", "a-webhook-secret", 7900, 30, 3), "production");
 		assertThat(ok.problems()).isEmpty();
 		ok.afterSingletonsInstantiated();
 	}
 
 	@Test
 	void everyUnsafeSettingIsReported() {
-		var bad = new ProdSafetyCheck(auth(true, "", "http://localhost:5173", List.of("http://localhost:5173", "*"), "cid"), "", "fresherpilot");
-		assertThat(bad.problems()).hasSize(6)
+		var bad = new ProdSafetyCheck(auth(true, "", "http://localhost:5173", List.of("http://localhost:5173", "*"), "cid"), "", "fresherpilot", new BillingProperties("rzp_live_x", "s", "", 7900, 30, 3), "staging");
+		assertThat(bad.problems()).hasSize(8)
 			.anyMatch(s -> s.contains("APP_AUTH_DEV_LOGIN")).anyMatch(s -> s.contains("JWT_SECRET"))
 			.anyMatch(s -> s.contains("FRONTEND_URL")).anyMatch(s -> s.contains("CORS_ALLOWED_ORIGINS"))
-			.anyMatch(s -> s.contains("TOKEN_ENCRYPTION_KEY")).anyMatch(s -> s.contains("DB_PASSWORD"));
+			.anyMatch(s -> s.contains("TOKEN_ENCRYPTION_KEY")).anyMatch(s -> s.contains("DB_PASSWORD")).anyMatch(s -> s.contains("rzp_test_")).anyMatch(s -> s.contains("RAZORPAY_WEBHOOK_SECRET"));
 		assertThatThrownBy(bad::afterSingletonsInstantiated).isInstanceOf(IllegalStateException.class)
 			.hasMessageContaining("Unsafe production configuration");
 	}

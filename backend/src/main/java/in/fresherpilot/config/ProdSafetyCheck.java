@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import in.fresherpilot.auth.AuthProperties;
+import in.fresherpilot.billing.BillingProperties;
 
 /**
  * Refuses to start a "prod" (staging or production) backend with unsafe settings, so a missing secret or a leftover
@@ -24,11 +25,17 @@ class ProdSafetyCheck implements SmartInitializingSingleton {
 
 	private final String dbPassword;
 
+	private final BillingProperties billing;
+
+	private final String appEnv;
+
 	ProdSafetyCheck(AuthProperties auth, @Value("${app.security.token-encryption-key:}") String tokenKey,
-			@Value("${spring.datasource.password:}") String dbPassword) {
+			@Value("${spring.datasource.password:}") String dbPassword, BillingProperties billing, @Value("${APP_ENV:production}") String appEnv) {
 		this.auth = auth;
 		this.tokenKey = tokenKey;
 		this.dbPassword = dbPassword;
+		this.billing = billing;
+		this.appEnv = appEnv;
 	}
 
 	@Override
@@ -56,6 +63,12 @@ class ProdSafetyCheck implements SmartInitializingSingleton {
 		}
 		if (auth.google().configured() && (tokenKey == null || tokenKey.isBlank())) {
 			p.add("TOKEN_ENCRYPTION_KEY is required when Google sign-in/Gmail is configured");
+		}
+		if (billing.enabled() && "staging".equals(appEnv) && billing.live()) {
+			p.add("Staging must use Razorpay test keys (rzp_test_), never live ones");
+		}
+		if (billing.enabled() && (billing.webhookSecret() == null || billing.webhookSecret().length() < 12)) {
+			p.add("RAZORPAY_WEBHOOK_SECRET is required with payments on (12+ characters)");
 		}
 		if (dbPassword == null || dbPassword.length() < 16 || "fresherpilot".equals(dbPassword)) {
 			p.add("DB_PASSWORD must be a real secret (16+ characters, not the dev default)");

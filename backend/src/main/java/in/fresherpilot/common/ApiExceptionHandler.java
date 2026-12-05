@@ -67,6 +67,10 @@ class ApiExceptionHandler {
 		if (status == null || status.is5xxServerError()) {
 			return unexpected(e);
 		}
+		// Our own exceptions already carry a stable code and a message for people.
+		if (e instanceof ErrorResponse er && er.getBody().getProperties() != null && er.getBody().getProperties().get("code") instanceof String code) {
+			return problem(status, code, er.getBody().getDetail());
+		}
 		return switch (status) {
 			case NOT_FOUND -> problem(status, "not_found", "Not found.");
 			case METHOD_NOT_ALLOWED -> problem(status, "method_not_allowed", "This method is not allowed here.");

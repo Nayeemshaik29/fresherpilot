@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import in.fresherpilot.audit.AuditService;
+import in.fresherpilot.billing.BillingService;
 import in.fresherpilot.common.BadRequestException;
 import in.fresherpilot.common.NotFoundException;
 import in.fresherpilot.interview.AnswerChecker.Checked;
@@ -72,8 +73,10 @@ class InterviewService {
 
 	private final TransactionTemplate tx;
 
+	private final BillingService billing;
+
 	InterviewService(JdbcClient jdbc, ProfileService profiles, InterviewBank bank, InterviewAi ai, ContentCatalog content, AuditService audit,
-			JsonMapper json, TransactionTemplate tx) {
+			JsonMapper json, TransactionTemplate tx, BillingService billing) {
 		this.jdbc = jdbc;
 		this.profiles = profiles;
 		this.bank = bank;
@@ -82,9 +85,11 @@ class InterviewService {
 		this.audit = audit;
 		this.json = json;
 		this.tx = tx;
+		this.billing = billing;
 	}
 
 	Interview start(UUID userId, Long jobId) {
+		billing.require(userId, BillingService.Feature.INTERVIEWS);
 		ProfileData profile = profiles.findConfirmed(userId)
 			.orElseThrow(() -> new BadRequestException("profile_needed", "Save your profile first, so we can ask about your own projects and skills."));
 		record Job(String title, String company, List<String> skills) {

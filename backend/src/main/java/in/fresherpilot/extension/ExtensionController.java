@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import in.fresherpilot.audit.AuditService;
+import in.fresherpilot.billing.BillingService;
 import in.fresherpilot.auth.JwtService;
 import in.fresherpilot.extension.AutofillService.Autofill;
 import in.fresherpilot.tracker.TrackerService;
@@ -39,12 +40,15 @@ class ExtensionController {
 
 	private final AuditService audit;
 
-	ExtensionController(JwtService jwtService, UserService users, AutofillService autofill, TrackerService tracker, AuditService audit) {
+	private final BillingService billing;
+
+	ExtensionController(JwtService jwtService, UserService users, AutofillService autofill, TrackerService tracker, AuditService audit, BillingService billing) {
 		this.jwtService = jwtService;
 		this.users = users;
 		this.autofill = autofill;
 		this.tracker = tracker;
 		this.audit = audit;
+		this.billing = billing;
 	}
 
 	record TokenResponse(String token) {
@@ -54,6 +58,7 @@ class ExtensionController {
 	@PostMapping("/api/me/extension-token")
 	TokenResponse connect(@AuthenticationPrincipal Jwt jwt) {
 		UUID userId = userId(jwt);
+		billing.require(userId, BillingService.Feature.EXTENSION);
 		audit.record(userId, "EXTENSION_CONNECTED", null);
 		return new TokenResponse(jwtService.issueForExtension(users.get(userId)));
 	}

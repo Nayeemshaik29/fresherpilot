@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 public class UserGate {
 
 	/** Bump when the privacy notice changes materially; every user must accept again. */
-	public static final String PRIVACY_VERSION = "2026-12-04.2";
+	public static final String PRIVACY_VERSION = "2026-12-05";
 
 	private static final long TTL_MS = 30_000;
 

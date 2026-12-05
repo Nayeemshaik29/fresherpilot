@@ -69,6 +69,7 @@ public class PrivacyService {
 				SELECT j.title, j.company, j.location, j.apply_url, m.score, m.matched_skills, m.missing_skills, m.reason, m.ai_reason,
 				       m.status, m.matched_at FROM job_matches m JOIN jobs j ON j.id = m.job_id WHERE m.user_id = ? ORDER BY m.score DESC""", userId));
 		out.put("contact", one("SELECT phone, current_city, linkedin_url, github_url, portfolio_url, updated_at FROM profile_contacts WHERE user_id = ?", userId));
+		out.put("payments", many("SELECT payment_id, amount, currency, status, days, created_at, paid_at FROM payments WHERE user_id = ?", userId));
 		out.put("applications", many("SELECT id, company, role, apply_url, stage, source, notes, created_at, stage_changed_at FROM applications WHERE user_id = ?", userId));
 		out.put("applicationHistory", many("""
 				SELECT e.application_id, e.from_stage, e.to_stage, e.cause, e.created_at FROM application_events e
