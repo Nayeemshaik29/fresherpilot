@@ -126,7 +126,9 @@ No staging here (the hours cover one service only).
    secret `RENDER_DEPLOY_HOOK_URL`; repo variables `RENDER_DEPLOY_ENABLED=true`, `PROD_API_URL=<API>`.
    Every green CI on `main` then deploys that exact image (`render` job in `deploy-backend.yml`).
 6. **Google sign-in**: redirect URIs `<API>/login/oauth2/code/google` and `<API>/api/gmail/oauth/callback`; put
-   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GMAIL_REDIRECT_URI` in Render → Environment.
+   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GMAIL_REDIRECT_URI` in Render → Environment. Branding needs homepage,
+   privacy (`/privacy`) and terms (`/terms`) links plus both onrender.com hosts as authorised domains; then Audience →
+   **Publish app** (basic scopes only = no Google review; anyone can sign in). Done 2026-12-05 (project `noscambro`).
 
 The image ships a class-data-sharing archive (`infra/backend.runtime.Dockerfile`), which halves start-up on 0.1 CPU.
 
