@@ -8,7 +8,7 @@ Brand: **NoScamBro** (renamed from FresherPilot, 2026-12-04). Internal names sta
 **Phase 8 done** (`extension/`: MV3, fill form, save job, Naukri reminder; scoped token; `profile_contacts`). Naukri auto-refresh is untested on the live site (needs a login).
 Phase 7: (`infra/deploy`: Caddy auto-TLS → prod + staging backends → one Postgres+pgvector on the Oracle VM; GHCR multi-arch image; staging auto-deploy + ZAP, prod by approval; backups, Alloy → Grafana Cloud, Sentry, `ProdSafetyCheck`). Not live until the user creates the VM (docs/runbook.md).
 Also done: daily company openings (`companies/`), hiring mailboxes, LinkedIn referral searches, rebrand + Motion.
-**Phase 9 done** (mock interview). All planned phases are built; next is going live (docs/runbook.md "First deploy").
+**Phase 9 done** (mock interview). **Live (2026-12-05, ₹0, no card)**: https://noscambro.onrender.com + API https://noscambro-api.onrender.com (Render free + Supabase Mumbai, DB user `noscambro_app`). Google sign-in not configured yet (needs the user's Google Cloud OAuth client).
 Phases stop after each one for a 5-line summary and wait for "next".
 
 ## Stack
