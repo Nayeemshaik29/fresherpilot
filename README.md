@@ -29,6 +29,17 @@ Fresher job hunting in India is noisy and risky: fake recruiters, "registration 
 | 🧩 | **Chrome extension** | Fill applications, save jobs, Naukri reminder, with no broad host permissions |
 | 🔒 | **Privacy first** | Consent, data export and hard delete, personal data never reaches an LLM unless explicitly enabled |
 
+## 📱 Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/shot-jobs.jpg" width="260" alt="Job feed with match score, skills you have and skills to learn"/><br/><b>🎯 Job feed</b><br/><sub>Match score, skills you have, skills to learn<br/>(sample data)</sub></td>
+    <td align="center"><img src="docs/shot-scams.jpg" width="260" alt="Job scam guide with real-world scam message examples"/><br/><b>🛡️ Scam guide</b><br/><sub>Six scams that target freshers in India</sub></td>
+  </tr>
+</table>
+
+<sub>Captured from the production build on a Pixel 7 viewport, with the API mocked by the project's own e2e approach.</sub>
+
 ## 🏗️ Architecture
 
 ```mermaid
