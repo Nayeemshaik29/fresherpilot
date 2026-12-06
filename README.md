@@ -1,5 +1,7 @@
 # NoScamBro 🛡️
 
+<p align="center"><img src="docs/banner.svg" width="100%" alt="NoScamBro banner"/></p>
+
 > A free **AI career agent for IT freshers in India**: learning roadmaps, job matching from legal public sources, a recruiter-email assistant with scam checks, and a skill-gap engine that ties it all together.
 
 ![Java](https://img.shields.io/badge/Java-21+-orange?logo=openjdk)
