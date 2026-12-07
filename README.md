@@ -1,123 +1,177 @@
-# NoScamBro 🛡️
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
+    <img src=".github/assets/banner-dark.svg" width="100%" alt="NoScamBro: a free career agent for IT freshers in India. Three recruiter messages are marked as scams.">
+  </picture>
+</p>
 
-<p align="center"><img src="docs/banner.svg" width="100%" alt="NoScamBro banner"/></p>
+NoScamBro finds jobs a fresher can actually get, shows which skills are missing, and checks every recruiter email for scam signs before you reply. It is an installable web app (PWA) for Android and iOS, and it runs on free tiers only.
 
-> A free **AI career agent for IT freshers in India**: learning roadmaps, job matching from legal public sources, a recruiter-email assistant with scam checks, and a skill-gap engine that ties it all together.
+[![CI](https://github.com/Nayeemshaik29/fresherpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Nayeemshaik29/fresherpilot/actions/workflows/ci.yml)
+[![Security](https://github.com/Nayeemshaik29/fresherpilot/actions/workflows/security.yml/badge.svg)](https://github.com/Nayeemshaik29/fresherpilot/actions/workflows/security.yml)
+![Java](https://img.shields.io/badge/Java-21-06302F?logo=openjdk&logoColor=C8FF2E)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.3-06302F?logo=springboot&logoColor=C8FF2E)
+![React](https://img.shields.io/badge/React-19-06302F?logo=react&logoColor=C8FF2E)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17_+_pgvector-06302F?logo=postgresql&logoColor=C8FF2E)
 
-![Java](https://img.shields.io/badge/Java-21+-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot)
-![React](https://img.shields.io/badge/React-PWA-61DAFB?logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/Postgres%2017-pgvector-336791?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Chrome](https://img.shields.io/badge/Chrome%20Extension-MV3-4285F4?logo=googlechrome&logoColor=white)
-![Cost](https://img.shields.io/badge/runs%20on-free%20tiers%20only-success)
+**Live:** [noscambro.onrender.com](https://noscambro.onrender.com) (the API sleeps on Render's free plan, so the first request can be slow)
 
-Fresher job hunting in India is noisy and risky: fake recruiters, "registration fee" scams, and roles asking for 3+ years of experience. NoScamBro is an installable PWA (Android + iOS) that finds roles a fresher can actually get, tells you what skills you are missing, and checks every recruiter email for scam signals before you reply.
+## Why it exists
 
-## ✨ Features
+Fresher job hunting in India has three recurring problems:
 
-| | Feature | How it works |
-|---|---|---|
-| 📄 | **Resume to profile** | Upload a PDF, AI parses it into an editable profile; keyword-extractor fallback when AI quota runs out |
-| 🎯 | **Job matching** | Daily ingest from public sources, embeddings in pgvector, weighted scoring (skills, semantics, role, location, fresher-fit). Senior roles never reach freshers |
-| 🧭 | **Skill-gap engine** | "75% of your matched jobs want Docker" computed in SQL, each gap linked to a roadmap or curated resource. No LLM, so no invented links |
-| 📚 | **Learning hub** | 11 roadmaps stored in Git, offline-capable, progress and daily streaks |
-| ✉️ | **Recruiter-email assistant** | Gmail OAuth (read + compose only), rule-based scam detector, AI-classified job mail, draft replies, approve-to-send |
-| 🗂️ | **Application tracker** | Cards move automatically when recruiter emails arrive; scam emails never move a card |
-| 🎤 | **Mock interview** | 7 questions from your own projects, skills and HR, voice or typing |
-| 🔔 | **Daily digest** | Web Push and opt-in email |
-| 🧩 | **Chrome extension** | Fill applications, save jobs, Naukri reminder, with no broad host permissions |
-| 🔒 | **Privacy first** | Consent, data export and hard delete, personal data never reaches an LLM unless explicitly enabled |
+- Fake recruiters who ask for a "registration fee", a "laptop deposit" or your Aadhaar and PAN.
+- Job posts that say "fresher" but ask for three or more years of experience.
+- No clear answer to "what should I learn next to get hired?"
 
-## 📱 Screenshots
+NoScamBro answers each one: a rule-based scam check, a matcher that hides senior roles from freshers, and a skill-gap report built from your own matched jobs.
+
+## What you can do
+
+| Feature | What happens |
+|---|---|
+| Upload a resume | A PDF becomes an editable profile. If the AI quota runs out, a keyword extractor takes over. |
+| See matched jobs | Jobs are collected daily from public sources, scored against your profile and ranked. |
+| Find skill gaps | "75% of your matched jobs want Docker." Each gap links to a roadmap or a curated resource. |
+| Learn from roadmaps | 11 roadmaps with progress and daily streaks. They work offline. |
+| Check recruiter email | Connect Gmail (read and compose only). Job mail is sorted, scored for scam risk and answered with a draft you approve. |
+| Track applications | Cards move forward when recruiter emails arrive. A scam email never moves a card. |
+| Practise interviews | Seven questions from your own projects, skills and HR, answered by voice or text. |
+| Browse companies | 80 listed companies. Those with a public job-board feed show current openings. |
+| Fill forms faster | A Chrome extension fills application forms and saves jobs. It never submits for you. |
 
 <table>
   <tr>
-    <td align="center"><img src="docs/shot-jobs.jpg" width="260" alt="Job feed with match score, skills you have and skills to learn"/><br/><b>🎯 Job feed</b><br/><sub>Match score, skills you have, skills to learn<br/>(sample data)</sub></td>
-    <td align="center"><img src="docs/shot-scams.jpg" width="260" alt="Job scam guide with real-world scam message examples"/><br/><b>🛡️ Scam guide</b><br/><sub>Six scams that target freshers in India</sub></td>
+    <td align="center"><img src="docs/shot-jobs.jpg" width="260" alt="Job feed with match score, skills you have and skills to learn"/><br/><b>Job feed</b><br/><sub>Sample data</sub></td>
+    <td align="center"><img src="docs/shot-scams.jpg" width="260" alt="Job scam guide with real-world scam message examples"/><br/><b>Scam guide</b><br/><sub>Six scams that target freshers</sub></td>
   </tr>
 </table>
 
-<sub>Captured from the production build on a Pixel 7 viewport, with the API mocked by the project's own e2e approach.</sub>
+<sub>Captured from the production build on a Pixel 7 viewport, with the API mocked.</sub>
 
-## 🏗️ Architecture
+## How the scam check works
+
+Only rules can label an email as a scam. The language model sorts mail into categories but cannot raise or clear a scam verdict, so an email cannot talk its way out of a warning. The rules in `ScamDetector` look for:
+
+- Fees and deposits (registration, security, training, laptop) and payment-app requests (UPI, GPay, PhonePe, Paytm).
+- A push to WhatsApp or Telegram, or a phone number in a recruiter message.
+- Promises such as "no interview" or "guaranteed placement", and urgency such as "within 24 hours".
+- Requests for Aadhaar, PAN, bank details, OTP or passwords.
+- Short links, failed SPF, DKIM or DMARC checks, a Reply-To that does not match the sender, and sender domains younger than 180 days (RDAP lookup).
+
+High and medium warnings link to cybercrime.gov.in and the 1930 helpline. Replies to high-risk mail are refused by the server.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    PWA["📱 React PWA<br/>service worker cache"] -->|HTTPS + JWT| API
-    EXT["🧩 Chrome extension<br/>MV3, scoped token"] -->|HTTPS + JWT| API
+    PWA["React PWA<br/>service worker, offline roadmaps"] -->|HTTPS + JWT| API
+    EXT["Chrome extension<br/>activeTab, scoped token"] -->|HTTPS + scoped JWT| API
 
-    subgraph Backend["Spring Boot API (Docker + Caddy)"]
-        API["REST API<br/>JWT + rate limit + DPDP consent"]
-        JOBS["Scheduled jobs<br/>ShedLock"]
-        Q["Postgres task queue<br/>SKIP LOCKED"]
+    subgraph Backend["Spring Boot API (Docker image on GHCR)"]
+        API["REST API<br/>JWT check, rate limits, consent gate"]
+        JOBS["Scheduled jobs<br/>ShedLock, daily 05:30 IST"]
+        Q["Task queue in Postgres<br/>FOR UPDATE SKIP LOCKED"]
         API --- Q
         JOBS --- Q
     end
 
-    API --- DB[("PostgreSQL 17<br/>+ pgvector")]
+    API --- DB[("PostgreSQL 17 + pgvector")]
     Q --- DB
-    API -->|LlmClient| LLM["Gemini / Groq"]
-    JOBS -->|ingest| SRC["Adzuna · Jooble · Remotive<br/>Greenhouse · Lever · Ashby"]
-    API -->|OAuth| GM["Gmail API"]
-    API -->|digest| MAIL["Brevo / Resend<br/>Web Push"]
+    API -->|LlmGateway: cache, budget, audit| LLM["Gemini, Groq fallback"]
+    JOBS -->|ingest| SRC["Greenhouse, Lever, Ashby,<br/>SmartRecruiters, Adzuna, Jooble"]
+    API -->|OAuth, PKCE| GM["Gmail API"]
+    API -->|digest| OUT["Web Push, Brevo or Resend"]
 ```
 
-**Design highlights:** a Postgres-backed task queue behind a `TaskQueue` interface (Kafka can replace it later), every AI call routed through one `LlmGateway` with caching and per-user budgets, and a rule that *only rules, never the LLM, may label an email as SCAM*. Full detail in [docs/architecture.md](docs/architecture.md).
+**Where it runs today:** the web app and API are on Render's free plan with a Supabase database (Mumbai), kept awake by a scheduled ping. A second path, an Oracle Cloud VM with Caddy and a self-hosted Postgres, is documented in [docs/runbook.md](docs/runbook.md) and is not live.
 
-## 🧰 Tech Stack
+### Job pipeline
+
+```mermaid
+flowchart TD
+    A["Sources"] --> B["India-eligible filter"]
+    B --> C["HTML to text (jsoup)"]
+    C --> D["Rule tags: skills, minimum years, fresher-friendly"]
+    D --> E["Upsert by source + external id<br/>unchanged jobs keep their embedding"]
+    E --> F["Embed jobs (768-dim, pgvector HNSW)"]
+    F --> G["Score per user: skills, meaning, role, location, fresher fit"]
+    G --> H["Top 200 matches stored per user"]
+    H --> I["Skill gaps: SQL over matches minus your skills"]
+```
+
+Freshers never see roles asking for three or more years. Generic skills such as Git or DSA cannot create a match on their own.
+
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Java, Spring Boot 4.1, Spring Security, Bucket4j, ShedLock, jsoup |
-| Data | PostgreSQL 17, pgvector (HNSW cosine, 768-dim embeddings) |
-| AI | Gemini (default), Groq (fallback) behind `LlmClient` |
-| Frontend | React + Vite PWA, Workbox, i18n |
-| Extension | Chrome Manifest V3 (`activeTab` + `scripting`) |
-| Mobile | Capacitor-ready (`mobile/`) |
-| Infra | Docker Compose, Caddy (auto TLS), GitHub Actions, GHCR multi-arch images |
-| Observability | Sentry, Micrometer to Grafana Cloud, Loki, UptimeRobot |
+| Backend | Java 21, Spring Boot 4.1.3, Spring Security, Flyway, Bucket4j 8.23, ShedLock 7.12, PDFBox 3.0.8 |
+| Data | PostgreSQL 17 with pgvector (HNSW, cosine) |
+| AI | Gemini default, Groq fallback, plain `RestClient` behind `LlmClient` |
+| Frontend | React 19, Vite 8, TypeScript 7, Tailwind 4, TanStack Query 5, React Router 7, vite-plugin-pwa 2, Montserrat |
+| Extension | TypeScript, esbuild, Manifest V3 |
+| Delivery | Docker, GitHub Actions, GHCR, Render, Supabase |
+| Observability | Sentry (opt-in by DSN), Micrometer to Prometheus, UptimeRobot ping |
 
-## 🚀 Quick Start
+## Getting started
+
+You need JDK 21, Node, and Docker.
 
 ```bash
 cp .env.example .env
-docker compose -f infra/docker-compose.yml up -d     # Postgres + pgvector
-cd backend  && ./mvnw spring-boot:run                # API
-cd frontend && npm install && npm run dev            # PWA
+# Start the database and the backend, with dev sign-in so you don't need Google credentials
+APP_AUTH_DEV_LOGIN=true JOBS_INGEST_ON_STARTUP=true \
+  docker compose -f infra/docker-compose.yml --profile full up -d --build
+
+# In another terminal
+cd frontend && npm ci && npm run dev
 ```
 
-Open <http://localhost:5173>.
+Open <http://localhost:5173>. If ports 5432 or 8080 are busy, set `DB_HOST_PORT` and `BACKEND_HOST_PORT` before starting.
 
-## 📁 Repository Layout
-
-| Folder | What |
+| Task | Command |
 |---|---|
-| `backend/` | Spring Boot API: auth, jobs, llm, gmail, tracker, interview, privacy, queue, notify |
-| `frontend/` | React PWA |
-| `extension/` | Chrome extension |
-| `content/` | Learning roadmaps, skills catalogue, interview bank, company list (JSON in Git) |
-| `mobile/` | Capacitor wrapper |
-| `infra/` | Compose files, Dockerfiles, Caddy |
-| `docs/` | [Architecture](docs/architecture.md) · [API](docs/api.md) · [Security](docs/security.md) · [Runbook](docs/runbook.md) |
+| Backend tests (needs Docker for Testcontainers) | `cd backend && ./mvnw verify` |
+| Frontend unit tests | `cd frontend && npm test` |
+| Frontend end-to-end (Pixel 7 and iPhone 14, API mocked) | `cd frontend && npm run e2e` |
+| Extension tests | `cd extension && npm test` |
+| Check roadmap links | `node content/check-links.mjs` |
 
-## 🗺️ Phases
+Google sign-in, Gmail, push notifications and payments need extra setup. The steps are in [docs/runbook.md](docs/runbook.md).
 
-| Phase | Scope | Status |
-|---|---|---|
-| 0-1 | Scaffold, Google login, resume parse | ✅ |
-| 2 | Job ingestion, embeddings, matching | ✅ |
-| 3 | Skill-gap engine, learning hub | ✅ |
-| 4 | Gmail classify, scam check, drafts | ✅ |
-| 5 | Application tracker, daily digest | ✅ |
-| 6-7 | Security hardening, staging + prod deploy | ✅ |
-| 8 | Chrome extension | ✅ |
-| 9 | Mock interview | ✅ |
+## Project structure
 
-## 🛡️ Security & Privacy
+```
+backend/     Spring Boot API: auth, jobs, llm, gmail, tracker, interview, billing, privacy, queue, notify
+frontend/    React PWA
+extension/   Chrome extension (fill forms, save jobs, Naukri reminder)
+content/     Roadmaps, skills, interview bank and company list as JSON
+mobile/      Capacitor wrapper for an offline Android demo
+infra/       Compose file, Dockerfiles, Oracle VM deploy scripts
+docs/        architecture, api, security, runbook
+.github/     CI, security, deploy and keep-alive workflows
+```
 
-JWT with revocation checks, per-IP/per-user rate limits, AES-256-GCM encrypted Gmail refresh tokens, SSRF guards on push endpoints, ZAP scan in CI, human approval gate before production deploys, and DPDP-style consent, export and delete. See [docs/security.md](docs/security.md).
+## Security and privacy
 
----
+- Sign-in uses Google. The API checks every JWT against the account, so deleted accounts and signed-out devices get a 401.
+- Gmail uses OAuth with PKCE and only the read and compose scopes. Refresh tokens are encrypted with AES-256-GCM. Only job-related mail is stored, for 60 days.
+- Rate limits apply per IP, per user and per endpoint. Push endpoints are limited to known hosts to block server-side request forgery.
+- A privacy notice and an 18+ confirmation are required before any processing. Users can export their data or delete it for good.
+- Personal data goes to an AI model only when `AI_PERSONAL_DATA_ALLOWED=true`. The live site keeps it off.
+- CI runs Gitleaks, CodeQL and Trivy, and Mondays at 09:00 IST it runs again on a schedule.
 
-<p align="center">Built by <a href="https://github.com/Nayeemshaik29"><b>Shaik Nayeem Basha</b></a> · Java Backend Engineer · <a href="https://nayeem-shaik.vercel.app">Portfolio</a></p>
+Details: [docs/security.md](docs/security.md).
+
+## Known limits
+
+- The Gmail app is unverified, so users see Google's warning and the project is capped at 100 users until Google verifies it.
+- Payments use UPI with manual owner approval (Razorpay and Cashfree both declined job-search businesses). They stay off until `UPI_ID` and `ADMIN_EMAILS` are set.
+- The Naukri profile refresh in the extension is untested on the live site because it needs a login.
+
+## Author
+
+**Shaik Nayeem Basha**, Associate Software Engineer.
+[GitHub](https://github.com/Nayeemshaik29) · [LinkedIn](https://www.linkedin.com/in/Nayeemshaik29)
