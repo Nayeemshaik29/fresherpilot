@@ -174,4 +174,4 @@ Details: [docs/security.md](docs/security.md).
 ## Author
 
 **Shaik Nayeem Basha**, Associate Software Engineer.
-[GitHub](https://github.com/Nayeemshaik29) · [LinkedIn](https://www.linkedin.com/in/Nayeemshaik29)
+[GitHub](https://github.com/Nayeemshaik29) · [LinkedIn](https://www.linkedin.com/in/nayeem-shaik29/)
