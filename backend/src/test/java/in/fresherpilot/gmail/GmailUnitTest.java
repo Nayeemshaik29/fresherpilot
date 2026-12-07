@@ -80,6 +80,27 @@ class GmailUnitTest {
 	}
 
 	@Test
+	void invitationToAChatAppCountsWithoutAPhoneNumber() {
+		var r = scams.analyze(new EmailInput("Priya <priya@infosys-careers.com>", null, "Next round",
+				"Hi, I am HR from Infosys. Your profile is selected. Join our Telegram group for the next round and share Aadhaar and PAN.", null));
+		assertThat(r.risk()).isEqualTo(Risk.MEDIUM);
+		assertThat(r.reasons()).anyMatch(s -> s.contains("WhatsApp or Telegram"));
+		for (String invite : List.of("Message me on WhatsApp", "Please contact our HR manager on Telegram", "Send your resume to our WhatsApp",
+				"Your interview will be conducted on Telegram", "Apply here: https://t.me/infosys_jobs")) {
+			assertThat(scams.analyze(new EmailInput("a@acme.com", null, "Job", invite, null)).score()).as(invite).isEqualTo(2);
+		}
+	}
+
+	@Test
+	void merelyMentioningAChatAppIsClean() {
+		for (String mention : List.of("Our products include WhatsApp, Instagram and Telegram bots.",
+				"Join the WhatsApp team and help businesses message customers on WhatsApp.",
+				"Experience with the WhatsApp Business API is a plus. You will build chat on Telegram and WhatsApp.")) {
+			assertThat(scams.analyze(new EmailInput("jobs@meta.com", null, "Software Engineer", mention, null)).risk()).as(mention).isEqualTo(Risk.NONE);
+		}
+	}
+
+	@Test
 	void mismatchedReplyToFailedAuthAndNewDomainAreFlagged() {
 		var r = scams.analyze(new EmailInput("Careers <jobs@quick-hire-jobs.in>", "hiring.desk@yahoo.com", "Job opening",
 				"Please send your details.", "spf=softfail; dkim=fail"));

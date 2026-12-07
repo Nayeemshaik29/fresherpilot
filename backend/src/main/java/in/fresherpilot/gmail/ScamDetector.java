@@ -37,6 +37,15 @@ public class ScamDetector {
 
 	private static final Pattern MESSENGER = Pattern.compile("(?i)\\b(whats\\s?app|wa\\.me|telegram|t\\.me)\\b");
 
+	/** An invitation to carry on in a chat app. Merely naming the app (say, in a job description) must not match. */
+	private static final Pattern MESSENGER_INVITE = Pattern.compile(
+			"(?i)\\b(?:wa\\.me|t\\.me)/[\\w+]"
+					+ "|\\bjoin\\s+(?:(?:our|the|this|my|a)\\s+)?(?:(?:official|hr|recruitment|hiring|company|interview|placement|job)\\s+){0,2}(?:whats\\s?app|telegram)\\s+(?:group|channel)\\b"
+					+ "|\\bjoin\\s+(?:us|(?:(?:our|the|this)\\s+)?(?:group|channel))\\s+(?:on|in)\\s+(?:whats\\s?app|telegram)\\b"
+					+ "|\\b(?:message|msg|text|ping|contact|dm|whats\\s?app|reach(?:\\s+out\\s+to)?|chat\\s+with|connect\\s+with)\\s+(?:me|us|(?:(?:our|the)\\s+)?(?:hr|recruiter|manager|hiring\\s+(?:manager|team))(?:\\s+(?:manager|team|executive))?)\\s+(?:on|via|at|over|through|in)\\s+(?:whats\\s?app|telegram)\\b"
+					+ "|\\b(?:send|share|submit|forward)\\s+(?:(?:me|us)\\s+)?your\\s+(?:resume|cv|details|documents?|profile)\\s+(?:on|via|to|over|through)\\s+(?:(?:our|my)\\s+)?(?:whats\\s?app|telegram)\\b"
+					+ "|\\b(?:interview|next\\s+round)\\s+(?:will\\s+be|is)\\s+(?:conducted|held|taken|done)\\s+(?:on|via|over|through)\\s+(?:whats\\s?app|telegram)\\b");
+
 	private static final Pattern PHONE = Pattern.compile("(\\+?91[\\s-]?)?\\b[6-9]\\d{4}[\\s-]?\\d{5}\\b");
 
 	private static final Pattern HR_WORDS = Pattern.compile("(?i)\\b(hr|human resources?|recruit(?:er|ment|ing)|talent|hiring|placement)\\b");
@@ -81,7 +90,7 @@ public class ScamDetector {
 			score += 2;
 			reasons.add("Asks for Aadhaar, PAN, bank details, OTP or passwords. Never share these over email.");
 		}
-		if (MESSENGER.matcher(text).find() && PHONE.matcher(text).find()) {
+		if (MESSENGER_INVITE.matcher(text).find() || (MESSENGER.matcher(text).find() && PHONE.matcher(text).find())) {
 			score += 2;
 			reasons.add("Wants to move the conversation to WhatsApp or Telegram.");
 		}
