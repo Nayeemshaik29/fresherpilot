@@ -27,11 +27,20 @@ export function matchJob(p: ProfileData, j: SnapJob, cities: Record<string, stri
   return { score: Math.round((0.5 * skill + 0.2 * (role ? 1 : 0) + 0.12 * place + 0.18 * fresh) * 100), matchedSkills: matched, missingSkills: missing, reason: parts.join(' · ') || 'Related to your profile' }
 }
 
-const FREE_MAIL = /@(gmail|googlemail|yahoo|outlook|hotmail|live|rediffmail|icloud|proton|protonmail|aol|zoho|yandex|mail)\.(com|in|co\.in|me)\b/i
+const FREE_MAIL = /@(gmail|googlemail|yahoo|outlook|hotmail|live|rediffmail|icloud|proton|protonmail|aol|zoho|yandex|mail|gmx)\.(com|in|co\.in|me)\b/i
+// An invitation to carry on in a chat app; merely naming the app must not match.
+const MESSENGER_INVITE = new RegExp([
+  /\b(?:wa\.me|t\.me)\/[\w+]/,
+  /\bjoin\s+(?:(?:our|the|this|my|a)\s+)?(?:(?:official|hr|recruitment|hiring|company|interview|placement|job)\s+){0,2}(?:whats\s?app|telegram)\s+(?:group|channel)\b/,
+  /\bjoin\s+(?:us|(?:(?:our|the|this)\s+)?(?:group|channel))\s+(?:on|in)\s+(?:whats\s?app|telegram)\b/,
+  /\b(?:message|msg|text|ping|contact|dm|whats\s?app|reach(?:\s+out\s+to)?|chat\s+with|connect\s+with)\s+(?:me|us|(?:(?:our|the)\s+)?(?:hr|recruiter|manager|hiring\s+(?:manager|team))(?:\s+(?:manager|team|executive))?)\s+(?:on|via|at|over|through|in)\s+(?:whats\s?app|telegram)\b/,
+  /\b(?:send|share|submit|forward)\s+(?:(?:me|us)\s+)?your\s+(?:resume|cv|details|documents?|profile)\s+(?:on|via|to|over|through)\s+(?:(?:our|my)\s+)?(?:whats\s?app|telegram)\b/,
+  /\b(?:interview|next\s+round)\s+(?:will\s+be|is)\s+(?:conducted|held|taken|done)\s+(?:on|via|over|through)\s+(?:whats\s?app|telegram)\b/,
+].map((r) => r.source).join('|'), 'i')
 const SCAM: [RegExp, number, string][] = [
   [/\b(registration|security|training|processing|joining|onboarding|verification|refundable|interview|document(ation)?)\s+(fees?|deposit|charges?|amount)\b|\b(pay|deposit|transfer)\b[^.\n]{0,40}(₹|rs\.?|inr|rupees)\s*\d|(₹|rs\.?|inr)\s*\d[\d,]*[^.\n]{0,40}\b(fee|deposit|refundable|pay)\b|\blaptop\s+(deposit|security)\b|\b(upi|gpay|google pay|phonepe|paytm)\b[^.\n]{0,40}\b(pay|send|transfer|id)\b/i, 3, 'Asks you to pay money (a fee or deposit). Real employers never charge freshers to apply or join.'],
   [/\b(aadhaa?r|pan card|bank account (number|details)|account number|ifsc|otp|password|cvv|debit card|credit card)\b/i, 2, 'Asks for Aadhaar, PAN, bank details, OTP or passwords. Never share these over email.'],
-  [/\b(without (any )?interview|no interview|direct (selection|joining)|guaranteed (job|placement)|100% (job|placement))\b/i, 2, 'Promises a job without an interview.'],
+  [/\b(without (any )?interview|no interview|direct (selection|joining)|guaranteed (job|placement)|100% (job|placement)|selected for the (post|position) without)\b/i, 2, 'Promises a job without an interview.'],
   [/\b(within (24|48) hours|immediately|urgent(ly)?|limited (seats|slots)|last date (is )?today|offer (will )?expire)\b/i, 1, 'Pushes you to act urgently.'],
   [/\b(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|is\.gd|shorturl\.at)\//i, 1, 'Uses a shortened link that hides where it goes.'],
 ]
@@ -42,7 +51,7 @@ export function checkScam(from: string, subject: string, body: string) {
   const reasons: string[] = []
   const hit = (points: number, why: string) => { score += points; reasons.push(why) }
   for (const [re, points, why] of SCAM) if (re.test(text)) hit(points, why)
-  if (/\b(whats\s?app|wa\.me|telegram|t\.me)\b/i.test(text) && /(\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/.test(text)) hit(2, 'Wants to move the conversation to WhatsApp or Telegram.')
+  if (MESSENGER_INVITE.test(text) || (/\b(whats\s?app|wa\.me|telegram|t\.me)\b/i.test(text) && /(\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/.test(text))) hit(2, 'Wants to move the conversation to WhatsApp or Telegram.')
   const free = from.match(FREE_MAIL)
   if (free && /\b(hr|human resources?|recruit(er|ment|ing)|talent|hiring|placement)\b/i.test(`${from} ${text}`)) hit(2, `Claims to be a company HR/recruiter but writes from a free email address (${free[0].slice(1).toLowerCase()}).`)
   return { risk: score >= 5 ? 'HIGH' : score >= 3 ? 'MEDIUM' : score >= 1 ? 'LOW' : 'NONE', score, reasons } as const
