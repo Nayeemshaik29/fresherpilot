@@ -24,7 +24,7 @@ export function AboutPage() {
       <Section title={t('about.whyTitle')}><p>{t('about.why')}</p></Section>
       <ul className="grid gap-3 overflow-x-clip sm:grid-cols-2">
         {values.map(({ Icon, key }, i) => (
-          <m.li key={key} initial={{ opacity: 0, rotateX: -35, y: 20 }} whileInView={{ opacity: 1, rotateX: 0, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ type: 'spring', stiffness: 160, damping: 20, delay: i * 0.06 }} style={{ transformPerspective: 700 }} className="rounded-2xl border bg-card p-4">
+          <m.li key={key} initial={{ opacity: 0, rotateX: -35, y: 20 }} whileInView={{ opacity: 1, rotateX: 0, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ type: 'spring', stiffness: 160, damping: 20, delay: i * 0.06 }} style={{ transformPerspective: 700 }} className="nsb-card p-4">
             <Icon className="size-6 text-ring" aria-hidden />
             <h2 className="mt-2 font-bold">{t(`about.${key}Title`)}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t(`about.${key}Body`)}</p>
@@ -40,7 +40,7 @@ export function ContactPage() {
   const { t } = useTranslation()
   return (
     <PublicPage title={t('contact2.title')} lead={t('contact2.lead')}>
-      <div className="space-y-3 rounded-2xl border bg-card p-5">
+      <div className="space-y-3 nsb-card p-5">
         {BUSINESS.name && <p className="font-semibold">{BUSINESS.name}</p>}
         {BUSINESS.email ? (
           <p className="flex items-center gap-2"><Mail className="size-5 shrink-0" aria-hidden /><a className="min-h-11 content-center font-medium break-all underline" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></p>
@@ -90,7 +90,7 @@ function FlipCard({ scam, index }: { scam: Scam; index: number }) {
         <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="block w-full text-left [perspective:1000px]">
           <span className="sr-only">{open ? t('scams.showMessage') : t('scams.showSigns')}: </span>
           <m.span className="grid [transform-style:preserve-3d]" animate={{ rotateY: open ? 180 : 0 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }}>
-            <span className={`${face} border bg-card`} aria-hidden={open}>
+            <span className={`${face} nsb-card nsb-tone nsb-tone-coral`} aria-hidden={open}>
               <span className="flex items-center justify-between text-xs font-semibold text-muted-foreground"><span>{scam.name}</span><TriangleAlert className="size-4" aria-hidden /></span>
               <span className="mt-3 rounded-xl bg-muted p-3 text-sm">{scam.message}</span>
               <span className="mt-auto pt-3 text-sm font-semibold underline">{t('scams.showSigns')}</span>

@@ -156,7 +156,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
     create.mutate({ company, role, applyUrl: url || undefined, stage: 'APPLIED' }, { onSuccess: onDone })
   }
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border p-4" aria-label={t('tracker.add')}>
+    <form onSubmit={submit} className="space-y-3 nsb-card p-4" aria-label={t('tracker.add')}>
       <div className="space-y-1.5">
         <Label htmlFor="add-company">{t('tracker.company')}</Label>
         <Input id="add-company" required maxLength={200} value={company} onChange={(e) => setCompany(e.target.value)} />

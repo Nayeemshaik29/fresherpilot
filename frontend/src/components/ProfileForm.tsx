@@ -170,7 +170,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 function Row({ children, onRemove, removeLabel }: { children: ReactNode; onRemove: () => void; removeLabel: string }) {
   return (
-    <div className="space-y-3 rounded-2xl border p-4">
+    <div className="space-y-3 nsb-card p-4">
       {children}
       <Button type="button" variant="ghost" className="text-destructive" onClick={onRemove}>
         <Trash2 aria-hidden />

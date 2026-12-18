@@ -26,7 +26,7 @@ export function HomePage() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex-[1_1_10rem]">
-          <h1 className="text-2xl font-bold">{t('home.title')}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('home.title')}</h1>
           <p className="text-muted-foreground">{firstName ? t('home.greetingNamed', { name: firstName }) : t('home.greeting')}</p>
         </div>
         <span
@@ -59,10 +59,10 @@ export function HomePage() {
 
 function CtaCard({ title, body, to, cta }: { title: string; body: string; to: string; cta: string }) {
   return (
-    <section className="space-y-3 rounded-2xl bg-primary p-5 text-primary-foreground">
+    <section className="nsb-card nsb-tone nsb-tone-0 space-y-3 p-5">
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="text-sm opacity-90">{body}</p>
-      <Button asChild variant="secondary" className="w-full">
+      <Button asChild className="w-full">
         <Link to={to}>
           {cta}
           <ArrowRight aria-hidden />

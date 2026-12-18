@@ -40,7 +40,7 @@ export function RoadmapPage() {
       </Link>
       <header className="space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <h1 className="text-2xl font-bold">{rm.title}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">{rm.title}</h1>
           {token && <StreakPill streak={progress.data?.streak} />}
         </div>
         <p className="text-muted-foreground">{rm.summary}</p>
@@ -66,7 +66,7 @@ export function RoadmapPage() {
         {rm.steps.map((step, i) => {
           const isDone = done.has(step.id)
           return (
-            <li key={step.id} className={`space-y-3 rounded-2xl border p-4 ${step.id === nextId && mine ? 'border-primary' : ''}`}>
+            <li key={step.id} className={`space-y-3 nsb-card p-4 ${step.id === nextId && mine ? 'border-primary' : ''}`}>
               <div className="flex items-start gap-3">
                 <button
                   type="button"

@@ -97,7 +97,7 @@ function ReplyComposer({ id, medium }: { id: number; medium: boolean }) {
 
   const canSend = reply.subject.trim() && reply.body.trim() && (!medium || ack)
   return (
-    <section aria-labelledby="reply-title" className="space-y-3 rounded-2xl border p-4">
+    <section aria-labelledby="reply-title" className="space-y-3 nsb-card p-4">
       <h2 id="reply-title" className="font-semibold">{t('inbox.yourReply')}</h2>
       <p className="text-xs text-muted-foreground">{reply.draftedBy === 'ai' ? t('inbox.draftedByAi') : t('inbox.draftedByTemplate')}</p>
       <p className="text-sm">{t('inbox.to')} <span className="font-medium break-all">{reply.to}</span></p>

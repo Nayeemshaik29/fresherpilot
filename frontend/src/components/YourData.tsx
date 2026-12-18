@@ -49,7 +49,7 @@ export function YourData() {
   })
 
   return (
-    <section aria-labelledby="your-data" className="space-y-3 rounded-2xl border bg-card p-4">
+    <section aria-labelledby="your-data" className="space-y-3 nsb-card p-4">
       <div>
         <h2 id="your-data" className="font-semibold">{t('yourData.title')}</h2>
         <p className="text-sm text-muted-foreground">

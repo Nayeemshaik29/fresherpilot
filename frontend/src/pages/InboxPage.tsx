@@ -29,7 +29,12 @@ export function InboxPage() {
   if (!token) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">{t('inbox.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('inbox.title')}</h1>
+        <div aria-hidden className="nsb-card nsb-tone nsb-tone-coral relative rotate-1 p-4 pt-5 select-none">
+          <span className="absolute -top-3 right-3 -rotate-3 rounded-lg border-[3px] border-[#031a19] bg-pearl px-2.5 py-0.5 font-mono text-xs font-bold text-[#b3261e]">{t('inbox.sampleVerdict')}</span>
+          <p className="font-mono text-xs font-medium uppercase">{t('inbox.sampleFrom')}</p>
+          <p className="mt-1 text-sm font-medium">{t('inbox.sampleMsg')}</p>
+        </div>
         <EmptyState text={t('inbox.signedOut')} />
         <Button asChild className="w-full"><Link to="/signin">{t('home.signInCta')}</Link></Button>
       </div>
@@ -39,7 +44,7 @@ export function InboxPage() {
   return (
     <div className="space-y-5">
       <header className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('inbox.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('inbox.title')}</h1>
         {connected && (
           <Button variant="ghost" size="sm" disabled={sync.isPending || status.data?.syncing} onClick={() => sync.mutate()}>
             <RefreshCw className={status.data?.syncing ? 'animate-spin' : ''} aria-hidden />

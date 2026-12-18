@@ -30,7 +30,7 @@ export function CompaniesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('companies.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{t('companies.title')}</h1>
       <JobsNav />
       {d && (
         <section className="rounded-2xl bg-teal-deep p-4 text-pearl dark:border">
@@ -71,7 +71,7 @@ export function CompaniesPage() {
 function Row({ c }: { c: CompanySummary }) {
   const { t } = useTranslation()
   return (
-    <Link to={`/jobs/companies/${c.id}`} className="flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-secondary">
+    <Link to={`/jobs/companies/${c.id}`} className="flex min-h-16 items-center gap-3 nsb-card p-3 hover:bg-secondary">
       <Monogram name={c.name} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">

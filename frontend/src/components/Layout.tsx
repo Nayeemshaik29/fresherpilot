@@ -6,6 +6,7 @@ import { useToken } from '@/lib/auth'
 import { DEMO } from '@/lib/demo'
 import { useMe } from '@/lib/queries'
 import { BottomNav } from './BottomNav'
+import { Ticker } from './Ticker'
 
 /** Focused flows (sign-in, onboarding) hide the bottom nav. */
 const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extension', '/learn/interview/']
@@ -36,6 +37,7 @@ export function Layout() {
     <LazyMotion features={domAnimation} strict>
     <MotionConfig reducedMotion="user">
     <div className="min-h-dvh pt-safe" style={{ paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}>
+      {showNav && <Ticker />}
       <main className={`mx-auto max-w-lg px-4 pt-4 ${showNav ? 'pb-nav' : 'pb-6'}`}>
         {DEMO && pathname !== '/' && <p className="mb-3 rounded-lg bg-secondary px-3 py-2 text-xs text-secondary-foreground">{t('demo.banner')}</p>}
         {waiting ? <Waiting /> : (

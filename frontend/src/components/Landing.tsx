@@ -24,7 +24,7 @@ export function Landing() {
           <span className="block text-lime">{t('landing.title2')}</span>
         </h1>
         <p className="mt-4 text-pearl/85">{t('landing.lead')}</p>
-        <Link to="/signin" className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-xl bg-lime text-lg font-bold text-teal-deep">
+        <Link to="/signin" className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-[#031a19] bg-lime text-lg font-bold text-teal-deep shadow-[3px_3px_0_#031a19]">
           {t('home.signInCta')}<ArrowRight className="size-5" aria-hidden />
         </Link>
         <ScamDemo />
@@ -34,13 +34,13 @@ export function Landing() {
         {features.map(({ Icon, key }) => (
           <m.li
             key={key}
-            className="flex gap-4"
+            className={`nsb-card nsb-tone nsb-tone-${key === 'f1' ? 1 : key === 'f2' ? 3 : 0} flex gap-4 p-4`}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.5 }}
             transition={{ type: 'spring', stiffness: 180, damping: 22 }}
           >
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-deep text-lime" aria-hidden><Icon className="size-6" /></span>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#031a19] bg-teal-deep text-lime" aria-hidden><Icon className="size-6" /></span>
             <div>
               <h2 className="text-lg font-bold">{t(`landing.${key}Title`)}</h2>
               <p className="mt-1 text-muted-foreground">{t(`landing.${key}Body`)}</p>
@@ -51,7 +51,7 @@ export function Landing() {
 
       <div className="space-y-3">
         <p className="text-center text-sm text-muted-foreground">{t('landing.step')}</p>
-        <Link to="/signin" className="flex min-h-14 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t('home.signInCta')}</Link>
+        <Link to="/signin" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-[#031a19] bg-lime font-bold text-teal-deep shadow-[3px_3px_0_#031a19]">{t('home.signInCta')}</Link>
       </div>
       <InstallBanner />
       <SiteFooter />
@@ -64,7 +64,7 @@ function ScamDemo() {
   return (
     <figure className="mt-10">
       <m.div
-        className="rounded-2xl rounded-bl-sm bg-pearl p-4 text-teal-deep"
+        className="rounded-2xl rounded-bl-sm border-[3px] border-[#031a19] bg-pearl p-4 text-teal-deep shadow-[5px_5px_0_#031a19]"
         initial={{ y: 30, rotate: -3 }}
         animate={{ y: 0, rotate: -1 }}
         transition={{ type: 'spring', stiffness: 160, damping: 18, delay: 0.3 }}

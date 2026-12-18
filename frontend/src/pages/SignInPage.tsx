@@ -27,7 +27,7 @@ export function SignInPage() {
     <div className="mx-auto flex min-h-[70dvh] max-w-sm flex-col justify-center gap-6">
       <div className="space-y-2 text-center">
         <Logo className="mx-auto mb-6 w-52 max-w-full" />
-        <h1 className="text-2xl font-bold">{t('signin.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('signin.title')}</h1>
         <p className="text-muted-foreground">{t('signin.subtitle')}</p>
       </div>
 

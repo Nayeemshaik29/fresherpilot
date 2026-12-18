@@ -183,7 +183,15 @@
     "myApplications": "My applications",
     "didApply": "Did you apply?",
     "trackIt": "Yes, track it",
-    "tracked": "Added to My applications"
+    "tracked": "Added to My applications",
+    "heroLead": "Jobs,",
+    "heroMinus": "minus",
+    "heroTail": "the scams.",
+    "heroSub": "Checked on company career pages, picked for your resume.",
+    "ticker": "Real employers never ask for money",
+    "verified": "Verified",
+    "sample": "Sample",
+    "sampleNote": "This is what your matches will look like."
   },
   "learn": {
     "title": "Learn",
@@ -310,7 +318,10 @@
     "pasteSubject": "Subject (optional)",
     "pasteText": "Email text",
     "pasteCta": "Check it",
-    "noScamSigns": "No common scam signs found. Still never pay to get a job."
+    "noScamSigns": "No common scam signs found. Still never pay to get a job.",
+    "sampleVerdict": "Scam",
+    "sampleFrom": "HR Department · Sample",
+    "sampleMsg": "Congratulations! You are selected. Pay a ₹2,500 refundable registration fee today."
   },
   "install": {
     "cta": "Install app",

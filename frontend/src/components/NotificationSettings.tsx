@@ -56,7 +56,7 @@ export function NotificationSettings({ email }: { email: string }) {
   const hourLabel = (h: number) => new Date(2026, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' })
 
   return (
-    <section aria-labelledby="digest-title" className="space-y-4 rounded-2xl border p-4">
+    <section aria-labelledby="digest-title" className="space-y-4 nsb-card p-4">
       <div>
         <h2 id="digest-title" className="font-semibold">{t('notify.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('notify.body')}</p>

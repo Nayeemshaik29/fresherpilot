@@ -40,7 +40,7 @@ export function ConsentPage() {
     <div className="space-y-5">
       <header className="space-y-1">
         <ShieldCheck className="size-8 text-primary" aria-hidden />
-        <h1 className="text-2xl font-bold">{t('consent.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('consent.title')}</h1>
         <p className="text-muted-foreground">{t('consent.body')}</p>
       </header>
       <ul className="list-disc space-y-2 rounded-2xl bg-secondary p-4 pl-8 text-sm text-secondary-foreground">

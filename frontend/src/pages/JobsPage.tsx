@@ -14,6 +14,18 @@ import { useJobFeed, useRefreshMatches } from '@/lib/jobs'
 
 const FILTERS: JobFilter[] = ['all', 'saved', 'remote', 'cities']
 
+function Hero() {
+  const { t } = useTranslation()
+  return (
+    <div className="space-y-2">
+      <h1 className="text-4xl leading-[0.95] font-extrabold tracking-tight">
+        {t('jobs.heroLead')} <span className="font-serif font-normal text-primary italic dark:text-lime">{t('jobs.heroMinus')}</span> {t('jobs.heroTail')}
+      </h1>
+      <p className="text-sm text-muted-foreground">{t('jobs.heroSub')}</p>
+    </div>
+  )
+}
+
 export function JobsPage() {
   const { t } = useTranslation()
   const token = useToken()
@@ -22,7 +34,13 @@ export function JobsPage() {
   if (!token) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">{t('jobs.title')}</h1>
+          <Hero />
+        <div aria-hidden className="relative -rotate-1 rounded-[1.25rem] border-[3px] border-[#031a19] bg-lime p-4 pt-5 text-[#06302f] shadow-[5px_5px_0_#031a19] select-none">
+          <span className="absolute -top-3 right-3 rotate-3 rounded-lg border-[3px] border-[#031a19] bg-pearl px-2.5 py-0.5 font-mono text-xs font-bold text-[#0b5f55]">{t('jobs.sample')}</span>
+          <p className="font-mono text-xs font-medium uppercase">Northwind Labs</p>
+          <p className="text-xl font-extrabold">Junior Java Developer</p>
+          <p className="mt-1 text-sm font-medium">{t('jobs.sampleNote')}</p>
+        </div>
         <EmptyState text={t('jobs.signedOut')} />
         <Button asChild className="w-full"><Link to="/signin">{t('home.signInCta')}</Link></Button>
       </div>
@@ -31,8 +49,8 @@ export function JobsPage() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('jobs.title')}</h1>
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <Hero />
         <RefreshButton />
       </header>
       <JobsNav />
@@ -43,8 +61,8 @@ export function JobsPage() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium ${
-              filter === f ? 'border-primary bg-primary text-primary-foreground' : 'border-input'
+            className={`min-h-10 shrink-0 rounded-full border-2 px-4 text-sm font-bold ${
+              filter === f ? 'border-[#031a19] bg-lime text-[#06302f] shadow-[2px_2px_0_#031a19]' : 'border-input'
             }`}
           >
             {t(`jobs.filter_${f}`)}
@@ -91,7 +109,7 @@ function Feed({ filter }: { filter: JobFilter }) {
       )}
       {items.length === 0 && first?.state === 'READY' && <EmptyState text={t(`jobs.empty_${filter}`)} />}
       {items.map((job, i) => (
-        <StaggerItem key={job.id} index={i}><JobCard job={job} /></StaggerItem>
+        <StaggerItem key={job.id} index={i}><JobCard job={job} index={i} /></StaggerItem>
       ))}
       {feed.hasNextPage && (
         <Button variant="outline" className="w-full" disabled={feed.isFetchingNextPage} onClick={() => feed.fetchNextPage()}>
