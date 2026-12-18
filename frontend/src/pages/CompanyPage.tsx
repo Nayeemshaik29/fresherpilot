@@ -32,7 +32,7 @@ export function CompanyPage() {
           <header className="flex flex-wrap items-center gap-3">
             <Monogram name={d.company.name} />
             <div className="min-w-32 flex-1">
-              <h1 className="line-clamp-2 text-2xl font-bold">{d.company.name}</h1>
+              <h1 className="line-clamp-2 text-3xl font-extrabold tracking-tight">{d.company.name}</h1>
               {d.company.live && <p className="text-sm text-muted-foreground">{t('companies.openings', { count: d.company.openings })}</p>}
             </div>
             <Button asChild variant="outline" size="sm">
@@ -100,7 +100,7 @@ function OpeningRow({ o }: { o: Opening }) {
   const { t } = useTranslation()
   const track = useCreateApplication()
   return (
-    <article className="space-y-3 rounded-2xl border bg-card p-4">
+    <article className="space-y-3 nsb-card p-4">
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-sans leading-snug font-semibold tracking-normal">{o.title}</h2>
         {o.isNew && <span className="shrink-0 rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-teal-deep">{t('companies.isNew')}</span>}
@@ -130,7 +130,7 @@ function Contacts({ d }: { d: CompanyDetail }) {
       <p className="text-sm text-muted-foreground">{t('companies.contactsIntro', { name })}</p>
       {d.contacts.map((c, i) => (
         <StaggerItem key={c.email} index={i}>
-          <article className="space-y-2 rounded-2xl border bg-card p-4">
+          <article className="space-y-2 nsb-card p-4">
             <p className="text-sm font-semibold">{t(`companies.purpose_${c.purpose}`)}</p>
             <div className="flex items-center justify-between gap-2">
               <a href={`mailto:${c.email}`} className="min-w-0 py-2 font-medium break-all underline">{c.email}</a>
@@ -157,7 +157,7 @@ function Referral({ d }: { d: CompanyDetail }) {
           const Icon = WHO_ICON[who]
           return (
             <StaggerItem as="li" key={who} index={i}>
-              <a href={url} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-secondary">
+              <a href={url} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center gap-3 nsb-card p-3 hover:bg-secondary">
                 <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-deep text-lime dark:bg-secondary"><Icon className="size-5" /></span>
                 <span className="min-w-0 flex-1"><span className="block font-semibold">{t(`companies.who_${who}`)}</span><span className="block text-sm text-muted-foreground">{t(`companies.who_${who}_why`)}</span></span>
                 <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -175,7 +175,7 @@ function Referral({ d }: { d: CompanyDetail }) {
 
 function Template({ title, hint, text }: { title: string; hint: string; text: string }) {
   return (
-    <section className="space-y-2 rounded-2xl border bg-card p-4">
+    <section className="space-y-2 nsb-card p-4">
       <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{title}</h2><CopyButton text={text} /></div>
       <p className="text-sm text-muted-foreground">{hint}</p>
       <p className="rounded-xl bg-muted p-3 text-sm whitespace-pre-line">{text}</p>

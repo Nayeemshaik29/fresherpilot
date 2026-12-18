@@ -52,7 +52,7 @@ export function TodayTaskCard({ enabled }: { enabled: boolean }) {
     )
 
   return (
-    <section className="rounded-2xl border p-4">
+    <section className="nsb-card p-4">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="font-semibold">{t('home.learning')}</h2>
         {enabled && <StreakPill streak={progress.data?.streak} />}

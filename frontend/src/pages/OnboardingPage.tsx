@@ -47,7 +47,7 @@ export function OnboardingPage() {
       <div className="space-y-6">
         <header className="space-y-1">
           <p className="text-sm font-medium text-primary">{t('onboarding.step1')}</p>
-          <h1 className="text-2xl font-bold">{t('onboarding.uploadTitle')}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('onboarding.uploadTitle')}</h1>
           <p className="text-muted-foreground">{t('onboarding.uploadBody')}</p>
         </header>
         <ResumeUpload consentGiven={me.data?.aiConsent ?? false} onParsed={setParsed} />
@@ -65,7 +65,7 @@ export function OnboardingPage() {
     <div className="space-y-6">
       <header className="space-y-1">
         <p className="text-sm font-medium text-primary">{t('onboarding.step2')}</p>
-        <h1 className="text-2xl font-bold">{t('onboarding.reviewTitle')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('onboarding.reviewTitle')}</h1>
       </header>
       {note && (
         <Alert>

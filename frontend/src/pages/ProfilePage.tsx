@@ -32,7 +32,7 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t('profile.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{t('profile.title')}</h1>
 
       {!token && (
         <div className="space-y-3">
@@ -133,7 +133,7 @@ function ThemePicker() {
             role="radio"
             aria-checked={theme === opt}
             onClick={() => choose(opt)}
-            className={`min-h-12 rounded-xl border font-medium ${theme === opt ? 'border-primary bg-secondary text-secondary-foreground' : 'border-input'}`}
+            className={`min-h-12 rounded-xl border-2 font-bold ${theme === opt ? 'border-[#031a19] bg-lime text-[#06302f] shadow-[3px_3px_0_#031a19]' : 'border-input'}`}
           >
             {t(`profile.${opt}`)}
           </button>

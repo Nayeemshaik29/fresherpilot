@@ -24,7 +24,7 @@ export function InterviewsPage() {
     <div className="space-y-6">
       <Link to="/learn" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium"><ArrowLeft className="size-4" aria-hidden />{t('learn.title')}</Link>
       <section className="space-y-4 rounded-2xl bg-teal-deep p-5 text-pearl dark:border">
-        <h1 className="flex items-center gap-2 text-2xl font-bold"><Mic className="size-6 text-lime" aria-hidden />{t('interview.title')}</h1>
+        <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight"><Mic className="size-6 text-lime" aria-hidden />{t('interview.title')}</h1>
         <p className="text-pearl/85">{t(job ? 'interview.introJob' : 'interview.intro')}</p>
         <button
           type="button"
@@ -56,7 +56,7 @@ function Row({ i }: { i: InterviewSummary }) {
   const remove = useDeleteInterview()
   const title = i.role ? `${i.role}${i.company ? `, ${i.company}` : ''}` : t('interview.general')
   return (
-    <div className="flex items-center gap-1 rounded-2xl border bg-card p-2 pl-4">
+    <div className="flex items-center gap-1 nsb-card p-2 pl-4">
       <Link to={`/learn/interview/${i.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3">
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 font-semibold">{title}</span>

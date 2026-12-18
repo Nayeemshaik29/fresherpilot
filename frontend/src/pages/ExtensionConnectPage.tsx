@@ -42,7 +42,7 @@ export function ExtensionConnectPage() {
   return (
     <div className="space-y-5 pt-6">
       <Puzzle aria-hidden className="size-10 text-primary" />
-      <h1 className="text-2xl font-bold">{t('extension.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{t('extension.title')}</h1>
       {status === 'connected' ? (
         <p role="status" className="flex items-center gap-2 font-medium"><Check aria-hidden />{t('extension.connected')}</p>
       ) : (

@@ -60,11 +60,11 @@ export function ResourceLink({ resource }: { resource: Resource }) {
   )
 }
 
-export function RoadmapCard({ roadmap, progress, recommended }: { roadmap: Roadmap; progress?: RoadmapProgress; recommended?: boolean }) {
+export function RoadmapCard({ roadmap, progress, recommended, index = 0 }: { roadmap: Roadmap; progress?: RoadmapProgress; recommended?: boolean; index?: number }) {
   const { t } = useTranslation()
   const done = progress?.completedSteps.length ?? 0
   return (
-    <Link to={`/learn/${roadmap.id}`} className="block space-y-2 rounded-2xl border p-4 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring">
+    <Link to={`/learn/${roadmap.id}`} className={`nsb-card nsb-tone nsb-tone-${index % 4} block space-y-2 p-4 focus-visible:outline-2 focus-visible:outline-ring`}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold">{roadmap.title}</h3>
         {recommended && (

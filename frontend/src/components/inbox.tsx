@@ -68,7 +68,7 @@ export function EmailRow({ email }: { email: EmailCard }) {
     <li>
       <Link
         to={`/inbox/${email.id}`}
-        className={`flex items-start gap-3 rounded-2xl border p-4 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring ${flagged ? 'border-red-400' : ''}`}
+        className={`flex items-start gap-3 nsb-card p-4 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring ${flagged ? 'border-red-400' : ''}`}
       >
         <span className="min-w-0 flex-1 space-y-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -109,7 +109,7 @@ export function PasteCheck() {
     if (result) verdict.current?.scrollIntoView?.({ block: 'center' })
   }, [result])
   return (
-    <section aria-labelledby="paste-title" className="space-y-3 rounded-2xl border p-4">
+    <section aria-labelledby="paste-title" className="space-y-3 nsb-card p-4">
       <div>
         <h2 id="paste-title" className="font-semibold">{t('inbox.pasteTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('inbox.pasteBody')}</p>

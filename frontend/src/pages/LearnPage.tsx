@@ -31,7 +31,7 @@ export function LearnPage() {
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('learn.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('learn.title')}</h1>
         {token && <StreakPill streak={progress.data?.streak} />}
       </header>
 
@@ -53,7 +53,7 @@ export function LearnPage() {
       )}
 
       {token && (
-        <Link to="/learn/interview" className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+        <Link to="/learn/interview" className="flex items-center gap-3 nsb-card p-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-deep text-lime dark:bg-secondary" aria-hidden><Mic className="size-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{t('interview.title')}</span>
@@ -86,7 +86,7 @@ export function LearnPage() {
       )}
 
       {!token && (
-        <div className="space-y-2 rounded-2xl border border-dashed p-4">
+        <div className="nsb-card nsb-tone nsb-tone-0 space-y-2 p-4">
           <p className="text-sm">{t('learn.signInToTrack')}</p>
           <Button asChild size="sm"><Link to="/signin">{t('home.signInCta')}</Link></Button>
         </div>
@@ -95,8 +95,8 @@ export function LearnPage() {
       <section aria-labelledby="roadmaps-title" className="space-y-3">
         <h2 id="roadmaps-title" className="text-lg font-semibold">{t('learn.roadmaps')}</h2>
         {roadmaps.isLoading && <div className="h-32 animate-pulse rounded-2xl bg-muted" aria-hidden />}
-        {sorted.map((r) => (
-          <RoadmapCard key={r.id} roadmap={r} progress={progressFor(progress.data, r.id)} recommended={gapRoadmaps.has(r.id)} />
+        {sorted.map((r, i) => (
+          <RoadmapCard key={r.id} index={i} roadmap={r} progress={progressFor(progress.data, r.id)} recommended={gapRoadmaps.has(r.id)} />
         ))}
       </section>
     </div>

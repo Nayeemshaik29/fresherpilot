@@ -13,7 +13,7 @@ export function PrivacyPage() {
         {t('privacy.backHome')}
       </Link>
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold">{t('privacy.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('privacy.title')}</h1>
         <p className="text-sm text-muted-foreground">{t('privacy.version', { version: PRIVACY_VERSION })}</p>
       </header>
       <section aria-labelledby="summary" className="space-y-2 rounded-2xl bg-secondary p-4 text-secondary-foreground">

@@ -157,7 +157,7 @@ function Feedback({ q, onRetry }: { q: InterviewQuestion; onRetry?: () => void }
   const tooShort = f.words < 25 && hits < f.points.length
   return (
     <div className="space-y-4">
-      <section aria-live="polite" className="space-y-3 rounded-2xl border bg-card p-4">
+      <section aria-live="polite" className="space-y-3 nsb-card p-4">
         <h2 className="font-semibold">{t('interview.mentioned', { hits, total: f.points.length })}</h2>
         <ul className="space-y-2">
           {f.points.map((p, i) => (
@@ -171,12 +171,12 @@ function Feedback({ q, onRetry }: { q: InterviewQuestion; onRetry?: () => void }
         {f.words > 220 && <p className="text-sm">{t('interview.long', { count: f.words })}</p>}
         <p className="text-sm text-muted-foreground">{t('interview.checkNote')}{f.sample && ` ${t('interview.compare')}`}</p>
       </section>
-      <details className="rounded-2xl border bg-card p-4">
+      <details className="nsb-card p-4">
         <summary className="min-h-11 cursor-pointer content-center font-medium">{t('interview.yourAnswer')}</summary>
         <p className="mt-2 text-sm whitespace-pre-line">{q.answer}</p>
       </details>
       {f.sample && (
-        <details className="rounded-2xl border bg-card p-4">
+        <details className="nsb-card p-4">
           <summary className="min-h-11 cursor-pointer content-center font-medium">{t('interview.sample')}</summary>
           <p className="mt-2 text-sm">{f.sample}</p>
         </details>
@@ -195,7 +195,7 @@ function Result({ d }: { d: Interview }) {
   return (
     <div className="space-y-6">
       <section className="space-y-2 rounded-2xl bg-teal-deep p-5 text-pearl dark:border">
-        <h1 className="text-2xl font-bold">{t('interview.done')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{t('interview.done')}</h1>
         <p>{t('interview.doneBody', { answered: r.answered, questions: d.questions.length, covered: r.covered, total: r.total })}</p>
         <div className="h-3 overflow-hidden rounded-full bg-pearl/20" aria-hidden>
           <m.div className="h-full origin-left rounded-full bg-lime" initial={{ scaleX: 0 }} animate={{ scaleX: r.total ? r.covered / r.total : 0 }} transition={{ duration: 0.9, ease: 'easeOut', delay: 0.2 }} />
@@ -203,7 +203,7 @@ function Result({ d }: { d: Interview }) {
       </section>
 
       {r.ai && (
-        <section aria-labelledby="ai" className="space-y-3 rounded-2xl border bg-card p-4">
+        <section aria-labelledby="ai" className="space-y-3 nsb-card p-4">
           <h2 id="ai" className="flex items-center gap-2 font-semibold"><Sparkles className="size-4" aria-hidden />{t('interview.aiTitle')}</h2>
           <p>{r.ai.summary}</p>
           {r.ai.strengths.length > 0 && <List title={t('interview.aiGood')} items={r.ai.strengths} />}
@@ -217,7 +217,7 @@ function Result({ d }: { d: Interview }) {
           <h2 id="revise" className="text-lg font-semibold">{t('interview.revise')}</h2>
           <ul className="space-y-2">
             {r.revise.map(({ topic, learn }) => {
-              const cls = 'flex min-h-14 items-center justify-between gap-2 rounded-2xl border bg-card px-4 font-medium hover:bg-secondary'
+              const cls = 'flex min-h-14 items-center justify-between gap-2 nsb-card px-4 font-medium hover:bg-secondary'
               return (
                 <li key={topic}>
                   {learn.roadmapId
@@ -233,7 +233,7 @@ function Result({ d }: { d: Interview }) {
       <section aria-labelledby="all" className="space-y-2">
         <h2 id="all" className="text-lg font-semibold">{t('interview.yourAnswers')}</h2>
         {d.questions.filter((q) => q.feedback).map((q) => (
-          <details key={q.position} className="rounded-2xl border bg-card p-4">
+          <details key={q.position} className="nsb-card p-4">
             <summary className="cursor-pointer font-medium">{q.question} <span className="text-sm font-normal text-muted-foreground">({t('interview.pointsOf', { covered: q.feedback!.points.filter((p) => p.hit).length, total: q.feedback!.points.length })})</span></summary>
             <div className="mt-3"><Feedback q={q} /></div>
           </details>

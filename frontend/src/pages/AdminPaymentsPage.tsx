@@ -21,7 +21,7 @@ export function AdminPaymentsPage() {
   if (!admin) {
     return (
       <div className="space-y-4 py-10 text-center">
-        <h1 className="font-heading text-2xl font-bold">{t('notFound.title')}</h1>
+        <h1 className="font-heading text-3xl font-extrabold tracking-tight">{t('notFound.title')}</h1>
         <Button asChild className="w-full"><Link to="/">{t('notFound.home')}</Link></Button>
       </div>
     )
@@ -29,13 +29,13 @@ export function AdminPaymentsPage() {
   const list = claims.data ?? []
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('admin.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{t('admin.title')}</h1>
       <p className="text-sm text-muted-foreground">{t('admin.how')}</p>
       {claims.isLoading && <div className="h-24 animate-pulse rounded-2xl bg-muted" />}
       {!claims.isLoading && list.length === 0 && <EmptyState text={t('admin.empty')} />}
       <ul className="space-y-3">
         {list.map((c) => (
-          <li key={c.orderId} className="space-y-2 rounded-2xl border p-4">
+          <li key={c.orderId} className="space-y-2 nsb-card p-4">
             <p className="text-lg font-bold tracking-wider">UTR {c.utr}</p>
             <p className="text-sm">₹{c.amountRupees} · {c.name ?? ''} {c.email ? `· ${c.email}` : ''}</p>
             <p className="text-xs text-muted-foreground">{t('admin.claimed', { when: timeAgo(c.claimedAt, i18n.language) })}</p>
