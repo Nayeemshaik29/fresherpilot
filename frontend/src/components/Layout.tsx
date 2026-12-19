@@ -1,4 +1,4 @@
-import { LazyMotion, m, MotionConfig } from 'motion/react'
+import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
 import { Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +13,6 @@ const NO_NAV = ['/signin', '/auth/callback', '/onboarding', '/consent', '/extens
 
 /** Pages reachable before accepting the privacy notice. */
 const CONSENT_FREE = ['/consent', '/privacy', '/signin', '/auth/callback', '/pricing', '/about', '/contact', '/terms', '/refunds', '/scams']
-
-/** The animation features load after the first paint instead of sitting in the main file. */
-const loadMotionFeatures = () => import('@/lib/motionFeatures').then((x) => x.default)
 
 export function Layout() {
   const { t } = useTranslation()
@@ -37,7 +34,7 @@ export function Layout() {
   // Signed in but account status not known yet: render nothing, so no page fires API calls before consent is checked.
   const waiting = Boolean(token) && me.isLoading && !consentFree
   return (
-    <LazyMotion features={loadMotionFeatures} strict>
+    <LazyMotion features={domAnimation} strict>
     <MotionConfig reducedMotion="user">
     <div className="min-h-dvh pt-safe" style={{ paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }}>
       {showNav && <Ticker />}
