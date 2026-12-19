@@ -1,7 +1,7 @@
 import { Check, Copy, Loader2, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type UpiCheckout, useClaimPayment, validUtr } from '@/lib/billing'
+import { cleanUtr, type UpiCheckout, useClaimPayment, validUtr } from '@/lib/billing'
 import { errorMessage } from '@/lib/errors'
 import { currentIos } from '@/lib/platform'
 import { upiAppLinks } from '@/lib/upiApps'
@@ -52,6 +52,8 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
     void navigator.clipboard?.writeText(order.upiId).then(() => setCopied(true))
   }
   const ok = validUtr(utr)
+  const digits = cleanUtr(utr).length
+  const hasLetters = /[A-Za-z]/.test(utr)
   return (
     <div className="space-y-4 rounded-2xl bg-pearl p-4 text-teal-deep" data-testid="upi-pay">
       <p className="font-semibold">{t('pricing.upi.step1', { price: order.amount / 100 })}</p>
@@ -86,6 +88,11 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
         <input inputMode="numeric" autoComplete="off" maxLength={16} value={utr} onChange={(e) => setUtr(e.target.value)} placeholder="5123 4567 8901"
           aria-invalid={utr.length > 0 && !ok} className="h-12 w-full rounded-xl border border-teal-deep/30 bg-white px-3 text-base tracking-wider" />
         <span className="block text-xs text-teal-deep/75">{t('pricing.upi.utrHelp')}</span>
+        {utr.length > 0 && !ok && (
+          <span role="status" className="block text-sm font-medium text-red-700" data-testid="utr-hint">
+            {hasLetters ? t('pricing.upi.utrLetters') : t('pricing.upi.utrCount', { n: digits })}
+          </span>
+        )}
       </label>
       <button type="button" disabled={!ok || claim.isPending} onClick={() => claim.mutate({ orderId: order.orderId, utr })}
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-lime px-4 font-bold text-teal-deep disabled:opacity-60">
