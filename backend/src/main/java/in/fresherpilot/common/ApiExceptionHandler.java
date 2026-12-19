@@ -85,6 +85,20 @@ class ApiExceptionHandler {
 		};
 	}
 
+	/**
+	 * Postgres cannot store a NUL character (SQLState 22021, or 22P05 inside jsonb). Any text field can carry one, so this
+	 * is answered once here instead of in every controller.
+	 */
+	@ExceptionHandler(org.springframework.dao.DataAccessException.class)
+	ProblemDetail database(org.springframework.dao.DataAccessException e) {
+		for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+			if (t instanceof java.sql.SQLException sql && ("22021".equals(sql.getSQLState()) || "22P05".equals(sql.getSQLState()))) {
+				return problem(HttpStatus.BAD_REQUEST, "bad_text", "Text can't contain control characters. Please remove them and try again.");
+			}
+		}
+		return unexpected(e);
+	}
+
 	@ExceptionHandler(Exception.class)
 	ProblemDetail unexpected(Exception e) {
 		log.error("Unhandled error", e);

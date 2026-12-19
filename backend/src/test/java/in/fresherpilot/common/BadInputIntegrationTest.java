@@ -47,6 +47,19 @@ class BadInputIntegrationTest {
 		mvc.perform(as(me, get("/api/jobs/99999999"))).andExpect(status().isNotFound());
 	}
 
+	@Test
+	void nulCharactersAreRejectedNotCrashed() throws Exception {
+		String me = signIn();
+		String base = "\"experienceLevel\":\"FRESHER\",\"skills\":[],\"targetRoles\":[],\"preferredCities\":[],\"projects\":[],\"education\":[],\"experience\":[]";
+		mvc.perform(as(me, put("/api/profile"), "{\"fullName\":\"Asha\\u0000\"," + base + "}")).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("bad_text"));
+		mvc.perform(as(me, post("/api/applications"), "{\"company\":\"a\\u0000b\",\"role\":\"r\"}")).andExpect(status().isBadRequest());
+		mvc.perform(as(me, post("/api/applications"), "{\"company\":\"c\",\"role\":\"r\",\"notes\":\"x\\u0000y\"}")).andExpect(status().isBadRequest());
+		mvc.perform(as(me, put("/api/profile/contact"), "{\"currentCity\":\"Hyd\\u0000\"}")).andExpect(status().isBadRequest());
+		// Normal text, including other scripts and emoji, still saves.
+		mvc.perform(as(me, put("/api/profile"), "{\"fullName\":\"अशा 😀\"," + base + "}")).andExpect(status().isOk());
+	}
+
 	private String signIn() throws Exception {
 		return JsonPath.read(mvc.perform(post("/api/auth/dev-login").contentType(MediaType.APPLICATION_JSON)
 			.content("{\"email\":\"bad-" + UUID.randomUUID() + "@example.com\",\"name\":\"Bad Input\",\"acceptPrivacy\":true}").with(r -> {
