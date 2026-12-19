@@ -60,6 +60,12 @@ class ApiExceptionHandler {
 		return problem(HttpStatus.BAD_REQUEST, "validation_failed", msg);
 	}
 
+	/** A path or query value of the wrong type (for example /api/jobs/abc, or a number too large for a long). */
+	@ExceptionHandler(org.springframework.beans.TypeMismatchException.class)
+	ProblemDetail wrongType() {
+		return problem(HttpStatus.BAD_REQUEST, "bad_request", "That value is not valid.");
+	}
+
 	/** Spring's own HTTP errors (unknown route, wrong method, wrong media type, ResponseStatusException) keep their status. */
 	@ExceptionHandler({ ErrorResponseException.class, ServletException.class })
 	ProblemDetail framework(Exception e) {
