@@ -3,6 +3,9 @@
 # measured at 0.1 CPU / 512 MB, Spring starts in ~130 s instead of ~290 s.
 #   docker buildx build -f infra/backend.runtime.Dockerfile --platform linux/amd64,linux/arm64 --build-arg JAR=backend/target/app.jar .
 FROM eclipse-temurin:21-jre
+# The Ubuntu base image ships OS packages that are often a few weeks behind (Trivy flags the HIGH ones), so patch them
+# at build time. /usr/bin/pebble is an unused Go service manager in the base image with its own CVEs; nothing runs it.
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/* && rm -f /usr/bin/pebble
 ARG JAR=backend/target/app.jar
 ARG VERSION=dev
 RUN useradd --system --uid 10001 app
