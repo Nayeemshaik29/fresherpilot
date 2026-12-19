@@ -62,6 +62,8 @@ app:
   rate-limit:
     per-user-per-minute: ${APP_RATE_LIMIT_PER_USER_PER_MINUTE:300}
     per-ip-per-minute: ${APP_RATE_LIMIT_PER_IP_PER_MINUTE:120}
+    client-ip-header: ${APP_CLIENT_IP_HEADER:}      # e.g. CF-Connecting-IP behind Render; blank = socket address
+    debug-ip: ${APP_RATE_LIMIT_DEBUG_IP:false}      # temporary: log proxy headers of /api/health
   queue:
     poll-interval: 5s
   jobs:

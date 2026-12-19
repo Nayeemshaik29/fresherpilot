@@ -73,7 +73,20 @@ class RateLimitFilter extends OncePerRequestFilter {
 
 	private final int perIpPerMinute;
 
-	RateLimitFilter(UserGate gate, in.fresherpilot.admin.UsageTracker usage, int perUserPerMinute, int perIpPerMinute) {
+	/** Header that carries the visitor's address, set by the host's edge (blank = use the socket address). */
+	private final String clientIpHeader;
+
+	/** Temporary: log the proxy headers of health checks, to learn what the host sends. Off by default. */
+	private final boolean debugIp;
+
+	private final java.util.concurrent.atomic.AtomicInteger debugLines = new java.util.concurrent.atomic.AtomicInteger();
+
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RateLimitFilter.class);
+
+	RateLimitFilter(UserGate gate, in.fresherpilot.admin.UsageTracker usage, int perUserPerMinute, int perIpPerMinute,
+			String clientIpHeader, boolean debugIp) {
+		this.clientIpHeader = clientIpHeader == null ? "" : clientIpHeader.trim();
+		this.debugIp = debugIp;
 		this.gate = gate;
 		this.usage = usage;
 		this.perUserPerMinute = perUserPerMinute;
@@ -93,7 +106,11 @@ class RateLimitFilter extends OncePerRequestFilter {
 			problem(res, 413, "payload_too_large", "The request is too large.", 0);
 			return;
 		}
-		String ip = req.getRemoteAddr();
+		String ip = clientIp(req, clientIpHeader);
+		if (debugIp && "/api/health".equals(req.getRequestURI()) && debugLines.incrementAndGet() <= 20) {
+			LOG.info("client-ip debug: remote={} xff={} cf={} tci={} xri={}", req.getRemoteAddr(), req.getHeader("X-Forwarded-For"),
+					req.getHeader("CF-Connecting-IP"), req.getHeader("True-Client-IP"), req.getHeader("X-Real-IP"));
+		}
 		UUID userId = currentUser();
 		String path = req.getRequestURI();
 
@@ -120,6 +137,26 @@ class RateLimitFilter extends OncePerRequestFilter {
 			usage.touch(userId);
 		}
 		chain.doFilter(req, res);
+	}
+
+	private static final Pattern IP_LITERAL = Pattern.compile("^([0-9]{1,3}(\\.[0-9]{1,3}){3}|[0-9a-fA-F:]{2,45})$");
+
+	/**
+	 * The address to rate-limit. With a configured header (e.g. CF-Connecting-IP, which the host's edge overwrites on
+	 * every request) its first value is used if it is a plain IP address; anything else, or no header, falls back to
+	 * the socket address. A garbage value can therefore never create a new bucket key.
+	 */
+	static String clientIp(HttpServletRequest req, String header) {
+		if (header != null && !header.isBlank()) {
+			String v = req.getHeader(header);
+			if (v != null) {
+				String first = v.split(",")[0].trim();
+				if (IP_LITERAL.matcher(first).matches()) {
+					return first;
+				}
+			}
+		}
+		return req.getRemoteAddr();
 	}
 
 	private boolean consume(String key, int capacity, Duration period, HttpServletResponse res) throws IOException {
