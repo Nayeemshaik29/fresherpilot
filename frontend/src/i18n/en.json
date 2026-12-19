@@ -672,7 +672,12 @@
       "paid": "I've paid",
       "pending": "Payment received for checking. Pro turns on as soon as we confirm it, usually within a few hours.",
       "rejected": "We couldn't find your last payment. Check the UTR and try again, or write to us from the Contact page.",
-      "payWith": "Pay with"
+      "payWith": "Pay with",
+      "noOpenTitle": "Didn't open your UPI app? Two other ways to pay:",
+      "noOpenQr": "1. Press and hold the QR code, save the image, then in PhonePe, Google Pay or Paytm choose Scan and pick it from your gallery.",
+      "copyId": "Copy our UPI ID",
+      "copied": "Copied",
+      "noOpenCopy": "2. In your UPI app, choose Pay to UPI ID, paste it, and pay the amount shown above. Then come back and type the UTR below."
     }
   },
   "plan": {

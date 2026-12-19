@@ -1,5 +1,5 @@
-import { Loader2, Smartphone } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, Copy, Loader2, Smartphone } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type UpiCheckout, useClaimPayment, validUtr } from '@/lib/billing'
 import { errorMessage } from '@/lib/errors'
@@ -15,6 +15,9 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
   const claim = useClaimPayment()
   const [qr, setQr] = useState<string | null>(null)
   const [utr, setUtr] = useState('')
+  const [noOpen, setNoOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
   useEffect(() => {
     let live = true
     void import('qrcode').then((q) => q.toDataURL(order.upiLink, { margin: 1, width: 240, color: { dark: '#06302f', light: '#ffffff' } }))
@@ -26,18 +29,40 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
     }
   }, [order.upiLink])
   const apps = upiAppLinks(order.upiLink, currentIos())
+  // When an app opens, this page goes to the background. If it is still in front after a moment, nothing opened
+  // (app not installed, or the browser refused), so show the backup ways to pay.
+  const tried = () => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      if (document.visibilityState === 'visible') setNoOpen(true)
+    }, 2000)
+  }
+  useEffect(() => {
+    const away = () => {
+      if (document.visibilityState === 'hidden') window.clearTimeout(timer.current)
+    }
+    document.addEventListener('visibilitychange', away)
+    return () => {
+      document.removeEventListener('visibilitychange', away)
+      window.clearTimeout(timer.current)
+    }
+  }, [])
+  // Copied without ever showing the id on screen.
+  const copyId = () => {
+    void navigator.clipboard?.writeText(order.upiId).then(() => setCopied(true))
+  }
   const ok = validUtr(utr)
   return (
     <div className="space-y-4 rounded-2xl bg-pearl p-4 text-teal-deep" data-testid="upi-pay">
       <p className="font-semibold">{t('pricing.upi.step1', { price: order.amount / 100 })}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('pricing.upi.payWith')}>
         {apps.map((a) => (
-          <a key={a.id} href={a.href} className="flex min-h-12 flex-1 basis-28 items-center justify-center rounded-xl bg-teal-deep px-3 text-center font-bold text-pearl">
+          <a key={a.id} href={a.href} onClick={tried} className="flex min-h-12 flex-1 basis-28 items-center justify-center rounded-xl bg-teal-deep px-3 text-center font-bold text-pearl">
             {a.name}
           </a>
         ))}
       </div>
-      <a href={order.upiLink} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-teal-deep px-4 font-bold text-teal-deep">
+      <a href={order.upiLink} onClick={tried} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-teal-deep px-4 font-bold text-teal-deep">
         <Smartphone className="size-5" aria-hidden />{t('pricing.upi.openApp')}
       </a>
       <div className="flex flex-col items-center gap-2">
@@ -45,6 +70,17 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
           : <div className="size-[200px] animate-pulse rounded-lg bg-teal-deep/10" />}
         <p className="text-sm">{t('pricing.upi.scan')}</p>
       </div>
+      {noOpen && (
+        <div role="status" className="space-y-2 rounded-xl bg-teal-deep/10 p-3 text-sm" data-testid="upi-noopen">
+          <p className="font-semibold">{t('pricing.upi.noOpenTitle')}</p>
+          <p>{t('pricing.upi.noOpenQr')}</p>
+          <button type="button" onClick={copyId} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-teal-deep/30 font-medium">
+            {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+            {copied ? t('pricing.upi.copied') : t('pricing.upi.copyId')}
+          </button>
+          <p>{t('pricing.upi.noOpenCopy')}</p>
+        </div>
+      )}
       <label className="block space-y-1">
         <span className="font-semibold">{t('pricing.upi.step2')}</span>
         <input inputMode="numeric" autoComplete="off" maxLength={16} value={utr} onChange={(e) => setUtr(e.target.value)} placeholder="5123 4567 8901"
