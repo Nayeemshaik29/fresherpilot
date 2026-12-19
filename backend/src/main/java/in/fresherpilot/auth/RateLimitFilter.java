@@ -53,6 +53,7 @@ class RateLimitFilter extends OncePerRequestFilter {
 			new Rule("interview-start", "POST", Pattern.compile("^/api/interviews$"), 10, Duration.ofHours(1), false),
 			new Rule("interview-finish", "POST", Pattern.compile("^/api/interviews/\\d+/finish$"), 10, Duration.ofHours(1), false),
 			new Rule("billing-checkout", "POST", Pattern.compile("^/api/billing/(checkout|claim)$"), 20, Duration.ofHours(1), false),
+			new Rule("admin", "GET", Pattern.compile("^/api/admin/.*$"), 120, Duration.ofHours(1), false),
 			new Rule("export", "GET", Pattern.compile("^/api/me/export$"), 5, Duration.ofHours(1), false));
 
 	/** Paths usable before accepting the privacy notice. */
@@ -66,12 +67,15 @@ class RateLimitFilter extends OncePerRequestFilter {
 
 	private final UserGate gate;
 
+	private final in.fresherpilot.admin.UsageTracker usage;
+
 	private final int perUserPerMinute;
 
 	private final int perIpPerMinute;
 
-	RateLimitFilter(UserGate gate, int perUserPerMinute, int perIpPerMinute) {
+	RateLimitFilter(UserGate gate, in.fresherpilot.admin.UsageTracker usage, int perUserPerMinute, int perIpPerMinute) {
 		this.gate = gate;
+		this.usage = usage;
 		this.perUserPerMinute = perUserPerMinute;
 		this.perIpPerMinute = perIpPerMinute;
 	}
@@ -111,6 +115,9 @@ class RateLimitFilter extends OncePerRequestFilter {
 				&& !gate.hasConsented(userId)) {
 			problem(res, 403, "privacy_consent_required", "Please review and accept the privacy notice to continue.", 0);
 			return;
+		}
+		if (userId != null && !"/api/health".equals(path) && gate.hasConsented(userId)) {
+			usage.touch(userId);
 		}
 		chain.doFilter(req, res);
 	}

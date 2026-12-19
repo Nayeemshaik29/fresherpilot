@@ -51,7 +51,7 @@ class SecurityConfig {
 
 	@Bean
 	@Order(2)
-	SecurityFilterChain apiChain(HttpSecurity http, JwtService jwt, UserGate gate,
+	SecurityFilterChain apiChain(HttpSecurity http, JwtService jwt, UserGate gate, in.fresherpilot.admin.UsageTracker usage,
 			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-user-per-minute:300}") int perUser,
 			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-ip-per-minute:120}") int perIp) throws Exception {
 		http.cors(Customizer.withDefaults())
@@ -70,7 +70,7 @@ class SecurityConfig {
 				.anyRequest().denyAll())
 			.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(jwt.decoder())))
 			// Rate limits + body cap + consent gate, after the JWT is authenticated so limits can be per user.
-			.addFilterAfter(new RateLimitFilter(gate, perUser, perIp),
+			.addFilterAfter(new RateLimitFilter(gate, usage, perUser, perIp),
 					org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
 			.headers(h -> h
 				.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))

@@ -2,7 +2,7 @@
  * The privacy notice (India DPDP Act 2023), in simple English. Keep in sync with what the code actually does, and bump
  * PRIVACY_VERSION in the backend (UserGate) for material changes so every user re-accepts.
  */
-export const PRIVACY_VERSION = '2026-12-05.3'
+export const PRIVACY_VERSION = '2026-12-18.1'
 
 /** Set VITE_PRIVACY_CONTACT to the grievance officer's email before public launch. */
 export const PRIVACY_CONTACT = (import.meta.env.VITE_PRIVACY_CONTACT as string | undefined) || null
@@ -33,6 +33,7 @@ export const NOTICE_SECTIONS: NoticeSection[] = [
       'Only if you buy Pro: the UPI reference number (UTR) you give us, the amount and the date. We use them only to find your payment in our business UPI account and for tax records. We never see your UPI PIN or bank details.',
       'Only if you connect Gmail: job-related emails from the last 2 weeks (sender, subject and up to 4,000 characters of text) and an encrypted access token. Personal emails are skipped and never stored.',
       'Only if you turn them on: your notification settings and a technical push address for your device.',
+      'The days you use the app and a rough estimate of how long (worked out from when you use its features, not from watching your screen). The owner of NoScamBro can see this together with your name, email, the city you entered, and the companies and roles you track, to count users and improve the app. We do not record your IP address or your device location.',
       'A log of actions in your account (for example "resume uploaded" or "email sent"), without email or resume content, for security.',
     ],
   },
