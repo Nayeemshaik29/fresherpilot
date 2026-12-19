@@ -10,6 +10,9 @@ COPY backend/src src
 RUN ./mvnw -B -q package -DskipTests && cp target/*.jar /src/app.jar
 
 FROM eclipse-temurin:21-jre
+# The Ubuntu base image ships OS packages that are often a few weeks behind (Trivy flags the HIGH ones), so patch them
+# at build time. /usr/bin/pebble is an unused Go service manager in the base image with its own CVEs; nothing runs it.
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/* && rm -f /usr/bin/pebble
 RUN useradd --system --uid 10001 app
 WORKDIR /app
 COPY --from=build /src/app.jar app.jar
