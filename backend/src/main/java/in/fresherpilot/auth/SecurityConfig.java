@@ -53,7 +53,9 @@ class SecurityConfig {
 	@Order(2)
 	SecurityFilterChain apiChain(HttpSecurity http, JwtService jwt, UserGate gate, in.fresherpilot.admin.UsageTracker usage,
 			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-user-per-minute:300}") int perUser,
-			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-ip-per-minute:120}") int perIp) throws Exception {
+			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.per-ip-per-minute:120}") int perIp,
+			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.client-ip-header:}") String clientIpHeader,
+			@org.springframework.beans.factory.annotation.Value("${app.rate-limit.debug-ip:false}") boolean debugIp) throws Exception {
 		http.cors(Customizer.withDefaults())
 			// CSRF off by design: this chain is STATELESS and authenticates only via the Authorization: Bearer header,
 			// which browsers never attach automatically. No cookie or session authenticates any /api request, so a
@@ -70,7 +72,7 @@ class SecurityConfig {
 				.anyRequest().denyAll())
 			.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(jwt.decoder())))
 			// Rate limits + body cap + consent gate, after the JWT is authenticated so limits can be per user.
-			.addFilterAfter(new RateLimitFilter(gate, usage, perUser, perIp),
+			.addFilterAfter(new RateLimitFilter(gate, usage, perUser, perIp, clientIpHeader, debugIp),
 					org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
 			.headers(h -> h
 				.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
