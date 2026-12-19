@@ -653,7 +653,7 @@
     "q1": "Will I be charged every month?",
     "q1a": "No. You pay once for 30 days. When it ends you go back to Free, unless you choose to buy again.",
     "q2": "Can I get my money back?",
-    "q2a": "Yes. Ask within {{days}} days of paying and we refund the full ₹{{price}}.",
+    "q2a": "Payments are final and not refundable once Pro is on. The exceptions: you were charged twice, or you paid and Pro did not turn on. Then we refund you in full.",
     "q3": "How do I pay?",
     "q3a": "By UPI, from any UPI app (Google Pay, PhonePe, Paytm, BHIM), straight to our business account. We never see your UPI PIN or bank details.",
     "q4": "Is the scam check part of Pro?",

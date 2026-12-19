@@ -11,5 +11,4 @@ export const BUSINESS = {
   /** Price shown on public pages; the server decides what is actually charged. */
   price: 79,
   days: 30,
-  refundDays: 7,
 }

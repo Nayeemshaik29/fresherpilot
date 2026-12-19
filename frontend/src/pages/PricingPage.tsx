@@ -37,7 +37,7 @@ export function PricingPage() {
       </div>
       <ul className="space-y-3 text-sm">
         {(['q1', 'q2', 'q3', 'q4'] as const).map((q) => (
-          <li key={q} className="nsb-card p-4"><p className="font-semibold">{t(`pricing.${q}`)}</p><p className="mt-1 text-muted-foreground">{t(`pricing.${q}a`, { days: BUSINESS.refundDays, price: BUSINESS.price })}</p></li>
+          <li key={q} className="nsb-card p-4"><p className="font-semibold">{t(`pricing.${q}`)}</p><p className="mt-1 text-muted-foreground">{t(`pricing.${q}a`, { price: BUSINESS.price })}</p></li>
         ))}
       </ul>
       <p className="text-sm text-muted-foreground">{t('pricing.legal')} <Link className="underline" to="/terms">{t('site.terms')}</Link> · <Link className="underline" to="/refunds">{t('site.refunds')}</Link></p>
