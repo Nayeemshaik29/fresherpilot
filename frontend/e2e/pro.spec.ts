@@ -40,6 +40,28 @@ test('pay by UPI and send the UTR', async ({ page }) => {
   expect(claimed).toEqual({ orderId: 'nsb_0123456789abcdef01234567', utr: '512345678901' })
 })
 
+/** If no UPI app takes over within a moment, the screen offers the QR and copy backups, still without printing the id. */
+test('backup ways to pay appear when the app does not open', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fp-token', 'e2e.header.signature'))
+  await page.route('**/api/**', (r: Route) => {
+    const { pathname } = new URL(r.request().url())
+    if (pathname === '/api/me') return r.fulfill({ json: me })
+    if (pathname === '/api/billing') return r.fulfill({ json: basePlan })
+    if (pathname === '/api/billing/checkout') {
+      return r.fulfill({ json: { orderId: 'nsb_0123456789abcdef01234567', upiId: 'noscambro@ybl', payeeName: 'NoScamBro', amount: 7900,
+        upiLink: 'upi://pay?pa=noscambro%40ybl&pn=NoScamBro&am=79.00&cu=INR&tn=NoScamBro%20Pro%2001234567' } })
+    }
+    return r.fulfill({ json: {} })
+  })
+  await page.goto('/pricing')
+  await page.getByRole('button', { name: 'Get Pro for ₹79' }).click()
+  await expect(page.getByTestId('upi-noopen')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Paytm' }).click()
+  await expect(page.getByTestId('upi-noopen')).toBeVisible({ timeout: 6000 })
+  await expect(page.getByRole('button', { name: 'Copy our UPI ID' })).toBeVisible()
+  await expect(page.getByTestId('upi-pay')).not.toContainText('noscambro@ybl')
+})
+
 test('the owner approves a payment', async ({ page }) => {
   let reviewed = ''
   await page.addInitScript(() => localStorage.setItem('fp-token', 'e2e.header.signature'))
