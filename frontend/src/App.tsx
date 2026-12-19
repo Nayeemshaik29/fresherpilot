@@ -6,6 +6,7 @@ import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { AdminPage } from './pages/AdminPage'
 import { AdminPaymentsPage } from './pages/AdminPaymentsPage'
 import { InboxPage } from './pages/InboxPage'
 import { JobsPage } from './pages/JobsPage'
@@ -65,6 +66,7 @@ export function AppRoutes() {
         <Route path="inbox" element={<InboxPage />} />
         <Route path="inbox/:id" element={<RequireAuth><EmailPage /></RequireAuth>} />
         <Route path="profile" element={<ProfilePage />} />
+        <Route path="admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
         <Route path="admin/payments" element={<RequireAuth><AdminPaymentsPage /></RequireAuth>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -50,6 +50,7 @@ export function AdminPaymentsPage() {
           </li>
         ))}
       </ul>
+      <Button asChild variant="outline" className="w-full"><Link to="/admin">{t('dash.back')}</Link></Button>
       {review.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(t, review.error)}</p>}
     </div>
   )
