@@ -6,9 +6,12 @@ Branch: `qa/bug-sweep` (local only, nothing pushed). Date: 2026-12-19.
 - Steps 1-3 of the QA plan: understood the app, ran all existing checks, probed the live site and API, fuzzed the local API, wrote `BUGS.md`.
 - Merged earlier this session: owner dashboard (#23), e2e heading fix (#24), no-refund policy (#25).
 
+## Update 2026-12-19 (later)
+Fixed B-02, B-03, B-04, B-06, B-08, B-10 on `qa/bug-sweep` (6 commits + the report). All suites green. Not pushed, no PR yet.
+
 ## Waiting on the owner
-1. OK to fix B-02 to B-04, B-06, B-08, B-10 (safe, small, one commit per bug, each with a test).
-2. Decisions needed first: B-05 (security config), B-09 (dependency change).
+1. Push the branch and open a PR (and merge) when you say so.
+2. Decisions needed: B-05 (security config), B-09 (dependency change), B-07 (bundle split, optional).
 3. B-01: redeploy the API (Render Manual Deploy, or set `RENDER_DEPLOY_ENABLED` and `RENDER_DEPLOY_HOOK_URL`). After that, check `curl https://noscambro-api.onrender.com/api/health` shows `sha-68a9644...` or newer, set `UPI_ID` + `ADMIN_EMAILS` in Render, then pay 79 rupees from a second account and approve at /admin/payments.
 
 ## Next steps
