@@ -1,8 +1,10 @@
-import { Check, Copy, Loader2, Smartphone } from 'lucide-react'
+import { Loader2, Smartphone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type UpiCheckout, useClaimPayment, validUtr } from '@/lib/billing'
 import { errorMessage } from '@/lib/errors'
+import { currentIos } from '@/lib/platform'
+import { upiAppLinks } from '@/lib/upiApps'
 
 /**
  * Pay by UPI to our business QR, then type the 12-digit UTR. On a phone, "Open UPI app" fills everything in; on a
@@ -13,7 +15,6 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
   const claim = useClaimPayment()
   const [qr, setQr] = useState<string | null>(null)
   const [utr, setUtr] = useState('')
-  const [copied, setCopied] = useState(false)
   useEffect(() => {
     let live = true
     void import('qrcode').then((q) => q.toDataURL(order.upiLink, { margin: 1, width: 240, color: { dark: '#06302f', light: '#ffffff' } }))
@@ -24,24 +25,25 @@ export function UpiPay({ order }: { order: UpiCheckout }) {
       live = false
     }
   }, [order.upiLink])
-  const copy = () => {
-    void navigator.clipboard?.writeText(order.upiId).then(() => setCopied(true))
-  }
+  const apps = upiAppLinks(order.upiLink, currentIos())
   const ok = validUtr(utr)
   return (
     <div className="space-y-4 rounded-2xl bg-pearl p-4 text-teal-deep" data-testid="upi-pay">
       <p className="font-semibold">{t('pricing.upi.step1', { price: order.amount / 100 })}</p>
-      <a href={order.upiLink} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-teal-deep px-4 font-bold text-pearl">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('pricing.upi.payWith')}>
+        {apps.map((a) => (
+          <a key={a.id} href={a.href} className="flex min-h-12 flex-1 basis-28 items-center justify-center rounded-xl bg-teal-deep px-3 text-center font-bold text-pearl">
+            {a.name}
+          </a>
+        ))}
+      </div>
+      <a href={order.upiLink} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-teal-deep px-4 font-bold text-teal-deep">
         <Smartphone className="size-5" aria-hidden />{t('pricing.upi.openApp')}
       </a>
       <div className="flex flex-col items-center gap-2">
-        {qr ? <img src={qr} alt={t('pricing.upi.qrAlt', { upi: order.upiId })} width={200} height={200} className="rounded-lg" />
+        {qr ? <img src={qr} alt={t('pricing.upi.qrAlt')} width={200} height={200} className="rounded-lg" />
           : <div className="size-[200px] animate-pulse rounded-lg bg-teal-deep/10" />}
         <p className="text-sm">{t('pricing.upi.scan')}</p>
-        <button type="button" onClick={copy} className="flex min-h-12 items-center gap-2 rounded-xl border border-teal-deep/30 px-3 text-sm font-medium">
-          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-          {order.upiId}
-        </button>
       </div>
       <label className="block space-y-1">
         <span className="font-semibold">{t('pricing.upi.step2')}</span>

@@ -21,3 +21,8 @@ export function currentIosSafari(): boolean {
   if (typeof navigator === 'undefined') return false
   return isIosSafari(navigator.userAgent, navigator.maxTouchPoints, navigator.platform)
 }
+
+export function currentIos(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return isIos(navigator.userAgent, navigator.maxTouchPoints, navigator.platform)
+}

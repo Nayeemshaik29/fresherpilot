@@ -4,7 +4,7 @@ const basePlan = { available: true, live: true, pro: false, proUntil: null as st
   interviewsThisMonth: 3, payments: [] as unknown[], pendingSince: null as string | null, rejectedAt: null as string | null, admin: false }
 const me = { id: 'u1', email: 'p@example.com', name: 'Priya', avatarUrl: null, aiConsent: true, profileStatus: 'CONFIRMED', consentRequired: false }
 
-/** Paying by UPI: the pay screen shows our UPI id, a QR and an app link; the UTR goes to our server, then it waits for a check. */
+/** Paying by UPI: the pay screen shows app buttons and a QR but never the UPI id as text; the UTR goes to our server, then it waits for a check. */
 test('pay by UPI and send the UTR', async ({ page }) => {
   let plan = { ...basePlan }
   let claimed: unknown = null
@@ -26,8 +26,12 @@ test('pay by UPI and send the UTR', async ({ page }) => {
   })
   await page.goto('/pricing')
   await page.getByRole('button', { name: 'Get Pro for ₹79' }).click()
-  await expect(page.getByRole('link', { name: 'Open my UPI app' })).toHaveAttribute('href', /^upi:\/\/pay\?pa=noscambro%40ybl&pn=NoScamBro&am=79\.00/)
-  await expect(page.getByRole('img', { name: 'UPI QR code to pay noscambro@ybl' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Other UPI app' })).toHaveAttribute('href', /^upi:\/\/pay\?pa=noscambro%40ybl&pn=NoScamBro&am=79\.00/)
+  await expect(page.getByRole('link', { name: 'PhonePe' })).toHaveAttribute('href', /^phonepe:\/\/pay\?pa=noscambro%40ybl&/)
+  await expect(page.getByRole('link', { name: 'Paytm' })).toHaveAttribute('href', /^paytmmp:\/\/pay\?/)
+  await expect(page.getByRole('link', { name: 'Google Pay' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'UPI QR code to pay NoScamBro' })).toBeVisible()
+  await expect(page.getByTestId('upi-pay')).not.toContainText('noscambro@ybl')
   const paid = page.getByRole('button', { name: "I've paid" })
   await expect(paid).toBeDisabled()
   await page.getByRole('textbox', { name: /12-digit UTR/ }).fill('5123 4567 8901')
