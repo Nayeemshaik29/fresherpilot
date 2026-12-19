@@ -664,14 +664,15 @@
     "q4a": "No. Scam checks, jobs and learning stay free for everyone.",
     "upi": {
       "step1": "1. Pay ₹{{price}} by UPI",
-      "openApp": "Open my UPI app",
-      "qrAlt": "UPI QR code to pay {{upi}}",
-      "scan": "On a computer? Scan this with your phone, or pay to this UPI ID:",
+      "openApp": "Other UPI app",
+      "qrAlt": "UPI QR code to pay NoScamBro",
+      "scan": "On a computer? Scan this with your phone.",
       "step2": "2. Type the 12-digit UTR",
       "utrHelp": "Your UPI app shows it after paying, as \"UTR\", \"UPI Ref No.\" or \"Transaction ID\". Never share your UPI PIN.",
       "paid": "I've paid",
       "pending": "Payment received for checking. Pro turns on as soon as we confirm it, usually within a few hours.",
-      "rejected": "We couldn't find your last payment. Check the UTR and try again, or write to us from the Contact page."
+      "rejected": "We couldn't find your last payment. Check the UTR and try again, or write to us from the Contact page.",
+      "payWith": "Pay with"
     }
   },
   "plan": {
