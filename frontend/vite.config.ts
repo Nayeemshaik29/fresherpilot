@@ -60,6 +60,20 @@ export default defineConfig({
       devOptions: { enabled: false },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries every page needs go in their own files: cached across app updates, downloaded in parallel.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react'
+          if (/node_modules\/(react-router|react-router-dom)\//.test(id)) return 'vendor-router'
+          if (/node_modules\/(@tanstack|i18next|react-i18next)\//.test(id)) return 'vendor-data'
+          return undefined
+        },
+      },
+    },
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
