@@ -75,7 +75,7 @@ Settings (none secret): `UPI_ID` (your business UPI id from PhonePe Business / P
 Flow: Pricing → **Get Pro** → `POST /api/billing/checkout` (reuses the user's open order `nsb_<24 hex>`) → the app shows a QR and an "Open my UPI app" `upi://pay?...&am=79.00&tn=NoScamBro Pro <8 chars of the order>` link → the user pays and types the 12-digit UTR → `POST /api/billing/claim` (status CLAIMED; the UTR goes in `payments.payment_id`, which is UNIQUE, so one UTR unlocks one order).
 
 **Daily job for the owner:** Profile → **Payments to check** (`/admin/payments`). For each claim, open your business UPI app, find a ₹79 payment with that UTR, then **Approve** (+30 days; approving twice is harmless) or **Reject** (no such payment; the user sees "we couldn't find your payment" and the UTR is freed in case it was a typo).
-Refunds: send the money back by UPI from your business app, then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
+Refunds: only for a double charge or a payment that did not unlock Pro (policy: no other refunds). Send the money back by UPI from your business app, then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
 Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
 
 ## Adding a company

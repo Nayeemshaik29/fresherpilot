@@ -56,12 +56,12 @@ export function ContactPage() {
 
 export function TermsPage() {
   const { t } = useTranslation()
-  return <PublicPage title={t('site.terms')} lead={t('legal.updated', { date: '5 December 2026' })}><Points list={TERMS} /></PublicPage>
+  return <PublicPage title={t('site.terms')} lead={t('legal.updated', { date: '19 December 2026' })}><Points list={TERMS} /></PublicPage>
 }
 
 export function RefundsPage() {
   const { t } = useTranslation()
-  return <PublicPage title={t('site.refunds')} lead={t('legal.updated', { date: '5 December 2026' })}><Points list={REFUNDS} /></PublicPage>
+  return <PublicPage title={t('site.refunds')} lead={t('legal.updated', { date: '19 December 2026' })}><Points list={REFUNDS} /></PublicPage>
 }
 
 /** Each scam is a card that turns over in 3D: the message in front, the warning signs behind. */

@@ -23,7 +23,7 @@ export const TERMS: { title: string; points: string[] }[] = [
     'If you buy Pro while you still have Pro, the new days are added to the end.',
     'Prices include all taxes we must charge. Your bank or payment app may add its own charges.',
   ] },
-  { title: 'Refunds', points: [`See the refund policy: a full refund if you ask within ${BUSINESS.refundDays} days of paying.`] },
+  { title: 'Refunds', points: ['Payments are not refundable once Pro is switched on, except for a double charge or a payment that did not unlock Pro. See the refund policy.'] },
   { title: 'Liability', points: [
     'We work hard to keep the information correct, but job openings change and companies can make mistakes. We are not responsible for decisions companies make about you.',
     'To the extent the law allows, our total liability to you is limited to what you paid us in the last 3 months.',
@@ -39,12 +39,13 @@ export const REFUNDS: { title: string; points: string[] }[] = [
     `Pro is a one-time ₹${BUSINESS.price} payment for ${BUSINESS.days} days. There is no subscription and no auto-debit, so there is nothing to cancel: it simply ends.`,
   ] },
   { title: 'Refunds', points: [
-    `Changed your mind? Ask within ${BUSINESS.refundDays} days of paying and we refund the full ₹${BUSINESS.price}, no questions asked.`,
-    'Charged twice, or charged but Pro did not turn on? We refund the extra payment in full, whenever you tell us.',
+    `All payments are final: we do not refund Pro once it has been switched on, even if you did not use it. Please check what Pro includes (see Pricing) before you pay ₹${BUSINESS.price}.`,
+    'Exception 1: charged twice for the same purchase. We refund the extra payment in full, whenever you tell us.',
+    'Exception 2: you paid but Pro did not turn on. If we cannot switch it on, we refund the payment in full.',
     'Refunds go back by UPI to the account you paid from, usually within 2 working days after we approve them.',
   ] },
   { title: 'How to ask', points: [
-    `Email ${BUSINESS.email ?? 'us (address on the Contact page)'} from the email you sign in with. Include the payment ID, which starts with "pay_" and is shown in Profile, under Your plan.`,
+    `Email ${BUSINESS.email ?? 'us (address on the Contact page)'} from the email you sign in with. Include the 12-digit UTR number from your UPI app (it is also shown in Profile, under Your plan).`,
   ] },
   { title: 'Delivery', points: ['NoScamBro Pro is a digital service. It is switched on in the app as soon as the payment is confirmed; nothing is shipped.'] },
 ]
