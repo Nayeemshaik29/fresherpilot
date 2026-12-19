@@ -3,3 +3,4 @@ Allow: /
 Disallow: /auth/
 Disallow: /consent
 Disallow: /onboarding
+Sitemap: https://noscambro.onrender.com/sitemap.xml

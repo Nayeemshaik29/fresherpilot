@@ -60,6 +60,12 @@ class ApiExceptionHandler {
 		return problem(HttpStatus.BAD_REQUEST, "validation_failed", msg);
 	}
 
+	/** A path or query value of the wrong type (for example /api/jobs/abc, or a number too large for a long). */
+	@ExceptionHandler(org.springframework.beans.TypeMismatchException.class)
+	ProblemDetail wrongType() {
+		return problem(HttpStatus.BAD_REQUEST, "bad_request", "That value is not valid.");
+	}
+
 	/** Spring's own HTTP errors (unknown route, wrong method, wrong media type, ResponseStatusException) keep their status. */
 	@ExceptionHandler({ ErrorResponseException.class, ServletException.class })
 	ProblemDetail framework(Exception e) {
@@ -77,6 +83,20 @@ class ApiExceptionHandler {
 			case UNSUPPORTED_MEDIA_TYPE -> problem(status, "unsupported_media_type", "Unsupported content type.");
 			default -> problem(status, "bad_request", "The request is not valid.");
 		};
+	}
+
+	/**
+	 * Postgres cannot store a NUL character (SQLState 22021, or 22P05 inside jsonb). Any text field can carry one, so this
+	 * is answered once here instead of in every controller.
+	 */
+	@ExceptionHandler(org.springframework.dao.DataAccessException.class)
+	ProblemDetail database(org.springframework.dao.DataAccessException e) {
+		for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+			if (t instanceof java.sql.SQLException sql && ("22021".equals(sql.getSQLState()) || "22P05".equals(sql.getSQLState()))) {
+				return problem(HttpStatus.BAD_REQUEST, "bad_text", "Text can't contain control characters. Please remove them and try again.");
+			}
+		}
+		return unexpected(e);
 	}
 
 	@ExceptionHandler(Exception.class)

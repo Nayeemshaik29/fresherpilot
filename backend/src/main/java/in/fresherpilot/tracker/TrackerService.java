@@ -90,6 +90,17 @@ public class TrackerService {
 		if (company == null || company.isBlank() || role == null || role.isBlank()) {
 			throw new BadRequestException("validation_failed", "Company and role are required.");
 		}
+		if (jobId == null) {
+			// A double tap, or two tabs, send the same card twice within moments: serialise per user and reuse the first one.
+			jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))").param("application:" + userId).query((rs, n) -> 1).single();
+			var twin = jdbc.sql("""
+					SELECT id FROM applications WHERE user_id = ? AND job_id IS NULL AND stage = ? AND lower(company) = lower(?)
+					AND lower(role) = lower(?) AND created_at > now() - interval '10 seconds'""")
+				.params(userId, stage.name(), company.strip(), role.strip()).query(Long.class).optional();
+			if (twin.isPresent()) {
+				return get(userId, twin.get());
+			}
+		}
 		long id = jdbc.sql("""
 				INSERT INTO applications (user_id, job_id, company, role, apply_url, stage, source, notes)
 				VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id

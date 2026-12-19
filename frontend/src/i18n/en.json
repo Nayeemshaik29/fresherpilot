@@ -146,7 +146,11 @@
     "bad_push_endpoint": "This browser's push service isn't supported.",
     "payload_too_large": "That's too much text. Please shorten it.",
     "age_required": "NoScamBro is for people aged 18 or older.",
-    "confirm_required": "Type DELETE to confirm."
+    "confirm_required": "Type DELETE to confirm.",
+    "crashTitle": "Something broke",
+    "crashBody": "Sorry, this screen crashed. Reloading usually fixes it. Your saved data is safe.",
+    "crashReload": "Reload",
+    "timeout": "This is taking too long. The server may be waking up: please try again in a moment."
   },
   "jobs": {
     "title": "Jobs",
