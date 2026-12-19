@@ -149,7 +149,8 @@
     "confirm_required": "Type DELETE to confirm.",
     "crashTitle": "Something broke",
     "crashBody": "Sorry, this screen crashed. Reloading usually fixes it. Your saved data is safe.",
-    "crashReload": "Reload"
+    "crashReload": "Reload",
+    "timeout": "This is taking too long. The server may be waking up: please try again in a moment."
   },
   "jobs": {
     "title": "Jobs",

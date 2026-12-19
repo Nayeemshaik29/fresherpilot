@@ -15,16 +15,24 @@ export class ApiError extends Error {
   }
 }
 
+/** Render's free tier can take about a minute to wake up; after this long we stop spinning and say so. */
+export const REQUEST_TIMEOUT_MS = 90_000
+
 async function request<T>(method: string, path: string, body?: BodyInit, json = true): Promise<T> {
   const headers: Record<string, string> = {}
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
   if (body !== undefined && json) headers['Content-Type'] = 'application/json'
   let res: Response
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   try {
-    res = await send(`${API_BASE}${path}`, path, { method, headers, body })
+    res = await send(`${API_BASE}${path}`, path, { method, headers, body, signal: controller.signal })
   } catch {
+    if (controller.signal.aborted) throw new ApiError(0, 'timeout', 'This is taking too long. Please try again in a moment.')
     throw new ApiError(0, 'network', 'You seem to be offline. Check your connection and try again.')
+  } finally {
+    clearTimeout(timer)
   }
   if (res.status === 401 && token) setToken(null)
   if (!res.ok) {
