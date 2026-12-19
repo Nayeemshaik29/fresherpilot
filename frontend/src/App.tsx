@@ -6,16 +6,16 @@ import { RequireAuth } from './components/RequireAuth'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { SignInPage } from './pages/SignInPage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { LearnPage } from './pages/LearnPage'
 import { JobsPage } from './pages/JobsPage'
 
 /** Not needed for the first screen. The service worker precaches these chunks, so they still work offline. */
 const AdminPage = lazy(() => import('./pages/AdminPage').then((x) => ({ default: x.AdminPage })))
 const AdminPaymentsPage = lazy(() => import('./pages/AdminPaymentsPage').then((x) => ({ default: x.AdminPaymentsPage })))
 const InboxPage = lazy(() => import('./pages/InboxPage').then((x) => ({ default: x.InboxPage })))
-const LearnPage = lazy(() => import('./pages/LearnPage').then((x) => ({ default: x.LearnPage })))
-const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((x) => ({ default: x.PrivacyPage })))
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((x) => ({ default: x.ProfilePage })))
-const SignInPage = lazy(() => import('./pages/SignInPage').then((x) => ({ default: x.SignInPage })))
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage').then((x) => ({ default: x.CompaniesPage })))
 const CompanyPage = lazy(() => import('./pages/CompanyPage').then((x) => ({ default: x.CompanyPage })))
 const ConsentPage = lazy(() => import('./pages/ConsentPage').then((x) => ({ default: x.ConsentPage })))

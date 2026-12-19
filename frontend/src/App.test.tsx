@@ -43,8 +43,8 @@ describe('app shell', () => {
     expect(await screen.findByText('Server online')).toBeInTheDocument()
   })
 
-  it('routes to the Learn tab', async () => {
+  it('routes to the Learn tab', () => {
     renderAt('/learn')
-    expect(await screen.findByRole('heading', { name: 'Learn' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument()
   })
 })
