@@ -677,7 +677,9 @@
       "noOpenQr": "1. Press and hold the QR code, save the image, then in PhonePe, Google Pay or Paytm choose Scan and pick it from your gallery.",
       "copyId": "Copy our UPI ID",
       "copied": "Copied",
-      "noOpenCopy": "2. In your UPI app, choose Pay to UPI ID, paste it, and pay the amount shown above. Then come back and type the UTR below."
+      "noOpenCopy": "2. In your UPI app, choose Pay to UPI ID, paste it, and pay the amount shown above. Then come back and type the UTR below.",
+      "utrCount": "{{n}} of 12 digits. The UTR is exactly 12 numbers.",
+      "utrLetters": "That looks like a Transaction ID (it has letters). Use the 12-number UTR or UPI Ref No. instead."
     }
   },
   "plan": {
