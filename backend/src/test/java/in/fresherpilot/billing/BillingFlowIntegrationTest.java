@@ -116,6 +116,17 @@ class BillingFlowIntegrationTest {
 		mvc.perform(as(me, post("/api/billing/claim"), claim(again, "698765432109"))).andExpect(status().isOk());
 	}
 
+	@Test
+	void claimWorksWithoutAUtr() throws Exception {
+		String me = signIn("noutr-" + UUID.randomUUID() + "@example.com");
+		String order = checkout(me);
+		mvc.perform(as(me, post("/api/billing/claim"), "{\"orderId\":\"" + order + "\"}")).andExpect(status().isOk())
+			.andExpect(jsonPath("$.pro").value(false)).andExpect(jsonPath("$.pendingSince").isNotEmpty());
+		String owner = signIn("owner@example.com");
+		mvc.perform(as(owner, post("/api/billing/claims/" + order + "/approve"), "{}")).andExpect(status().isNoContent());
+		mvc.perform(as(me, get("/api/billing"), null)).andExpect(jsonPath("$.pro").value(true));
+	}
+
 	private static String claim(String order, String utr) {
 		return "{\"orderId\":\"" + order + "\",\"utr\":\"" + utr + "\"}";
 	}

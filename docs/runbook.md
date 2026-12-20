@@ -72,9 +72,9 @@ Why no gateway: Razorpay (website rejected) and Cashfree (PG rejected) both refu
 
 Settings (none secret): `UPI_ID` (your business UPI id from PhonePe Business / Paytm for Business / BharatPe), `UPI_PAYEE_NAME`, `ADMIN_EMAILS` (Google accounts that approve; required when `UPI_ID` is set).
 
-Flow: Pricing → **Get Pro** → `POST /api/billing/checkout` (reuses the user's open order `nsb_<24 hex>`) → the app shows a QR and an "Open my UPI app" `upi://pay?...&am=79.00&tn=NoScamBro Pro <8 chars of the order>` link → the user pays and types the 12-digit UTR → `POST /api/billing/claim` (status CLAIMED; the UTR goes in `payments.payment_id`, which is UNIQUE, so one UTR unlocks one order).
+Flow: Pricing → **Get Pro** → `POST /api/billing/checkout` (reuses the user's open order `nsb_<24 hex>`) → buttons open Google Pay, PhonePe or Paytm with the amount and note `NoScamBro Pro <8 chars>` → the user taps **I've paid** (`POST /api/billing/claim`, no UTR) → the owner checks and approves.
 
-**Daily job for the owner:** Profile → **Payments to check** (`/admin/payments`). For each claim, open your business UPI app, find a ₹79 payment with that UTR, then **Approve** (+30 days; approving twice is harmless) or **Reject** (no such payment; the user sees "we couldn't find your payment" and the UTR is freed in case it was a typo).
+**Daily job for the owner:** Profile → **Payments to check** (`/admin/payments`). For each claim, open your business UPI app and look for the amount, time and note code. A claim is only the user's word: approve **only** if the money really arrived, otherwise reject.
 Refunds: only for a double charge or a payment that did not unlock Pro (policy: no other refunds). Send the money back by UPI from your business app, then shorten Pro by hand if needed: `UPDATE users SET pro_until = now() WHERE id = '<user id>';`
 Payment rows stay after an account is deleted (user id set to NULL): Indian tax law needs the records.
 

@@ -45,7 +45,7 @@ export const REFUNDS: { title: string; points: string[] }[] = [
     'Refunds go back by UPI to the account you paid from, usually within 2 working days after we approve them.',
   ] },
   { title: 'How to ask', points: [
-    `Email ${BUSINESS.email ?? 'us (address on the Contact page)'} from the email you sign in with. Include the 12-digit UTR number from your UPI app (it is also shown in Profile, under Your plan).`,
+    `Email ${BUSINESS.email ?? 'us (address on the Contact page)'} from the email you sign in with. Include the date and time you paid and the UPI reference number shown in your UPI app.`,
   ] },
   { title: 'Delivery', points: ['NoScamBro Pro is a digital service. It is switched on in the app as soon as the payment is confirmed; nothing is shipped.'] },
 ]

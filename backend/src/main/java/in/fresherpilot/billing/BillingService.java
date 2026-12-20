@@ -131,7 +131,7 @@ public class BillingService {
 		return new Checkout(orderId, props.upiId().strip(), payee(), props.pricePaise(), link);
 	}
 
-	/** The payer says "I've paid" with the UTR. Nothing unlocks until the owner checks it. */
+	/** The payer says "I've paid" (the UTR may be null). Nothing unlocks until the owner checks the money arrived. */
 	public Plan claim(UUID userId, String orderId, String utr) {
 		String owner = jdbc.sql("SELECT user_id::text FROM payments WHERE order_id = ? AND status = 'CREATED'").param(orderId)
 			.query(String.class).optional().orElse(null);
@@ -178,7 +178,7 @@ public class BillingService {
 				// Paying early adds to the time left; it never shortens it.
 				jdbc.sql("UPDATE users SET pro_until = greatest(coalesce(pro_until, now()), now()) + (? * interval '1 day') WHERE id = ?")
 					.params(row.days(), row.userId()).update();
-				audit.record(row.userId(), "PAYMENT_PAID", row.utr());
+				audit.record(row.userId(), "PAYMENT_PAID", row.utr() != null ? row.utr() : orderId);
 			}
 		});
 	}

@@ -20,7 +20,7 @@ export function PlanCard() {
       {p.payments.length > 0 && (
         <details className="text-sm">
           <summary className="min-h-11 cursor-pointer content-center">{t('plan.payments')}</summary>
-          <ul className="space-y-1 text-muted-foreground">{p.payments.map((x) => <li key={x.paymentId}>{date(x.paidAt)} · ₹{x.amountRupees} · {x.days} {t('plan.days')} · <span className="font-mono">{x.paymentId}</span></li>)}</ul>
+          <ul className="space-y-1 text-muted-foreground">{p.payments.map((x) => <li key={x.paidAt}>{date(x.paidAt)} · ₹{x.amountRupees} · {x.days} {t('plan.days')}{x.paymentId && <> · <span className="font-mono">{x.paymentId}</span></>}</li>)}</ul>
         </details>
       )}
     </section>

@@ -30,10 +30,6 @@ export function usePlan() {
 }
 
 
-/** The UPI reference number: exactly 12 digits (spaces allowed while typing). */
-export const cleanUtr = (u: string) => u.replace(/\D/g, '')
-export const validUtr = (u: string) => /^[0-9]{12}$/.test(cleanUtr(u))
-
 /** Opens (or reuses) a UPI order: our UPI id, the amount, and a link that opens the payer's UPI app. */
 export function useUpiCheckout() {
   return useMutation({ mutationFn: () => api.post<UpiCheckout>('/api/billing/checkout', {}) })
@@ -43,7 +39,7 @@ export function useUpiCheckout() {
 export function useClaimPayment() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ orderId, utr }: { orderId: string; utr: string }) => api.post<Plan>('/api/billing/claim', { orderId, utr: cleanUtr(utr) }),
+    mutationFn: (orderId: string) => api.post<Plan>('/api/billing/claim', { orderId }),
     onSuccess: (plan) => qc.setQueryData(['billing'], plan),
   })
 }

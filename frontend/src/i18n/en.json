@@ -664,22 +664,11 @@
     "q4a": "No. Scam checks, jobs and learning stay free for everyone.",
     "upi": {
       "step1": "1. Pay ₹{{price}} by UPI",
-      "openApp": "Other UPI app",
-      "qrAlt": "UPI QR code to pay NoScamBro",
-      "scan": "On a computer? Scan this with your phone.",
-      "step2": "2. Type the 12-digit UTR",
-      "utrHelp": "Your UPI app shows it after paying, as \"UTR\", \"UPI Ref No.\" or \"Transaction ID\". Never share your UPI PIN.",
+      "step2": "2. After paying, come back and tap the button below",
       "paid": "I've paid",
       "pending": "Payment received for checking. Pro turns on as soon as we confirm it, usually within a few hours.",
-      "rejected": "We couldn't find your last payment. Check the UTR and try again, or write to us from the Contact page.",
-      "payWith": "Pay with",
-      "noOpenTitle": "Didn't open your UPI app? Two other ways to pay:",
-      "noOpenQr": "1. Press and hold the QR code, save the image, then in PhonePe, Google Pay or Paytm choose Scan and pick it from your gallery.",
-      "copyId": "Copy our UPI ID",
-      "copied": "Copied",
-      "noOpenCopy": "2. In your UPI app, choose Pay to UPI ID, paste it, and pay the amount shown above. Then come back and type the UTR below.",
-      "utrCount": "{{n}} of 12 digits. The UTR is exactly 12 numbers.",
-      "utrLetters": "That looks like a Transaction ID (it has letters). Use the 12-number UTR or UPI Ref No. instead."
+      "rejected": "We couldn't find your last payment. If money left your account, write to us from the Contact page.",
+      "payWith": "Pay with"
     }
   },
   "plan": {
@@ -693,11 +682,12 @@
   },
   "admin": {
     "title": "Payments to check",
-    "how": "Open your business UPI app, find each payment by its UTR and amount, then approve it. Reject only if no such payment arrived.",
+    "how": "Open your business UPI app and find each payment by its amount, time and note. Approve only if the money arrived; reject if it did not.",
     "empty": "Nothing to check right now.",
     "claimed": "Claimed {{when}}",
     "approve": "Approve",
-    "reject": "Reject"
+    "reject": "Reject",
+    "note": "Note: NoScamBro Pro {{code}}"
   },
   "dash": {
     "title": "Owner dashboard",
