@@ -42,8 +42,8 @@ class BillingController {
 		return billing.checkout(userId(jwt));
 	}
 
-	/** utr: the 12-digit UPI reference number from the payer's UPI app. */
-	record Claim(@NotBlank @Pattern(regexp = "nsb_[a-f0-9]{24}") String orderId, @NotBlank @Pattern(regexp = "[0-9]{12}") String utr) {
+	/** utr: the UPI reference number. Optional: the pay screen no longer asks for it. */
+	record Claim(@NotBlank @Pattern(regexp = "nsb_[a-f0-9]{24}") String orderId, @Pattern(regexp = "[0-9]{12}") String utr) {
 	}
 
 	@PostMapping("/claim")

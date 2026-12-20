@@ -8,8 +8,7 @@ import { errorMessage } from '@/lib/errors'
 import { timeAgo } from '@/lib/jobs'
 
 /**
- * Owner only: UPI payments waiting for a check. Open your business UPI app, find the payment with this UTR and the
- * right amount, then Approve (30 days of Pro) or Reject (no such payment; the user is told and can try again).
+ * Owner only: UPI payments waiting for a check. Open your business UPI app, find the payment with this note, amount and time, then Approve (30 days of Pro) or Reject (no such payment; the user is told and can try again).
  */
 export function AdminPaymentsPage() {
   const { t, i18n } = useTranslation()
@@ -36,7 +35,8 @@ export function AdminPaymentsPage() {
       <ul className="space-y-3">
         {list.map((c) => (
           <li key={c.orderId} className="space-y-2 nsb-card p-4">
-            <p className="text-lg font-bold tracking-wider">UTR {c.utr}</p>
+            <p className="text-lg font-bold">{t('admin.note', { code: c.orderId.slice(4, 12) })}</p>
+            {c.utr && <p className="text-sm tracking-wider">UTR {c.utr}</p>}
             <p className="text-sm">₹{c.amountRupees} · {c.name ?? ''} {c.email ? `· ${c.email}` : ''}</p>
             <p className="text-xs text-muted-foreground">{t('admin.claimed', { when: timeAgo(c.claimedAt, i18n.language) })}</p>
             <div className="flex flex-wrap gap-2">
